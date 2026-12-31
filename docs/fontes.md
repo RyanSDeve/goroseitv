@@ -1,11 +1,18 @@
 # Fontes
 
-## Vídeo ponto a ponto (essencial): provado só neste PC
+## Vídeo ponto a ponto (essencial): conexão provada entre duas internets; qualidade por 10 min, ainda não
 
 - 31/12/2026, dentro do mesmo PC, imagem sintética 1080p a 8 Mbps, sem jogo: 1 espectador em H.264 deu 56 fps; 4 deram cerca de 53, sem perda. A fonte gerava 51 a 56 fps.
 - H.265: com 1 espectador, 58 fps em 1080p. Com 4 abas no mesmo PC, os espectadores receberam os dados e decodificaram 0 quadros; causa não confirmada. O app precisa detectar isso e trocar para H.264.
 - Quem não recebe H.265 caiu sozinho para H.264, nesse teste em 720p.
 - Entrar no meio, sair, voltar e o transmissor fechar a aba: funcionou.
+- 31/12/2026, dois PCs em internets diferentes, janela do jogo, H.264 a 8 Mbps, cerca de 1 min 15 s em duas conexões: conexão direta de primeira, 0 pacotes perdidos em 65 mil, ida e volta de 23 ms, imagem em cerca de 1 s, codificação por hardware (AMD) em 12 ms por quadro.
+  - Com a captura perto de 60 fps, o amigo recebeu de 47 a 63 fps, quase sempre com o bitrate no teto de 8. Hipótese, não confirmada: falta bitrate. Testar 12 e 20.
+  - Por cerca de 15 s a captura caiu a 1 ou 2 fps, com 8 Mbps saindo mesmo assim. Causa não confirmada (janela parada, minimizada ou sem foco).
+  - A espera no espectador variou de 5 a 385 ms.
+  - Veio sem som, com a opção "só da janela".
+  - O amigo não recebe H.265, então o teste foi todo em H.264. Perfil Baseline, não High.
+  - Ele transmitiu de volta por uns segundos: 30 fps, 512x288, sem codificador eficiente. Só prova que conecta no sentido contrário.
 - Não vem: garantia de conexão em toda rede, porque não há servidor de repasse.
 
 ## Cloudflare Realtime SFU: DESCARTADO pelo dono (cartão e cota)
