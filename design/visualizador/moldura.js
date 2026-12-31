@@ -12,12 +12,13 @@
     ['cheia', 'Sala cheia', [[window.R5, null], [window.R6, 'A']]],
     ['trancada', 'Sala trancada', [[window.R7, 'A']]],
     ['removido', 'Removido', [[window.R8, 'C']]],
-    ['antes', 'Antes de transmitir', [[window.R9, '']]],
-    ['som', 'Ajudante de som', [[window.R10, '']]],
+    ['antes', 'Antes de transmitir', [[window.R9, 'A']]],
+    ['som', 'Ajudante de som', [[window.R10, 'A']]],
+    ['noar', 'Você no ar', [[window.R11, '']]],
     ['identidade', 'Identidade', [[R1, 'B']]],
   ].map(([id, nome, rodadas]) => ({ id, nome, rodadas: rodadas.map(([r, escolhida]) => Object.assign(r, { escolhida })) }));
   const rodadaDe = (id) => TELAS.find((t) => t.rodadas.some((r) => r.id === id));
-  const inicio = { t: 'entrada', rodada: {}, v: {}, a: 'pc', r1: { e: 'um' }, r2: { e: 'prim', n: 'vazio' }, r3: { e: 'um', n: 'vazio' }, r4: { e: 'sozinho' }, r5: { e: 'cheia' }, r6: { e: 'so' }, r7: { e: 'so' }, r8: { e: 'so' }, r9: { e: 'so' }, r10: { e: 'oferta' } };
+  const inicio = { t: 'entrada', rodada: {}, v: {}, a: 'pc', r1: { e: 'um' }, r2: { e: 'prim', n: 'vazio' }, r3: { e: 'um', n: 'vazio' }, r4: { e: 'sozinho' }, r5: { e: 'cheia' }, r6: { e: 'so' }, r7: { e: 'so' }, r8: { e: 'so' }, r9: { e: 'so' }, r10: { e: 'oferta' }, r11: { e: 'pequena' } };
   let op = structuredClone(inicio);
   try { op = { ...op, ...JSON.parse(localStorage.getItem('gorosei-telas') ?? '{}') }; } catch {}
   // Endereço com #r=r2&v=A&a=cel&e=errada&n=w abre direto numa combinação.
@@ -64,7 +65,7 @@
     const b = ev.target.closest('button');
     if (!b) return;
     const { k, x } = b.dataset, { T, R } = agora();
-    if (['e', 'n'].includes(k)) window.R3.zera();
+    if (['e', 'n'].includes(k)) { window.R3.zera(); window.R11.zera(); }
     if (k === 't' || k === 'a') op[k] = x;
     else if (k === 'rodada') op.rodada[T.id] = x;
     else if (k === 'v') op.v[R.id] = x;
@@ -75,7 +76,7 @@
   // Nada é enviado de verdade: os formulários só mostram o desenho.
   $('mesa').addEventListener('submit', (ev) => ev.preventDefault());
   $('mesa').addEventListener('input', () => window.R2.ajusta());
-  $('mesa').addEventListener('click', (ev) => { if (window.R3.clique(ev)) pinta(); });
+  $('mesa').addEventListener('click', (ev) => { if (agora().R.clique?.(ev)) pinta(); });
   // Na sala, os controles somem depois de 2,5 s sem mexer, contados desde que a tela abre.
   let quieto;
   function acorda() {

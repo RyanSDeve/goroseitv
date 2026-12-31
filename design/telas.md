@@ -13,8 +13,8 @@ Regras para todas: a imagem do jogo nunca é cortada, e o desenho usa e aguenta 
 | Sala cheia | **A · Dez de dez** | na 1ª rodada não gostou de nenhuma; escolhida na 2ª (R6) | |
 | Sala trancada | **Cadeado com os gorosei apagados atrás** | gostou do cadeado e do motivo; pediu os gorosei no lugar das poltronas; "A, perfeito" | |
 | Removido da sala | **C · Carimbo** | tem que parecer que os gorosei decidiram; escolheu o carimbo (R8) | |
-| Antes de transmitir | | | só PC |
-| Ajudante de som | | | só PC |
+| Antes de transmitir | **A · No telão** | sem a frase sobre janela sem bordas | só PC |
+| Ajudante de som | **A · Aviso grande** | escolhida pelo dono | só PC |
 | Você no ar (pequena, grande, só eu, avisos) | | | só PC |
 | Dono: entrar | | | |
 | Dono: Agora | | | |

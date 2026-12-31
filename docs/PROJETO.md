@@ -37,7 +37,7 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 |---|---|---|---|
 | Entrada | entrar na primeira vez | apelido; senha, se estiver ligada | cadastro, lista de quem está na sala |
 | Sala | assistir | transmissões no ar, um ou mais vídeos lado a lado, som de cada um, tela cheia, copiar link, botão Transmitir | chat, voz |
-| Antes de transmitir | explicar na primeira vez | janela sem bordas, botão de escolher janela | escolha de qualidade |
+| Antes de transmitir | avisar na primeira vez | que o navegador vai pedir a janela, botão de escolher janela | escolha de qualidade, dica de janela sem bordas |
 | Som | mandar o som do jogo sem o Discord | instalar o ajudante ou seguir sem som | opção de mandar tudo junto |
 | Transmitindo | controlar o que está no ar | prévia e balões: quem assiste, som, qualidade, parar | os dados de outro transmissor |
 | Dono: Agora | ver e controlar a sala | conectados, inativos, remover, encerrar transmissão | quem assiste quem |

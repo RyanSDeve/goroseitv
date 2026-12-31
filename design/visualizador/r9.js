@@ -17,8 +17,8 @@
   window.R9 = {
     id: 'r9', nome: 'Antes de transmitir', soPc: true, grupos: { e: ['Situação', [['so', 'Primeira vez']]] },
     variacoes: [
-      { id: 'A', cls: 'T AN1', nome: 'No telão', premissa: 'A cena do telão com os cinco na plateia, que você já escolheu para ninguém no ar. A dica vai no telão e um botão só abre a escolha da janela.', cores,
-        tela: () => `${topo()}<div class="telao"><h1>Antes de começar</h1><p>${DICA}</p><div class="fila">${bt('claro', 'Escolher janela')}${bt('vazado', 'Cancelar')}</div></div><i class="figs plateia"></i>` },
+      { id: 'A', cls: 'T AN1', nome: 'No telão', premissa: 'A cena do telão com os cinco na plateia, que você já escolheu para ninguém no ar. O aviso vai no telão e um botão só abre a escolha da janela.', cores,
+        tela: () => `${topo()}<div class="telao"><h1>Antes de começar</h1><p>O navegador vai pedir para você escolher a janela.</p><div class="fila">${bt('claro', 'Escolher janela')}${bt('vazado', 'Cancelar')}</div></div><i class="figs plateia"></i>` },
       { id: 'B', cls: 'T AN2', nome: 'Caixa sobre a sala', premissa: 'Você não sai de onde está: a sala escurece atrás e aparece uma caixa pequena. É a mais rápida de passar.', cores,
         tela: () => `${sala()}${topo()}<div class="caixa"><h2>Antes de começar</h2><p>${DICA}</p><div class="fila">${bt('forte', 'Escolher janela')}${bt('', 'Cancelar')}</div></div>` },
       { id: 'C', cls: 'T AN3', nome: 'Dois passos', premissa: 'Os gorosei apagados atrás e os dois passos lado a lado, com um desenho do que fazer no jogo. Explica mais para quem nunca ouviu falar em janela sem bordas.', cores,
