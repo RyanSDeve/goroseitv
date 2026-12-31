@@ -19,7 +19,7 @@
 .E1 .titulo input { height: 108px; border: 0; border-bottom: 3px solid #fff4f140; border-radius: 0; background: none; padding: 0; font-size: 76px; font-weight: 800; letter-spacing: -.045em; } .E1 .titulo input:focus { border-color: var(--cor); } .E1 .titulo input::placeholder { color: #fff4f148; }
 .E1 h2 { font-size: 38px; } .E1 .como { max-width: 100%; } .E1 .como strong { font-size: 76px; }
 .E1 .fila { display: flex; gap: 8px; align-items: flex-end; } .E1 .fila .campo { width: 320px; }
-.E1.cel .arte { width: 440px; right: -110px; top: 120px; } .E1.cel .ficha { left: 18px; right: 18px; bottom: 26px; gap: 18px; justify-items: stretch; }
+.E1.cel { background: radial-gradient(520px 420px at 50% 34%, #4a1117, #0d0506 75%); } .E1.cel .arte { width: 366px; left: 12px; right: auto; top: 156px; } .E1.cel .ficha { left: 18px; right: 18px; bottom: 26px; gap: 18px; justify-items: stretch; }
 .E1.cel .titulo input { height: 76px; font-size: 52px; } .E1.cel .como strong { font-size: 52px; } .E1.cel h2 { font-size: 30px; } .E1.cel .fila { flex-direction: column; align-items: stretch; gap: 14px; } .E1.cel .fila .campo { width: 100%; }
 
 /* B · No telão */

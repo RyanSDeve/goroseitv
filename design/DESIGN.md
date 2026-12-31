@@ -44,3 +44,4 @@ Figuras em `design/visualizador/figuras.png` (transparente, recebe cor por másc
 
 - 31/12/2026, identidade: B, sem mistura com as outras.
 - 31/12/2026, nomes: o dono avisou que os amigos usam nomes como "LEOAAAAAAAAAAAO".
+- 31/12/2026, entrada: A (Cartaz). O apelido é digitado como título do filme. Atrás, os cinco em vermelho apagado: à direita no PC; no celular, centralizados e todos aparecendo.

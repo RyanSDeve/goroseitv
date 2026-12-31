@@ -1,15 +1,16 @@
 {
   const $ = (id) => document.getElementById(id);
   const RODADAS = [
+    window.R3,
     window.R2,
     {
       id: 'r1', nome: 'Identidade (B escolhida)', variacoes: VARIACOES,
       grupos: { e: ['Situação', [['um', 'Um no ar'], ['dois', 'Dois lado a lado'], ['vazio', 'Ninguém no ar'], ['eu', 'Você no ar']]] },
     },
   ];
-  const inicio = { r: 'r2', v: 'todas', a: 'pc', r1: { e: 'um' }, r2: { e: 'prim', n: 'vazio' } };
+  const inicio = { r: 'r3', v: 'todas', a: 'pc', r1: { e: 'um' }, r3: { e: 'um', n: 'vazio' }, r2: { e: 'prim', n: 'vazio' } };
   let op = inicio;
-  try { op = { ...inicio, ...JSON.parse(localStorage.getItem('gorosei') ?? '{}') }; } catch {}
+  try { op = { ...inicio, ...JSON.parse(localStorage.getItem('gorosei-r3') ?? '{}') }; } catch {}
   // Endereço com #r=r2&v=A&a=cel&e=errada&n=w abre direto numa combinação.
   const h = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   for (const [k, x] of Object.entries(h)) { if (['r', 'v', 'a'].includes(k)) op[k] = x; else op[op.r][k] = x; }
@@ -36,16 +37,17 @@
     $('mesa').innerHTML = R.variacoes.filter((x) => op.v === 'todas' || op.v === x.id).map((x) => `<section class="m-carta"><h2>${x.id} · ${x.nome}</h2><p>${x.premissa}</p><div class="m-cores">${x.cores.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div><div class="m-quadro"><div class="m-tela ${x.cls ?? x.id} ${op.a}" style="width:${l}px;height:${a}px">${x.tela(s.e, op.a, s.n)}</div></div></section>`).join('');
     escala();
     ajustaNomes();
-    R.ajusta?.();
-    try { localStorage.setItem('gorosei', JSON.stringify(op)); } catch {}
+    R.ajusta?.(s.e);
+    try { localStorage.setItem('gorosei-r3', JSON.stringify(op)); } catch {}
   };
-  document.querySelector('.m-topo').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const { k, x } = b.dataset; if (['r', 'v', 'a'].includes(k)) op[k] = x; else op[op.r][k] = x; if (k === 'r') op.v = 'todas'; pinta(); });
+  document.querySelector('.m-topo').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const { k, x } = b.dataset; if (['e', 'n'].includes(k)) window.R3.zera(); if (['r', 'v', 'a'].includes(k)) op[k] = x; else op[op.r][k] = x; if (k === 'r') op.v = 'todas'; pinta(); });
   // Nada é enviado de verdade: os formulários só mostram o desenho.
   $('mesa').addEventListener('submit', (ev) => ev.preventDefault());
   $('mesa').addEventListener('input', () => window.R2.ajusta());
+  $('mesa').addEventListener('click', (ev) => { if (window.R3.clique(ev)) pinta(); });
   // Na sala (B), os controles somem com o mouse parado sobre a tela.
   let quieto;
-  $('mesa').addEventListener('pointermove', (ev) => { const t = ev.target.closest('.B'); clearTimeout(quieto); document.querySelectorAll('.quieto').forEach((x) => x.classList.remove('quieto')); if (t?.querySelector('.filme')) quieto = setTimeout(() => t.classList.add('quieto'), 2500); });
+  $('mesa').addEventListener('pointermove', (ev) => { const t = ev.target.closest('.B, .S'); clearTimeout(quieto); document.querySelectorAll('.quieto').forEach((x) => x.classList.remove('quieto')); if (t?.querySelector('.filme, .video')) quieto = setTimeout(() => t.classList.add('quieto'), 2500); });
   addEventListener('resize', escala);
   pinta();
   document.fonts?.ready.then(pinta);
