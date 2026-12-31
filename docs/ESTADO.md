@@ -3,20 +3,19 @@ STATUS: ESPERANDO_DONO
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
-- **Fase:** 1 (Descoberta). A sonda da Cloudflare vem antes de qualquer desenho, por ordem do dono.
-- **Próximo passo:** com `REALTIME_APP_ID` e `REALTIME_APP_SECRET` em `sonda/.dev.vars`, rodar `npm run dev` em `sonda/` e testar com `/?teste#k=<SONDA_KEY>` no Chrome sem janela. Passou: `wrangler deploy` com ok do dono e teste de 10 min com um amigo. Rascunho do `docs/PROJETO.md` já escrito com o formulário.
+- **Fase:** 1 (Descoberta). A prova do vídeo vem antes de qualquer desenho, por ordem do dono.
+- **Próximo passo:** com o ok do dono, `npx wrangler login`, `wrangler deploy` e `wrangler secret put SONDA_KEY` em `sonda/`. Depois, 10 min de jogo transmitindo para 1 amigo e para 2 ou mais, em H264 e H265; ler com `npm run resumo -- <endereço>`. Se a imagem não prestar, parar e avisar.
 
 ## Blocos
 
-- [x] Página de prova em `sonda/` (descartável), Worker testado com segredo falso
-- [ ] Vídeo passando pelo SFU neste PC
+- [x] Página de prova ponto a ponto em `sonda/` (descartável), testada neste PC com até 4 espectadores
 - [ ] Vídeo passando entre dois PCs em internets diferentes, com jogo, 10 min
 - [ ] Som: só da janela e do sistema com a voz do Discord em outro dispositivo
 
 ## Decisões
 
-- Cloudflare Realtime com cartão, escolha do dono em 31/12/2026. Plano B, sem teste: ramo `plano-b-ponto-a-ponto`.
-- Proposto e ainda sem resposta: senha ligada desde o primeiro dia, por causa do cartão.
+- Ponto a ponto, escolha final do dono em 31/12/2026: sem cota e sem cobrança. A versão com Cloudflare Realtime está no histórico do git (`042f357`).
+- Senha volta a começar desligada, como o dono pediu: sem cota, não há risco de cobrança.
 - O formulário r1 não deixou nada vago: sem rodada 2. O que foi assumido está no `PROJETO.md`.
 - Chave no link sai; entra senha opcional controlada pelo dono (`RN-07` a `RN-10`).
 - Testar H.264 e H.265 também em Brave, Opera e celular.
@@ -26,5 +25,4 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- App no Realtime SFU e os dois valores em `sonda/.dev.vars`
 - Ok para publicar a sonda e um amigo disponível por uns 30 min

@@ -1,6 +1,14 @@
 # Fontes
 
-## Cloudflare Realtime SFU (essencial): NÃO PROVADO
+## Vídeo ponto a ponto (essencial): provado só neste PC
+
+- 31/12/2026, dentro do mesmo PC, imagem sintética 1080p a 8 Mbps, sem jogo: 1 espectador em H.264 deu 56 fps; 4 deram cerca de 53, sem perda. A fonte gerava 51 a 56 fps.
+- H.265: com 1 espectador, 58 fps em 1080p. Com 4 abas no mesmo PC, os espectadores receberam os dados e decodificaram 0 quadros; causa não confirmada. O app precisa detectar isso e trocar para H.264.
+- Quem não recebe H.265 caiu sozinho para H.264, nesse teste em 720p.
+- Entrar no meio, sair, voltar e o transmissor fechar a aba: funcionou.
+- Não vem: garantia de conexão em toda rede, porque não há servidor de repasse.
+
+## Cloudflare Realtime SFU: DESCARTADO pelo dono (cartão e cota)
 
 Documentação lida em 31/12/2026: [limites](https://developers.cloudflare.com/realtime/sfu/limits/), [preço](https://developers.cloudflare.com/realtime/sfu/platform/pricing/), [conexão](https://developers.cloudflare.com/realtime/sfu/get-started/connection-patterns/).
 
