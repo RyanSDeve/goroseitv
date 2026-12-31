@@ -18,7 +18,7 @@
         },
       },
       {
-        id: 'B', cls: 'N N2', nome: 'Telão aceso (escolhida)', premissa: 'O cinema esperando o filme: telão vermelho no meio com o aviso, os cinco na primeira fila de frente para ele e os botões no canto de cima, onde ficam quando tem alguém no ar. Nada muda de lugar quando a transmissão começa.',
+        id: 'B', cls: 'N N2', nome: 'Telão aceso', premissa: 'O cinema esperando o filme: telão vermelho no meio com o aviso, os cinco na primeira fila de frente para ele e os botões no canto de cima, onde ficam quando tem alguém no ar. Nada muda de lugar quando a transmissão começa.',
         cores: [['Sala apagada', '#0d0506'], ['Telão', '#c42a37'], ['Veludo', '#f23a48'], ['Texto', '#fff4f1']],
         tela(e, a) {
           const pc = a === 'pc';

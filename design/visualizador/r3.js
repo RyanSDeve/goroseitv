@@ -32,7 +32,7 @@
     },
     variacoes: [
       {
-        id: 'A', cls: 'S S1', nome: 'Tela inteira (escolhida)', premissa: 'O jogo ocupa tudo. O nome é o título do filme e os outros no ar ficam em miniaturas no canto: um toque troca, o + põe lado a lado. Com o mouse parado, some tudo. É a mais próxima do que você escolheu na primeira rodada.',
+        id: 'A', cls: 'S S1', nome: 'Tela inteira', premissa: 'O jogo ocupa tudo. O nome é o título do filme e os outros no ar ficam em miniaturas no canto: um toque troca, o + põe lado a lado. Com o mouse parado, some tudo. É a mais próxima do que você escolheu na primeira rodada.',
         cores: [['Sala apagada', '#0d0506'], ['Poltrona', '#2a0d11'], ['Veludo', '#f23a48'], ['Texto', '#fff4f1']],
         tela(e, a, n) {
           const x = sala('A', e, n), um = x.vendo.length === 1;

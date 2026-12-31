@@ -2,7 +2,9 @@
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: #2b2d30; color: #eceef0; font: 400 15px/1.5 Lexend, system-ui, sans-serif; overflow-x: clip; }
 button { font: inherit; color: inherit; cursor: pointer; }
-.m-topo { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 10px 20px; background: #2b2d30; border-bottom: 1px solid #44474b; }
+.m-topo { display: grid; gap: 6px; padding: 10px 20px; background: #2b2d30; border-bottom: 1px solid #44474b; }
+.m-linha { display: flex; align-items: baseline; gap: 12px; } .m-linha > span { flex: none; width: 76px; font-size: 13px; color: #8f949a; }
+.m-selo { font: 600 12px/1 Lexend, system-ui, sans-serif; font-style: normal; vertical-align: 3px; margin-left: 8px; padding: 5px 8px; border-radius: 6px; border: 1px solid #ffffff30; color: #b9bdc2; } .m-selo.sim { background: #eceef0; border-color: #eceef0; color: #1d1f21; }
 .m-grupo { display: flex; flex-wrap: wrap; gap: 4px; }
 .m-grupo button { border: 0; background: none; border-radius: 8px; padding: 0 12px; min-height: 40px; color: #b9bdc2; }
 .m-grupo button[aria-pressed=true] { background: #eceef0; color: #1d1f21; font-weight: 600; }

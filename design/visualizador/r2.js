@@ -25,7 +25,7 @@
     },
     variacoes: [
       {
-        id: 'A', cls: 'E E1', nome: 'Cartaz (escolhida)', premissa: 'O seu apelido é o título do filme: você digita nele, gigante, no mesmo canto e do mesmo tamanho em que os amigos vão ver você na sala. Sem caixa nenhuma. Quando a senha muda, o nome já está lá e só falta a senha.',
+        id: 'A', cls: 'E E1', nome: 'Cartaz', premissa: 'O seu apelido é o título do filme: você digita nele, gigante, no mesmo canto e do mesmo tamanho em que os amigos vão ver você na sala. Sem caixa nenhuma. Quando a senha muda, o nome já está lá e só falta a senha.',
         cores: [['Sala apagada', '#0d0506'], ['Poltrona', '#2a0d11'], ['Veludo', '#f23a48'], ['Texto', '#fff4f1']],
         tela(e, a, n) {
           const d = dados(e, n);

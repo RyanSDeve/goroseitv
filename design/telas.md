@@ -10,9 +10,9 @@ Regras para todas: a imagem do jogo nunca é cortada, e o desenho usa e aguenta 
 | Entrada e senha | **A · Cartaz** | "Gostei de A"; no PC "tá perfeito". No celular, os cinco centralizados e inteiros | |
 | Sala: assistir (um, dois, quatro, parada, não conectou, som bloqueado, sem internet) | **A · Tela inteira** | "Gostei do A em todas"; os controles precisam sumir com o mouse parado | |
 | Sala: ninguém no ar | **B · Telão aceso** | "Eu adorei a B, achei lindo essa arte e as cores" | animação 3D fica para depois |
-| Sala cheia | | R5: não gostou de nenhuma; R6 com ideias novas | |
-| Sala trancada | **Cadeado com os gorosei apagados atrás** | gostou do cadeado e do motivo; pediu os gorosei no lugar das poltronas | conferir o desenho (R7) |
-| Removido da sala | | tem que parecer que os gorosei decidiram ("você foi removido pelos gorosei") | R8 |
+| Sala cheia | **A · Dez de dez** | na 1ª rodada não gostou de nenhuma; escolhida na 2ª (R6) | |
+| Sala trancada | **Cadeado com os gorosei apagados atrás** | gostou do cadeado e do motivo; pediu os gorosei no lugar das poltronas; "A, perfeito" | |
+| Removido da sala | **C · Carimbo** | tem que parecer que os gorosei decidiram; escolheu o carimbo (R8) | |
 | Antes de transmitir | | | só PC |
 | Ajudante de som | | | só PC |
 | Você no ar (pequena, grande, só eu, avisos) | | | só PC |

@@ -29,7 +29,7 @@ const VARIACOES = [
     },
   },
   {
-    id: 'B', nome: 'Sessão da noite (escolhida)', premissa: 'Cinema. O jogo ocupa a tela inteira, de ponta a ponta, e quase nada fica por cima. O nome de quem transmite é o título do filme, e tudo some quando o mouse para. Nome comprido diminui até caber. Sem ninguém no ar, os cinco ficam na primeira fila, de frente para a tela.',
+    id: 'B', nome: 'Sessão da noite', premissa: 'Cinema. O jogo ocupa a tela inteira, de ponta a ponta, e quase nada fica por cima. O nome de quem transmite é o título do filme, e tudo some quando o mouse para. Nome comprido diminui até caber. Sem ninguém no ar, os cinco ficam na primeira fila, de frente para a tela.',
     cores: [['Sala apagada', '#0d0506'], ['Poltrona', '#2a0d11'], ['Veludo', '#f23a48'], ['Texto', '#fff4f1']],
     tela(e, a) {
       const cel = a === 'cel', vs = vendo(e);
