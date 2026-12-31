@@ -3,8 +3,8 @@ STATUS: ESPERANDO_DONO
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
-- **Fase:** 1 (Descoberta). A prova do vídeo vem antes de qualquer desenho, por ordem do dono.
-- **Próximo passo:** o dono aprova o resumo do `PROJETO.md`; aí fechar a fase 1 e abrir a fase 2 (gosto deste projeto e 3 direções de identidade). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Fase:** 2 (Design). Fase 1 aprovada pelo dono em 31/12/2026.
+- **Próximo passo:** ler `docs/respostas/d1.json` (gosto deste projeto e referências), criar `design/telas.md` e publicar 3 direções de identidade da Sala com a skill `estudio-design`. Depois, 3 variações por tela. A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
@@ -32,6 +32,6 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- Aprovar o resumo do projeto e o jeito de ser dono
+- Formulário d1 (gosto deste projeto)
 - Testar o som com a janela de um jogo
 - 10 min com um amigo a 12 Mbps, quando der
