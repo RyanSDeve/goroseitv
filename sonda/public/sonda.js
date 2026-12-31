@@ -2,38 +2,33 @@ const $ = (id) => document.getElementById(id);
 const chave = new URLSearchParams(location.hash.slice(1)).get('k') ?? '';
 if (location.search.includes('teste')) $('rotuloFonte').hidden = false;
 const aviso = (t) => { $('aviso').textContent = t; };
-const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function api(metodo, caminho, corpo) {
-  const r = await fetch('/api/' + caminho, {
-    method: metodo,
-    headers: { 'x-chave': chave, 'content-type': 'application/json' },
-    body: corpo ? JSON.stringify(corpo) : undefined,
-  });
-  const j = await r.json().catch(() => ({}));
-  const erro = j.erro ?? j.errorDescription ?? j.tracks?.find((t) => t.errorCode)?.errorDescription;
-  if (!r.ok || erro) throw new Error(erro ?? `${caminho}: ${r.status}`);
-  return j;
+const anotar = (linha) => fetch('/api/log', { method: 'POST', headers: { 'x-chave': chave }, body: JSON.stringify(linha) }).catch(() => {});
+
+// Uma conexão de sinais por aba. Volta sozinha se cair; o vídeo já aberto não depende dela.
+function sinais(papel, aoReceber) {
+  let ws;
+  let fechou = false;
+  const abrir = () => {
+    ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/ws');
+    ws.onopen = () => ws.send(JSON.stringify({ tipo: 'entrar', chave, papel }));
+    ws.onmessage = (e) => aoReceber(JSON.parse(e.data));
+    ws.onclose = (e) => {
+      if (fechou) return;
+      if (e.code === 1008) return aviso('Erro: ' + e.reason);
+      setTimeout(abrir, 2000);
+    };
+  };
+  abrir();
+  return {
+    enviar: (dados, para) => ws.readyState === 1 && ws.send(JSON.stringify({ tipo: 'sinal', para, dados })),
+    fechar: () => { fechou = true; ws.close(); },
+  };
 }
 
 const novaConexao = () => new RTCPeerConnection({
   iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }],
   bundlePolicy: 'max-bundle',
-});
-
-const candidatos = (pc) => pc.iceGatheringState === 'complete' ? null : Promise.race([
-  new Promise((r) => pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && r())),
-  espera(1500),
-]);
-
-const conectada = (pc) => new Promise((ok, falha) => {
-  const ver = () => {
-    if (pc.connectionState === 'connected') ok();
-    if (pc.connectionState === 'failed') falha(new Error('a conexão de vídeo falhou'));
-  };
-  pc.addEventListener('connectionstatechange', ver);
-  ver();
-  setTimeout(() => falha(new Error('a conexão de vídeo não abriu em 15 s')), 15000);
 });
 
 // O WebRTC começa em ~300 kbps e sobe devagar; isto faz o Chrome partir perto do alvo. Som em estéreo.
@@ -81,125 +76,149 @@ async function capturar() {
 }
 
 async function transmitir() {
-  const inicio = performance.now();
   const midia = await capturar();
   const [video] = midia.getVideoTracks();
   const [audio] = midia.getAudioTracks();
   video.contentHint = 'motion';
-  aviso('Conectando...');
 
-  const pc = novaConexao();
   const mbps = Number($('mbps').value);
   const codec = $('codec').value;
-  const tv = pc.addTransceiver(video, {
-    direction: 'sendonly',
-    sendEncodings: [{ maxBitrate: mbps * 1e6, maxFramerate: 60, priority: 'high', networkPriority: 'high' }],
-  });
   const todos = RTCRtpSender.getCapabilities('video').codecs;
   const nome = (c) => c.mimeType.split('/')[1].toUpperCase();
-  const alvo = todos.filter((c) => nome(c) === codec);
+  const de = (n) => todos.filter((c) => nome(c) === n);
+  const alvo = de(codec);
   if (!alvo.length) throw new Error(`este navegador não transmite em ${codec}`);
   // No H.264, o perfil High (64) comprime melhor que o Baseline (42).
-  alvo.sort((a, b) => /profile-level-id=64/.test(b.sdpFmtpLine ?? '') - /profile-level-id=64/.test(a.sdpFmtpLine ?? ''));
-  tv.setCodecPreferences([...alvo, ...todos.filter((c) => ['RTX', 'RED', 'ULPFEC'].includes(nome(c)))]);
+  const high = (c) => /profile-level-id=64/.test(c.sdpFmtpLine ?? '');
+  const h264 = de('H264').sort((a, b) => high(b) - high(a));
+  // Quem não recebe o codec escolhido cai para H.264, sem afetar os outros.
+  const preferencia = [...(codec === 'H264' ? [] : alvo), ...h264, ...todos.filter((c) => ['RTX', 'RED', 'ULPFEC'].includes(nome(c)))];
   const { powerEfficient } = await navigator.mediaCapabilities.encodingInfo({
     type: 'webrtc',
     video: { contentType: `${alvo[0].mimeType};${alvo[0].sdpFmtpLine}`, width: 1920, height: 1080, bitrate: mbps * 1e6, framerate: 60 },
   }).catch(() => ({}));
-  const ta = audio && pc.addTransceiver(audio, { direction: 'sendonly' });
-
-  await pc.setLocalDescription(await pc.createOffer());
-  await candidatos(pc);
-  const { sessionId } = await api('POST', 'sfu/sessions/new');
-  const tracks = [{ location: 'local', mid: tv.mid, trackName: 'video' }];
-  if (ta) tracks.push({ location: 'local', mid: ta.mid, trackName: 'audio' });
-  const r = await api('POST', `sfu/sessions/${sessionId}/tracks/new`, {
-    sessionDescription: { type: 'offer', sdp: pc.localDescription.sdp }, tracks,
-  });
-  await pc.setRemoteDescription({ type: 'answer', sdp: ajustarSdp(r.sessionDescription.sdp, mbps * 700) });
-  await conectada(pc);
-
-  const p = tv.sender.getParameters();
-  p.degradationPreference = 'maintain-framerate';
-  await tv.sender.setParameters(p).catch(() => {});
-
-  await api('PUT', 'estado', { sessao: sessionId, tracks: tracks.map((t) => t.trackName) });
-  const noAr = Math.round(performance.now() - inicio);
   const captura = video.getSettings();
-  $('video').muted = true;
-  $('video').srcObject = midia;
-  aviso(`No ar em ${(noAr / 1000).toFixed(1)} s. ${audio ? 'Com som: ' + audio.label : 'SEM SOM'}. Pode voltar ao jogo.`);
-
   const extra = {
-    papel: 'transmite', sessao: sessionId, codecPedido: codec, mbps, noArMs: noAr,
+    papel: 'transmite', sessao: crypto.randomUUID().slice(0, 6), codecPedido: codec, mbps,
     superficie: captura.displaySurface, encoderEficiente: powerEfficient ?? null, somPedido: $('som').value, som: audio?.label ?? null,
   };
-  const medir = medidor(pc, extra);
-  const parar = async () => {
-    clearInterval(medir);
+  const conexoes = new Map();
+  const status = () => aviso(`Transmitindo para ${[...conexoes.values()].filter((c) => c.pc.connectionState === 'connected').length} pessoa(s). ${audio ? 'Com som: ' + audio.label : 'SEM SOM'}. Pode voltar ao jogo.`);
+  const largar = (id) => {
+    const c = conexoes.get(id);
+    if (!c) return;
+    clearInterval(c.medir);
+    c.pc.close();
+    conexoes.delete(id);
+    status();
+  };
+
+  async function oferecer(id) {
+    largar(id);
+    const pc = novaConexao();
+    const c = { pc, medir: null };
+    conexoes.set(id, c);
+    const tv = pc.addTransceiver(video, {
+      direction: 'sendonly',
+      sendEncodings: [{ maxBitrate: mbps * 1e6, maxFramerate: 60, priority: 'high', networkPriority: 'high' }],
+    });
+    tv.setCodecPreferences(preferencia);
+    if (audio) pc.addTransceiver(audio, { direction: 'sendonly' });
+    pc.onicecandidate = (e) => e.candidate && canal.enviar({ candidato: e.candidate }, id);
+    pc.onconnectionstatechange = () => {
+      status();
+      if (pc.connectionState === 'connected' && !c.medir) {
+        const p = tv.sender.getParameters();
+        p.degradationPreference = 'maintain-framerate';
+        tv.sender.setParameters(p).catch(() => {});
+        c.medir = medidor(pc, { ...extra, quem: id });
+      }
+      if (pc.connectionState === 'failed') {
+        anotar({ ...extra, quem: id, evento: 'conexão falhou' });
+        largar(id);
+      }
+    };
+    await pc.setLocalDescription();
+    canal.enviar({ sdp: pc.localDescription, sessao: extra.sessao }, id);
+  }
+
+  const canal = sinais('transmite', async (m) => {
+    if (m.tipo === 'novo') return oferecer(m.de);
+    if (m.tipo === 'saiu') return largar(m.de);
+    if (m.tipo !== 'sinal') return;
+    if (m.dados.denovo) return oferecer(m.de);
+    const pc = conexoes.get(m.de)?.pc;
+    if (!pc) return;
+    if (m.dados.sdp) await pc.setRemoteDescription({ type: 'answer', sdp: ajustarSdp(m.dados.sdp.sdp, mbps * 700) });
+    if (m.dados.candidato) await pc.addIceCandidate(m.dados.candidato).catch(() => {});
+  });
+
+  $('video').muted = true;
+  $('video').srcObject = midia;
+  status();
+  const parar = () => {
+    canal.fechar();
+    [...conexoes.keys()].forEach(largar);
     midia.getTracks().forEach((t) => t.stop());
-    pc.close();
-    await api('PUT', 'estado', null).catch(() => {});
     location.reload();
   };
   video.addEventListener('ended', parar);
   $('parar').onclick = parar;
-  pc.addEventListener('connectionstatechange', () => aviso('Conexão: ' + pc.connectionState));
 }
 
 async function assistir() {
-  let atual = null;
+  const recebe = [...new Set(RTCRtpReceiver.getCapabilities('video').codecs.map((c) => c.mimeType.split('/')[1]))].filter((c) => /^(H26|AV1|VP)/.test(c)).join(' ');
   let pc = null;
   let medir = null;
-  const recebe = [...new Set(RTCRtpReceiver.getCapabilities('video').codecs.map((c) => c.mimeType.split('/')[1]))].filter((c) => /^(H26|AV1|VP)/.test(c)).join(' ');
+  const largar = () => { clearInterval(medir); pc?.close(); pc = null; };
   aviso('Esperando alguém transmitir...');
-  for (;;) {
-    try {
-      const e = await api('GET', 'estado');
-      if (e?.sessao !== atual?.sessao) {
-        clearInterval(medir);
-        pc?.close();
-        atual = null;
-        if (e) {
-          pc = await puxar(e);
-          medir = medidor(pc, { papel: 'assiste', sessao: e.sessao, recebe });
-        } else aviso('Esperando alguém transmitir...');
-        atual = e;
-      }
-    } catch (erro) {
-      aviso('Erro: ' + erro.message + '. Tentando de novo...');
-    }
-    await espera(2000);
-  }
-}
 
-async function puxar(e) {
-  const inicio = performance.now();
-  const pc = novaConexao();
-  const midia = new MediaStream();
-  pc.addEventListener('track', (ev) => midia.addTrack(ev.track));
-  const { sessionId } = await api('POST', 'sfu/sessions/new');
-  const r = await api('POST', `sfu/sessions/${sessionId}/tracks/new`, {
-    tracks: e.tracks.map((trackName) => ({ location: 'remote', sessionId: e.sessao, trackName })),
+  const canal = sinais('assiste', async (m) => {
+    if (m.tipo === 'saiu') {
+      largar();
+      return aviso('A transmissão terminou. Esperando a próxima...');
+    }
+    if (m.tipo !== 'sinal') return;
+    if (m.dados.candidato) return pc?.addIceCandidate(m.dados.candidato).catch(() => {});
+    if (!m.dados.sdp) return;
+    largar();
+    const inicio = performance.now();
+    aviso('Conectando...');
+    const esta = novaConexao();
+    pc = esta;
+    const midia = new MediaStream();
+    esta.ontrack = (e) => midia.addTrack(e.track);
+    esta.onicecandidate = (e) => e.candidate && canal.enviar({ candidato: e.candidate }, m.de);
+    esta.onconnectionstatechange = () => {
+      if (esta !== pc) return;
+      if (esta.connectionState === 'failed') {
+        aviso('Não consegui a conexão direta. Tentando de novo...');
+        anotar({ papel: 'assiste', sessao: m.dados.sessao, quem: eu, evento: 'conexão falhou' });
+        setTimeout(() => canal.enviar({ denovo: true }), 2000);
+      }
+    };
+    await esta.setRemoteDescription(m.dados.sdp);
+    const resposta = await esta.createAnswer();
+    await esta.setLocalDescription({ type: 'answer', sdp: ajustarSdp(resposta.sdp) });
+    canal.enviar({ sdp: esta.localDescription }, m.de);
+    const v = $('video');
+    v.srcObject = midia;
+    v.addEventListener('playing', () => {
+      const imagemS = +((performance.now() - inicio) / 1000).toFixed(1);
+      aviso(`Imagem em ${imagemS} s. ${midia.getAudioTracks().length ? '' : 'Transmissão sem som.'}`);
+      medir = medidor(esta, { papel: 'assiste', sessao: m.dados.sessao, quem: eu, recebe, imagemS });
+    }, { once: true });
+    v.play().catch((e) => {
+      if (e.name !== 'NotAllowedError') return;
+      v.muted = true;
+      return v.play();
+    });
   });
-  await pc.setRemoteDescription(r.sessionDescription);
-  const resposta = await pc.createAnswer();
-  await pc.setLocalDescription({ type: 'answer', sdp: ajustarSdp(resposta.sdp) });
-  await candidatos(pc);
-  await api('PUT', `sfu/sessions/${sessionId}/renegotiate`, {
-    sessionDescription: { type: 'answer', sdp: pc.localDescription.sdp },
-  });
-  await conectada(pc);
-  const v = $('video');
-  v.srcObject = midia;
-  v.addEventListener('playing', () => {
-    aviso(`Imagem em ${((performance.now() - inicio) / 1000).toFixed(1)} s. ${midia.getAudioTracks().length ? '' : 'Transmissão sem som.'}`);
-  }, { once: true });
-  await v.play().catch(() => { v.muted = true; return v.play(); });
-  return pc;
 }
+const eu = crypto.randomUUID().slice(0, 4);
 
 // Uma linha a cada 5 s, com a diferença desde a anterior. Vai para o log da sonda.
+const paineis = new Map();
 function medidor(pc, extra) {
   let antes = null;
   const uma = async () => {
@@ -208,7 +227,7 @@ function medidor(pc, extra) {
     const ehVideo = (x) => x.kind === 'video';
     const envia = extra.papel === 'transmite';
     const v = tipo(envia ? 'outbound-rtp' : 'inbound-rtp', ehVideo);
-    if (!v) return;
+    if (!v || pc.connectionState === 'closed') return;
     const a = antes;
     antes = v;
     if (!a || a.id !== v.id) return;
@@ -217,12 +236,14 @@ function medidor(pc, extra) {
     const seg = (v.timestamp - a.timestamp) / 1000;
     const par = tipo('candidate-pair', (x) => x.nominated && x.state === 'succeeded');
     const codec = s.find((x) => x.id === v.codecId);
+    const lado = (id) => { const c = s.find((x) => x.id === id); return c && `${c.candidateType}${c.address?.includes(':') ? ' v6' : ''} ${c.protocol}`; };
     const linha = {
       ...extra,
       tamanho: `${v.frameWidth}x${v.frameHeight}`,
       fps: +((envia ? d('framesEncoded') : d('framesDecoded')) / seg).toFixed(1),
       mbpsReal: +((8 * d(envia ? 'bytesSent' : 'bytesReceived')) / seg / 1e6).toFixed(2),
       codec: codec?.mimeType, perfil: codec?.sdpFmtpLine,
+      caminho: par ? `${lado(par.localCandidateId)} > ${lado(par.remoteCandidateId)}` : null,
       rttMs: par ? Math.round(1000 * par.currentRoundTripTime) : null,
     };
     if (envia) {
@@ -243,8 +264,9 @@ function medidor(pc, extra) {
         processarMs: media('totalProcessingDelay', 'framesDecoded'),
       });
     }
-    $('painel').textContent = Object.entries(linha).filter(([k]) => k !== 'sessao').map(([k, x]) => `${k}: ${x}`).join('\n');
-    api('POST', 'log', linha).catch(() => {});
+    paineis.set(extra.quem, Object.entries(linha).filter(([k]) => k !== 'sessao').map(([k, x]) => `${k}: ${x}`).join(' | '));
+    $('painel').textContent = [...paineis.values()].join('\n\n');
+    anotar(linha);
   };
   uma();
   return setInterval(uma, 5000);
