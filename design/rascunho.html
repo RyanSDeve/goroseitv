@@ -37,6 +37,10 @@
   .aviso { background: #ddd; border: 1px solid #888; padding: 10px 14px; margin: 0 14px 10px; display: flex; gap: 12px; align-items: center; }
   .aviso span { flex: 1; }
   .noar { background: #fff; border: 1px solid #888; margin: 0 14px 10px; padding: 10px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .baloes { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: center; align-items: end; flex-wrap: wrap; padding: 10px 14px 14px; }
+  .balao { background: #fff; border: 1px solid #666; border-radius: 22px; padding: 10px 16px; cursor: pointer; position: relative; }
+  .balao.forte { background: #333; color: #fff; }
+  .solta { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #fff; color: #222; border: 1px solid #666; padding: 12px; width: 250px; text-align: left; cursor: default; }
   .previa { width: 120px; height: 68px; background: #999; display: grid; place-items: center; font-size: 12px; color: #fff; }
   .noar .txt { flex: 1; min-width: 180px; }
   .fundo { position: absolute; inset: 0; background: #0007; display: grid; }
@@ -81,11 +85,11 @@ const S = {
   },
   'Transmitindo': {
     'Antes de começar': () => ({ tela: 'sala', q: 1, modal: 'comecar' }),
-    'Veio som do sistema': () => ({ tela: 'sala', q: 1, modal: 'eco' }),
+    'Som: sem o ajudante': () => ({ tela: 'sala', q: 1, modal: 'eco' }),
     'No ar': () => ({ tela: 'sala', q: 1, noAr: { som: true } }),
     'No ar, sem som': () => ({ tela: 'sala', q: 1, noAr: { som: false } }),
     'No ar, jogo minimizado': () => ({ tela: 'sala', q: 1, noAr: { som: true, ruim: 'O jogo parece minimizado: a imagem parou para quem assiste.' } }),
-    'No ar, upload fraco': () => ({ tela: 'sala', q: 1, noAr: { som: true, ruim: 'Sua internet não está dando conta. Escolha uma qualidade menor.' } }),
+    'No ar, upload fraco': () => ({ tela: 'sala', q: 1, noAr: { som: true, ruim: 'Sua internet está fraca agora. A imagem baixou sozinha e volta quando melhorar.' } }),
     'Navegador não transmite': () => ({ tela: 'sala', q: 1, aviso: 'Este navegador só assiste. Para transmitir, use o Chrome no PC.' }),
   },
   'Dono': {
@@ -112,23 +116,23 @@ const T = {
     ${e.erro ? `<div class="erro" role="alert">${e.erro}</div>` : ''}
     <label>Seu apelido<input name="apelido" value="${e.senhaLigada ? 'Ryan' : ''}" placeholder="Como os amigos te chamam" maxlength="20" required></label>
     ${e.senhaLigada ? `<label>Senha da sala<input name="senha" type="password" ${e.travado ? 'disabled' : ''}></label>` : ''}
-    <button class="b forte" ${e.travado ? 'disabled' : ''}>Entrar</button><small>Fica salvo neste navegador.</small></form>`,
+    <button class="b forte" ${e.travado ? 'disabled' : ''}>Entrar</button></form>`,
   cheia: () => `<div class="caixa"><h1>Sala cheia</h1><div>Já tem 10 pessoas. Assim que alguém sair, você entra sozinho.</div></div>`,
   sala: () => `<div class="topo"><strong>goroseitv</strong><span class="vao"></span><button class="b" data-a="copiar">Copiar link</button>
       ${e.noAr ? '' : '<button class="b forte so-pc" data-a="comecar">Transmitir</button>'}<button class="b" data-a="apelido">${e.apelido}</button></div>
     ${e.aviso ? `<div class="aviso" style="margin-top:10px"><span>${e.aviso}</span></div>` : ''}
-    ${e.noAr ? `<div class="noar" style="margin-top:10px"><div class="previa">sua tela</div><div class="txt"><strong>Você está no ar</strong> · 12 min<br>Assistindo: Duda, Kaio<br><span>${e.noAr.ruim ?? 'Imagem boa: 60 fps, 1680x1050'}</span></div>
-      <button class="b" data-a="trocasom">${e.noAr.som ? 'Com som' : 'Sem som'}</button><label>Qualidade <select class="b"><option>Alta (12 Mbps)</option><option>Média (8 Mbps)</option><option>Leve (5 Mbps)</option></select></label><button class="b forte" data-a="parar">Parar</button></div>` : ''}
-    ${quantos ? `<div class="fila"><small>No ar:</small>${noArAgora().map((p) => `<button class="b" data-a="ver" data-n="${p.n}" aria-pressed="${e.vendo.includes(p.n)}">${p.n} · ${p.v} vendo</button>`).join('')}</div>
+    ${e.noAr?.ruim ? `<div class="aviso" style="margin-top:10px"><span>${e.noAr.ruim}</span></div>` : ''}
+    ${quantos ? `<div class="fila"><small>No ar:</small>${noArAgora().map((p) => `<button class="b" data-a="ver" data-n="${p.n}" aria-pressed="${e.vendo.includes(p.n)}">${p.n}</button>`).join('')}</div>
       <div class="grade n${e.vendo.length}">${e.vendo.map(video).join('') || '<div class="vazio">Escolha alguém acima para assistir.</div>'}</div>`
       : `<div class="vazio"><strong>Ninguém no ar</strong><span>Deixe esta página aberta: o vídeo aparece sozinho.</span><button class="b forte so-pc" data-a="comecar">Transmitir minha tela</button></div>`}
+    ${e.noAr ? `<div class="baloes" aria-label="Sua transmissão"><div class="previa">sua tela · 12 min</div>
+      ${[['quem', '2 assistindo', 'Duda<br>Kaio'], ['somb', e.noAr.som ? 'Com som, sem Discord' : 'Sem som', e.noAr.som ? 'Vai o som do PC, menos a voz do Discord.<br><br><button class="b" data-a="trocasom">Tirar o som</button>' : 'Para ter som sem a voz do Discord, instale o ajudante de som uma vez.<br><br><button class="b" data-a="trocasom">Instalar e ligar o som</button>'], ['qual', e.noAr.ruim ? 'Qualidade: baixa' : 'Qualidade: ótima', e.noAr.ruim ? 'Ajustada sozinha: 1680x1050, 35 fps.' : 'Ajustada sozinha: 1680x1050, 60 fps.<br>Usando 24 dos 90 Mbps da sua internet.']].map(([k, t, d]) => `<div class="balao" role="button" tabindex="0" data-a="balao" data-n="${k}">${t}${e.balao === k ? `<div class="solta">${d}</div>` : ''}</div>`).join('')}
+      <button class="balao forte" data-a="parar">Parar</button></div>` : ''}
     ${e.modal === 'comecar' ? `<div class="fundo"><div class="caixa"><h1>Transmitir</h1><div>Deixe o jogo em janela sem bordas. O navegador vai pedir para escolher a janela.</div>
-      <label>Qualidade<select><option>Alta (12 Mbps por pessoa)</option><option>Média (8 Mbps)</option><option>Leve (5 Mbps)</option></select></label>
-      <label>Tipo<select><option>Jogo (fluido)</option><option>Texto ou estratégia (nítido)</option></select></label>
-      <button class="b forte" data-a="noar">Escolher janela</button><button class="b" data-a="fechamodal">Cancelar</button><small>Suas escolhas ficam salvas. Da próxima vez, vai direto para a escolha da janela.</small></div></div>` : ''}
-    ${e.modal === 'eco' ? `<div class="fundo"><div class="caixa"><h1>O som vai junto com o do PC todo</h1><div>Se a voz do Discord sai no mesmo fone, seus amigos vão se ouvir com atraso.</div>
-      <button class="b forte" data-a="semsom">Transmitir sem som</button><button class="b" data-a="comsom">Transmitir com som</button><small>Para ter som sem eco: no Discord, em Voz e vídeo, escolha outra saída de som.</small></div></div>` : ''}`,
-  'dono-entrar': () => `<form class="caixa" data-f="dono"><h1>Área do dono</h1><label>Segredo do dono<input type="password"></label><button class="b forte">Entrar</button></form>`,
+      <button class="b forte" data-a="noar">Escolher janela</button><button class="b" data-a="fechamodal">Cancelar</button><small>A qualidade se ajusta sozinha à sua internet. Da próxima vez, vai direto para a escolha da janela.</small></div></div>` : ''}
+    ${e.modal === 'eco' ? `<div class="fundo"><div class="caixa"><h1>Quer mandar o som do jogo?</h1><div>Sem ajuda, a voz do Discord iria junto e seus amigos se ouviriam. O ajudante de som tira só o Discord. Instala uma vez.</div>
+      <button class="b forte" data-a="comsom">Instalar e transmitir com som</button><button class="b" data-a="semsom">Transmitir sem som</button><small>Quem já instalou não vê esta tela.</small></div></div>` : ''}`,
+  'dono-entrar': () => `<form class="caixa" data-f="dono"><h1>Área do dono</h1><div>Só o Ryan passa por aqui, uma vez por navegador.</div><label>Código do dono<input type="password"></label><button class="b forte">Entrar</button></form>`,
   dono: () => `<div class="topo"><strong>Área do dono</strong><span class="vao"></span><button class="b" data-a="sala">Voltar para a sala</button></div>
     <form class="caixa" data-f="senha"><h1>Senha da sala: ${e.senhaLigada ? 'ligada' : 'desligada'}</h1>
       <div>${e.senhaLigada ? 'Só entra quem sabe a senha.' : 'Quem tiver o link entra.'}</div>
@@ -141,7 +145,7 @@ const A = {
   copiar: (b) => { b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar link'; }, 1500); },
   comecar: () => muda({ modal: 'comecar' }), fechamodal: () => muda({ modal: null }), noar: () => muda({ modal: 'eco' }),
   semsom: () => muda({ modal: null, noAr: { som: false } }), comsom: () => muda({ modal: null, noAr: { som: true } }),
-  trocasom: () => muda({ noAr: { ...e.noAr, som: !e.noAr.som } }), parar: () => muda({ noAr: null }),
+  trocasom: () => muda({ noAr: { ...e.noAr, som: !e.noAr.som } }), parar: () => muda({ noAr: null }), balao: (b) => muda({ balao: e.balao === b.dataset.n ? null : b.dataset.n }),
   ver: (b) => { const n = b.dataset.n; const v = e.vendo.includes(n) ? e.vendo.filter((x) => x !== n) : [...e.vendo, n]; muda({ vendo: v, som: v.includes(e.som) ? e.som : v[0] }); },
   fechar: (b) => A.ver(b), som: (b) => muda({ som: e.som === b.dataset.n ? null : b.dataset.n }), ativasom: () => muda({ mudo: false }),
   denovo: () => muda({ falha: null }), cheia: (b) => { b.textContent = 'Esc para sair'; }, apelido: () => muda({ tela: 'entrada' }),
@@ -154,11 +158,12 @@ const F = {
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (b) A[b.dataset.a](b); const k = ev.target.closest('[data-k]'); if (k) ir(k.dataset.k); });
 document.addEventListener('submit', (ev) => { ev.preventDefault(); F[ev.target.dataset.f](new FormData(ev.target)); });
 function pinta() {
+  if (e.celular && atual.startsWith('Transmitindo/')) return ir('Sala/Um no ar');
   app.className = e.celular ? 'celular' : '';
   app.innerHTML = T[e.tela]();
   document.getElementById('nav').innerHTML = `<strong>Rascunho</strong><br><small>Só o que existe em cada tela. Cores e estilo vêm depois. Os botões funcionam.</small>
     <label><input type="checkbox" id="cel" ${e.celular ? 'checked' : ''}> Ver como celular</label>` +
-    Object.entries(S).map(([g, i]) => `<h2>${g}</h2>` + Object.keys(i).map((n) => `<button data-k="${g}/${n}" aria-current="${atual === `${g}/${n}`}">${n}</button>`).join('')).join('');
+    Object.entries(S).map(([g, i]) => `<h2>${g}</h2>` + Object.keys(i).filter(() => !(e.celular && g === 'Transmitindo')).map((n) => `<button data-k="${g}/${n}" aria-current="${atual === `${g}/${n}`}">${n}</button>`).join('')).join('');
   document.getElementById('cel').onchange = (x) => { e.celular = x.target.checked; pinta(); };
 }
 ir(atual);

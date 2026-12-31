@@ -20,6 +20,7 @@
   - Placa no limite (jogo a 50 fps): transmitir levou o jogo a 44-46 fps, igual com 1, 2 ou 4 pessoas. O vídeo enviado caiu para 15 a 28 fps, com até 89 ms por quadro. Parte da perda é da própria imagem de teste.
   - Som ao escolher a janela: não veio, mas a escolha foi automática, sem marcar a caixa. Não conclui.
 - 31/12/2026, celular do dono no 4G, 5 Mbps, 60 s em duas conexões: conectou direto. 47 fps na mediana, ida e volta de 50 a 200 ms, uns 16 s travados no total. O que foi transmitido era uma **aba do Chrome**, com som só da aba. Não prova o som de janela de jogo.
+- 31/12/2026, som sem o Discord (`sonda/som/som.cs`, Windows Process Loopback): dois tons em processos diferentes. Excluindo o da "voz", ela caiu de -47 para -92 dB e o "jogo" ficou em -45. Programa de 9 KB. Falta provar a ligação com a página e com o Discord real.
 - O amigo do primeiro teste usa Firefox: assiste em H.264.
 - Não vem: garantia de conexão em toda rede, porque não há servidor de repasse.
 

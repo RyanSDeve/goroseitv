@@ -4,7 +4,7 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 1 (Descoberta). A prova do vídeo vem antes de qualquer desenho, por ordem do dono.
-- **Próximo passo:** ler `docs/respostas/r2.json` (corte das telas), ajustar `design/rascunho.html` e `docs/PROJETO.md` juntos e pedir a aprovação do resumo. A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** o dono aprova o resumo do `PROJETO.md`; aí fechar a fase 1 e abrir a fase 2 (gosto deste projeto e 3 direções de identidade). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
@@ -14,7 +14,8 @@ STATUS: ESPERANDO_DONO
 - [x] Teste sozinho com jogo falso: resolução corrigida, minimizar explicado
 - [x] Celular do dono no 4G, transmitindo uma aba
 - [x] Rascunho das telas em `design/rascunho.html`
-- [ ] Corte das telas pelo dono
+- [x] Corte das telas pelo dono, uma a uma
+- [x] Tirar só o Discord do som: provado com dois tons
 - [ ] Som da **janela de um jogo**: vem? Vaza outro programa?
 
 ## Decisões
@@ -31,6 +32,6 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- Formulário r2 (corte das telas)
+- Aprovar o resumo do projeto e o jeito de ser dono
 - Testar o som com a janela de um jogo
 - 10 min com um amigo a 12 Mbps, quando der

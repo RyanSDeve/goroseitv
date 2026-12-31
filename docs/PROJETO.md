@@ -16,7 +16,11 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 - `RN-04` Só se envia o vídeo que está na tela de alguém. Aba escondida ou vídeo fechado para de receber, para aliviar o PC e o upload de quem transmite.
 - `RN-05` Quando a internet aperta, a imagem perde detalhe mas mantém o tamanho. Reduzir a resolução não: nos testes ela não voltava.
 - `RN-14` Se a captura cair abaixo de 10 fps, quem transmite é avisado de que o jogo pode estar minimizado, e quem assiste vê que a imagem parou.
-- `RN-06` A voz do Discord não pode ser duplicada. O site prefere o som só do jogo. Se só houver som do sistema, avisa do eco e quem transmite escolhe na hora: com som ou sem som. Transmissão sem som é avisada a todos.
+- `RN-15` Ninguém escolhe qualidade. O site mede o upload e a placa de quem transmite e ajusta bitrate, resolução e fps, dividindo entre quem assiste e deixando folga para o jogo não ganhar atraso.
+- `RN-16` Os controles da transmissão (quem assiste, som, qualidade, parar) aparecem em balões embaixo, só para quem está transmitindo. Ninguém vê os controles nem a plateia de outro.
+- `RN-17` Celular só assiste: nada de transmitir aparece nele.
+- `RN-18` O dono é quem tem o código do dono, digitado uma vez por navegador. Só ele vê a área do dono.
+- `RN-06` A voz do Discord nunca vai na transmissão. Com o ajudante de som instalado, vai o som do PC menos o Discord. Sem ele, a transmissão sai sem som. Não existe opção de mandar tudo junto. Transmissão sem som é avisada a todos.
 - `RN-07` Senha começa desligada. O dono pode ligar, trocar e desligar.
 - `RN-08` Ligar ou trocar a senha derruba na hora todas as conexões, inclusive o vídeo, e invalida o acesso salvo de quem está fora.
 - `RN-09` Quem acerta a senha entra e não digita de novo naquele navegador, até ela mudar.
@@ -31,14 +35,16 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 |---|---|---|---|
 | Entrada | entrar na primeira vez | apelido; senha, se estiver ligada | cadastro, lista de quem está na sala |
 | Sala | assistir | transmissões no ar, um ou mais vídeos lado a lado, som de cada um, tela cheia, copiar link, botão Transmitir | chat, voz |
-| Transmitindo | controlar o que está no ar | prévia pequena e muda, quem assiste, qualidade, saúde do envio, com ou sem som, Parar | ajustes técnicos à primeira vista |
+| Antes de transmitir | explicar na primeira vez | janela sem bordas, botão de escolher janela | escolha de qualidade |
+| Som | mandar o som do jogo sem o Discord | instalar o ajudante ou seguir sem som | opção de mandar tudo junto |
+| Transmitindo | controlar o que está no ar | prévia e balões: quem assiste, som, qualidade, parar | os dados de outro transmissor |
 | Dono | proteger a sala | ligar, trocar e desligar a senha | histórico de quem assistiu |
 
 ## Integrações
 
 - **Essencial:** vídeo ponto a ponto (WebRTC), provado só dentro do PC do dono. Captura de tela no navegador, não provada com jogo.
 - **Hospedagem e sinais:** Cloudflare Worker e Durable Object no plano grátis. Realtime não é usado.
-- **Opcional:** nenhuma.
+- **Opcional:** ajudante de som, programa pequeno para Windows. Tirar um programa do som foi provado; entregar esse som à página, não.
 
 ## Áreas críticas
 
@@ -46,18 +52,17 @@ Senha da sala e acesso do dono, derrubada de todos, quem pode trocar sinais com 
 
 ## Fora do escopo
 
-Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo celular, app instalado, comando no Discord.
+Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo celular, app instalado (fora o ajudante de som), comando no Discord.
 
 ## O que eu assumi
 
-- O dono entra na tela Dono com um segredo próprio, guardado na Cloudflare e diferente da senha da sala.
+- O código do dono é gerado na publicação, guardado na Cloudflare e trocável só por lá. Diferente da senha da sala.
 - Com a senha desligada, quem descobrir o endereço entra e pode assistir ou transmitir. Não gera custo.
 - Até 4 vídeos lado a lado, com o som de um por vez.
 - Com alguém no ar, o vídeo abre sozinho ao entrar.
 - Dá para assistir aos outros enquanto transmite.
-- Quem transmite escolhe entre jogo (fluido) e texto ou estratégia (nítido).
 - Transmissão sem espectador não é encerrada sozinha: sem ninguém, nada é enviado.
-- Padrão de 12 Mbps, no tamanho do monitor até 1920x1080 a 60 fps.
+- Alvo de até 12 Mbps por espectador, no tamanho do monitor até 1920x1080 a 60 fps.
 
 ## Riscos
 
@@ -67,7 +72,7 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 - **Privacidade:** na conexão direta, os participantes conseguem descobrir o IP um do outro.
 - **Lado a lado:** cada vídeo a mais dobra o download de quem assiste.
 - **H.265:** melhor imagem, mas pode não abrir em Brave, Opera ou celular. H.264 é o caminho seguro.
-- **Som:** o Chrome talvez não isole o som do jogo.
+- **Ajudante de som:** é um programa a instalar. O Windows pode avisar que é desconhecido, porque não terá assinatura paga.
 
 ## Fases do app
 
@@ -79,7 +84,8 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 ### Fase 2: uso sem atrito
 - [ ] Do link ao ar em menos de 10 segundos
 - [ ] Desligar e ligar o Wi-Fi reconecta sozinho
-- [ ] Som do sistema avisa do eco e deixa escolher sem som
+- [ ] Com o ajudante, os amigos ouvem o jogo e não a própria voz; sem ele, a transmissão sai sem som
+- [ ] Com o upload limitado de propósito, a imagem se ajusta sozinha e volta
 - [ ] Assistir no celular funciona
 
 ### Fase 3: senha e proteção
