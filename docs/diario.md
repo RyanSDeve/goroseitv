@@ -8,3 +8,8 @@
 - **Erros meus:** publiquei uma versão sem a correção porque a edição falhou em silêncio (quebra de linha do Windows); abri janelas de teste por cima do que o dono fazia; medi peso no jogo com carga leve demais.
 - **Aprendizado:** conferir preço e cartão antes de tratar um serviço como escolhido. Testar sozinho com jogo falso achou o defeito da resolução que o teste com o amigo só insinuou.
 - **Em aberto:** som da janela de um jogo; 10 minutos com um amigo a 12 Mbps; ajudante de som ligado à página.
+
+## Fase 2: design (em andamento)
+
+- **Identidade:** o dono escolheu a B de primeira. Eu recomendava a A.
+- **Aprendizado:** desenhar com nomes reais do grupo desde o começo; "Duda" e "Kaio" escondiam o problema.

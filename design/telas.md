@@ -2,11 +2,11 @@
 
 Gosto deste projeto (formulário de 31/12/2026): parente do goroseigg, com a mesma logo e a Lexend, mas outra cor. Clima de sala de casa e cinema. Agradam Discord, Medal, League of Legends, Spotify e Parsec. Não quer parecer a Twitch, muito texto nem fundo claro.
 
-Regra para todas: a imagem do jogo nunca é cortada.
+Regras para todas: a imagem do jogo nunca é cortada, e o desenho usa e aguenta nomes como `LEOAAAAAAAAAAAO`.
 
 | Tela | Variação | Motivo | Pendências |
 | --- | --- | --- | --- |
-| Identidade (na Sala) | em análise: A Luz da TV, B Sessão da noite, C Estante | | escolha do dono |
+| Identidade (na Sala) | **B · Sessão da noite** | "adorei", em todas as situações | controles do celular lado a lado encostam no vídeo |
 | Entrada e senha | | | |
 | Sala: assistir (um, dois, quatro, parada, não conectou, som bloqueado, sem internet) | | | |
 | Sala: ninguém no ar | | | animação 3D fica para depois |

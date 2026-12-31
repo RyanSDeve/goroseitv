@@ -4,7 +4,7 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 2 (Design). Fase 1 aprovada pelo dono em 31/12/2026.
-- **Próximo passo:** o dono escolhe a identidade (A, B ou C, ou mistura) no visualizador `design/visualizador/` (https://claude.ai/artifact/ADpDUepqVjmqGh7QWbUzmD); registrar em `design/DESIGN.md` e `design/telas.md`; depois 3 variações de organização por tela, na ordem do `telas.md`. A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** fase 2, passo 4, com Sonnet: 3 variações de organização de cada tela dentro de `design/DESIGN.md`, uma tela por rodada, na ordem de `design/telas.md`, começando por **Entrada e senha** (primeira vez, com senha, senha errada, tentativas demais, senha mudou). O que cada tela tem está em `design/rascunho.html`. Nova rodada entra no visualizador `design/visualizador/` como `r2.js`/`r2.css`, mantendo a R1, na mesma página (slug `4aac4541-691e-4540-aacb-06c8561d6540`). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
@@ -16,6 +16,8 @@ STATUS: ESPERANDO_DONO
 - [x] Rascunho das telas em `design/rascunho.html`
 - [x] Corte das telas pelo dono, uma a uma
 - [x] Tirar só o Discord do som: provado com dois tons
+- [x] Identidade: B · Sessão da noite
+- [ ] 3 variações por tela
 - [ ] Som da **janela de um jogo**: vem? Vaza outro programa? Se vier só o do jogo, o ajudante fica só para tela inteira; a MDN diz que não vem separado.
 
 ## Decisões
@@ -32,6 +34,6 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- Escolher a identidade
+- Abrir conversa nova para o Sonnet assumir
 - Testar o som com a janela de um jogo
 - 10 min com um amigo a 12 Mbps, quando der

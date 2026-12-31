@@ -52,3 +52,10 @@
 .B.cel .filme:not(.n2) img { object-position: center 42%; } .B.cel .sessao .figs { width: 420px; margin-left: -210px; bottom: 120px; }
 .C .player { background: #0c1b2d; } .C .player img { object-fit: contain; } .C .faixa { background: #12243a; } .C .palco.n2 { align-content: center; } .C .n2 .player { grid-template-rows: auto 76px; } .C .n2 .player img { height: auto; }
 .C.cel { overflow-y: auto; scrollbar-width: none; } .C.cel .palco.n2 { align-content: start; }
+
+/* Nomes de qualquer tamanho */
+.B figcaption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: .06em .04em .14em 0; }
+.B .proximos span { right: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; font-size: 14px; }
+.B.cel .filme:not(.n2) figcaption { bottom: 104px; } .B.cel .filme:not(.n2) .ctl { bottom: 176px; }
+.A figcaption, .C .faixa strong, .A .amigo span, .C .mini span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; } .A .amigo span { max-width: 130px; } .C .mini span { max-width: 88%; }
+.B:not(.cel) .filme:not(.n2) .ctl { bottom: 128px; }
