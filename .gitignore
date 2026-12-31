@@ -1,0 +1,28 @@
+# Segredos
+.env*
+!.env.example
+
+# Banco e logs
+*.db
+*.db-*
+*.sqlite*
+logs/
+*.log
+
+# Dependências e builds
+node_modules/
+dist/
+build/
+out/
+
+# Processo
+.cliente/
+.revisao.md
+.claude/loop.json
+.claude/loop-dono.json
+.claude/settings.local.json
+
+# Cloudflare
+.dev.vars*
+!.dev.vars.example
+.wrangler/

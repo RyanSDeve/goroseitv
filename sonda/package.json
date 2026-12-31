@@ -1,0 +1,13 @@
+{
+  "name": "sonda-transmitir-tela",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "resumo": "node --env-file=.dev.vars resumo.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

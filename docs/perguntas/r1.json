@@ -1,0 +1,28 @@
+{
+  "titulo": "Transmitir a tela para os amigos: só o que o plano não diz",
+  "perguntas": [
+    { "id": "leitura", "tipo": "uma", "texto": "Qual destas é a sua ideia?", "opcoes": [
+      { "texto": "Sala fixa do grupo (recomendo)", "detalhe": "É a do seu plano, com uma sala só. Todo mundo abre o mesmo link, vê quem está transmitindo e escolhe. Fora: criar salas. Cena: você abre o link, vê que dois amigos estão no ar, assiste um e, mais tarde, clica em Transmitir." },
+      { "texto": "Canal único", "detalhe": "O link abre direto no vídeo de quem está no ar, sem lista e sem apelido. Um transmite por vez. Fora: escolher quem ver. Cena: alguém diz no Discord 'tô no ar', você abre e já está vendo." },
+      { "texto": "Usar algo pronto", "detalhe": "O VDO.Ninja é grátis, sem conta, e tem link fixo. A diferença: em geral quem transmite envia uma cópia para cada pessoa, então com 4 assistindo a 8 Mbps precisa de uns 32 de upload. Fora: construir qualquer coisa. Cena: você salva dois links e usa hoje." }
+    ] },
+    { "id": "hoje", "tipo": "varias", "texto": "O que irrita no jeito que vocês fazem hoje?", "opcoes": ["Imagem borrada no Discord", "Fps baixo no Discord", "Atraso grande", "O jogo perde desempenho", "Precisa pagar Nitro", "Dá trabalho para começar"] },
+    { "id": "pessoas", "tipo": "uma", "texto": "Numa noite normal, quantas pessoas assistem a mesma transmissão?", "ajuda": "Define o gasto da cota grátis.", "opcoes": ["1 ou 2", "3 ou 4", "5 a 7", "8 ou mais"] },
+    { "id": "horas", "tipo": "uma", "texto": "Quantas horas por semana, somando todo mundo que transmite?", "ajuda": "Em 1080p a 8 Mbps com 4 assistindo, a cota dá umas 69 horas por mês, ou 16 por semana.", "opcoes": ["Até 5", "5 a 15", "15 a 30", "Mais de 30"] },
+    { "id": "simultaneas", "tipo": "uma", "texto": "Vai ter mais de uma pessoa transmitindo ao mesmo tempo?", "opcoes": ["Não, uma por vez", "Sim, e cada um escolhe uma para ver", "Sim, e quero ver duas ou mais lado a lado"] },
+    { "id": "prioridade", "tipo": "uma", "texto": "Quando a internet apertar, o que deve piorar primeiro?", "opcoes": [
+      { "texto": "A nitidez", "detalhe": "Continua fluido, mas a resolução cai. Bom para FPS e jogos rápidos." },
+      { "texto": "A fluidez", "detalhe": "Continua nítido, mas o fps cai. Bom para estratégia, texto e jogos lentos." },
+      { "texto": "Quem transmite escolhe pelo jogo" }
+    ] },
+    { "id": "som", "tipo": "uma", "texto": "Se o navegador não conseguir pegar só o som do jogo, o que prefere?", "ajuda": "O som do sistema inteiro leva junto a voz do Discord, e os amigos se ouvem com atraso.", "opcoes": [
+      { "texto": "Configurar o Discord uma vez", "detalhe": "Cada pessoa que transmite manda a voz do Discord para outra saída de som, como um fone separado das caixas." },
+      { "texto": "Transmitir sem som", "detalhe": "Zero configuração, mas ninguém ouve o jogo." },
+      { "texto": "Quem transmite escolhe na hora" }
+    ] },
+    { "id": "navegador", "tipo": "varias", "texto": "O que o grupo usa no PC?", "opcoes": ["Chrome", "Edge", "Brave ou Opera", "Firefox", "Não sei"] },
+    { "id": "onde", "tipo": "varias", "texto": "Onde vão assistir?", "opcoes": ["No PC, em outro monitor", "No PC, em tela cheia", "No celular", "Na TV"] },
+    { "id": "chave", "tipo": "uma", "texto": "Se o link vazar, quem pode trocar?", "ajuda": "Quem tem o link entra. Trocar a chave derruba o link antigo para todos.", "opcoes": ["Só eu", "Qualquer um do grupo", "Não precisa trocar"] },
+    { "id": "limites", "tipo": "texto", "texto": "Tem algo que eu não posso fazer sozinho, ou algum prazo?", "ajuda": "Pode deixar em branco. Publicar e mexer em conta eu já pergunto antes." }
+  ]
+}

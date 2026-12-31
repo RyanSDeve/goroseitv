@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teste de transmissão</title>
+<style>
+  body { font: 16px system-ui; margin: 0; background: #1a1a1a; color: #eee; }
+  main { padding: 12px; display: grid; gap: 12px; }
+  video { width: 100%; max-height: 78vh; background: #000; }
+  .linha { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  label { display: grid; gap: 4px; font-size: 14px; }
+  button, select { font: inherit; padding: 8px 14px; }
+  [hidden] { display: none !important; }
+  pre { margin: 0; white-space: pre-wrap; font-size: 14px; }
+</style>
+<main>
+  <div class="linha" id="escolha">
+    <button id="assistir">Assistir</button>
+    <button id="transmitir">Transmitir</button>
+    <label>Codec <select id="codec"><option>H264</option><option>H265</option><option>AV1</option><option>VP9</option></select></label>
+    <label>Bitrate máximo <select id="mbps"><option value="5">5 Mbps</option><option value="8" selected>8 Mbps</option><option value="12">12 Mbps</option><option value="20">20 Mbps</option></select></label>
+    <label>Som <select id="som"><option value="window">só da janela (se der)</option><option value="system">do sistema</option><option value="nao">sem som</option></select></label>
+    <label id="rotuloFonte" hidden>Fonte <select id="fonte"><option value="tela">tela</option><option value="teste">imagem de teste</option></select></label>
+  </div>
+  <div class="linha" id="controles" hidden><button id="parar">Parar</button><button id="cheia">Tela cheia</button></div>
+  <pre id="aviso"></pre>
+  <video id="video" autoplay playsinline></video>
+  <pre id="painel"></pre>
+</main>
+<script type="module" src="sonda.js"></script>
+</html>
