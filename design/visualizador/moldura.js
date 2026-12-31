@@ -1,6 +1,7 @@
 {
   const $ = (id) => document.getElementById(id);
   const RODADAS = [
+    window.R5,
     window.R4,
     window.R3,
     window.R2,
@@ -9,9 +10,9 @@
       grupos: { e: ['Situação', [['um', 'Um no ar'], ['dois', 'Dois lado a lado'], ['vazio', 'Ninguém no ar'], ['eu', 'Você no ar']]] },
     },
   ];
-  const inicio = { r: 'r4', v: 'todas', a: 'pc', r1: { e: 'um' }, r3: { e: 'um', n: 'vazio' }, r4: { e: 'sozinho' }, r2: { e: 'prim', n: 'vazio' } };
+  const inicio = { r: 'r5', v: 'todas', a: 'pc', r1: { e: 'um' }, r3: { e: 'um', n: 'vazio' }, r4: { e: 'sozinho' }, r5: { e: 'cheia' }, r2: { e: 'prim', n: 'vazio' } };
   let op = inicio;
-  try { op = { ...inicio, ...JSON.parse(localStorage.getItem('gorosei-r4') ?? '{}') }; } catch {}
+  try { op = { ...inicio, ...JSON.parse(localStorage.getItem('gorosei-r5') ?? '{}') }; } catch {}
   // Endereço com #r=r2&v=A&a=cel&e=errada&n=w abre direto numa combinação.
   const h = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   for (const [k, x] of Object.entries(h)) { if (['r', 'v', 'a'].includes(k)) op[k] = x; else op[op.r][k] = x; }
@@ -39,7 +40,7 @@
     escala();
     ajustaNomes();
     R.ajusta?.(s.e);
-    try { localStorage.setItem('gorosei-r4', JSON.stringify(op)); } catch {}
+    try { localStorage.setItem('gorosei-r5', JSON.stringify(op)); } catch {}
     acorda();
   };
   document.querySelector('.m-topo').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const { k, x } = b.dataset; if (['e', 'n'].includes(k)) window.R3.zera(); if (['r', 'v', 'a'].includes(k)) op[k] = x; else op[op.r][k] = x; if (k === 'r') op.v = 'todas'; pinta(); });
