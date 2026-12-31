@@ -13,6 +13,13 @@
   - Veio sem som, com a opção "só da janela".
   - O amigo não recebe H.265, então o teste foi todo em H.264. Perfil Baseline, não High.
   - Ele transmitiu de volta por uns segundos: 30 fps, 512x288, sem codificador eficiente. Só prova que conecta no sentido contrário.
+- 31/12/2026, sozinho, jogo falso em WebGL com imagem difícil, tudo no PC do dono:
+  - Janela do jogo minimizada: captura cai a 1 fps e a saída continua em 6 Mbps, igual ao teste com o amigo. Sem foco, mas aberta, segue normal.
+  - `maintain-framerate` derrubou a imagem para 840x524 e ela não voltou nem a 20 Mbps. `maintain-resolution` manteve 1680x1050: a 12 Mbps, de 53 a 60 fps; a 5 Mbps, de 44 a 51.
+  - Teto de 20 Mbps leva uns 25 s para ser atingido.
+  - Placa no limite (jogo a 50 fps): transmitir levou o jogo a 44-46 fps, igual com 1, 2 ou 4 pessoas. O vídeo enviado caiu para 15 a 28 fps, com até 89 ms por quadro. Parte da perda é da própria imagem de teste.
+  - Som ao escolher a janela: não veio, mas a escolha foi automática, sem marcar a caixa. Não conclui.
+- O amigo do primeiro teste usa Firefox: assiste em H.264.
 - Não vem: garantia de conexão em toda rede, porque não há servidor de repasse.
 
 ## Cloudflare Realtime SFU: DESCARTADO pelo dono (cartão e cota)

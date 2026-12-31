@@ -3,7 +3,8 @@ const chave = new URLSearchParams(location.hash.slice(1)).get('k') ?? '';
 if (location.search.includes('teste')) $('rotuloFonte').hidden = false;
 const aviso = (t) => { $('aviso').textContent = t; };
 
-const anotar = (linha) => fetch('/api/log', { method: 'POST', headers: { 'x-chave': chave }, body: JSON.stringify(linha) }).catch(() => {});
+const navegador = navigator.userAgent.match(/(Firefox|OPR|Edg|Chrome|Safari)\/\d+/g)?.at(-1) ?? 'outro';
+const anotar = (linha) => fetch('/api/log', { method: 'POST', headers: { 'x-chave': chave }, body: JSON.stringify({ ...linha, navegador }) }).catch(() => {});
 
 // Uma conexão de sinais por aba. Volta sozinha se cair; o vídeo já aberto não depende dela.
 function sinais(papel, aoReceber) {
@@ -129,9 +130,10 @@ async function transmitir() {
       status();
       if (pc.connectionState === 'connected' && !c.medir) {
         const p = tv.sender.getParameters();
-        p.degradationPreference = 'maintain-framerate';
+        // 'maintain-framerate' derruba a resolução na subida do bitrate e ela não volta.
+        p.degradationPreference = 'maintain-resolution';
         tv.sender.setParameters(p).catch(() => {});
-        c.medir = medidor(pc, { ...extra, quem: id });
+        c.medir = medidor(pc, { ...extra, quem: id }, c);
       }
       if (pc.connectionState === 'failed') {
         anotar({ ...extra, quem: id, evento: 'conexão falhou' });
@@ -149,13 +151,17 @@ async function transmitir() {
     if (m.dados.denovo) return oferecer(m.de);
     const pc = conexoes.get(m.de)?.pc;
     if (!pc) return;
-    if (m.dados.sdp) await pc.setRemoteDescription({ type: 'answer', sdp: ajustarSdp(m.dados.sdp.sdp, mbps * 700) });
+    if (m.dados.sdp) await pc.setRemoteDescription({ type: 'answer', sdp: ajustarSdp(m.dados.sdp.sdp, mbps * 1000) });
     if (m.dados.candidato) await pc.addIceCandidate(m.dados.candidato).catch(() => {});
   });
 
   $('video').muted = true;
   $('video').srcObject = midia;
   status();
+  setInterval(() => {
+    const fps = Math.min(...[...conexoes.values()].map((c) => c.fps ?? 60));
+    document.title = fps < 10 ? 'JOGO PARADO OU MINIMIZADO' : 'Transmitindo';
+  }, 2000);
   const parar = () => {
     canal.fechar();
     [...conexoes.keys()].forEach(largar);
@@ -219,7 +225,7 @@ const eu = crypto.randomUUID().slice(0, 4);
 
 // Uma linha a cada 5 s, com a diferença desde a anterior. Vai para o log da sonda.
 const paineis = new Map();
-function medidor(pc, extra) {
+function medidor(pc, extra, conexao) {
   let antes = null;
   const uma = async () => {
     const s = [...(await pc.getStats()).values()];
@@ -266,6 +272,7 @@ function medidor(pc, extra) {
     }
     paineis.set(extra.quem, Object.entries(linha).filter(([k]) => k !== 'sessao').map(([k, x]) => `${k}: ${x}`).join(' | '));
     $('painel').textContent = [...paineis.values()].join('\n\n');
+    if (conexao) conexao.fps = linha.fpsCapturado;
     anotar(linha);
   };
   uma();

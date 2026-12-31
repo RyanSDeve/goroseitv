@@ -4,13 +4,15 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 1 (Descoberta). A prova do vídeo vem antes de qualquer desenho, por ordem do dono.
-- **Próximo passo:** a sonda está no ar em (endereço fora do git) (a chave está em `sonda/.dev.vars`). Fazer 10 min seguidos de jogo para 1 amigo em H264 a 12 Mbps com som "do sistema", anotando o fps do jogo antes e durante, e repetir com 2 ou mais; ler com `npm run resumo -- (endereço fora do git)` em `sonda/`. Se a imagem não prestar, parar e avisar. No fim da prova, apagar com `npx wrangler delete`, com ok do dono.
+- **Próximo passo:** a sonda está no ar em (endereço fora do git) (a chave está em `sonda/.dev.vars`). O dono testa sozinho com o celular no 4G (5 Mbps, 3 min, janela do jogo com áudio marcado e Spotify tocando para ver se vaza som). Depois, 10 min com um amigo a 12 Mbps quando der; ler com `npm run resumo -- (endereço fora do git)` em `sonda/`. Se a imagem não prestar, parar e avisar. No fim da prova, apagar com `npx wrangler delete`, com ok do dono.
 
 ## Blocos
 
 - [x] Página de prova ponto a ponto em `sonda/` (descartável), testada neste PC com até 4 espectadores
 - [x] Conexão direta entre dois PCs em internets diferentes (1 min 15 s, sem perda)
 - [ ] Vídeo passando entre dois PCs em internets diferentes, com jogo, 10 min
+- [x] Teste sozinho com jogo falso: resolução corrigida, minimizar explicado
+- [ ] Celular do dono no 4G
 - [ ] Som: só da janela e do sistema com a voz do Discord em outro dispositivo
 
 ## Decisões

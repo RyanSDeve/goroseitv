@@ -13,7 +13,7 @@ for (const [nome, ls] of grupos) {
   const soma = (c) => num(ls, c).reduce((a, b) => a + b, 0);
   const conta = (c) => JSON.stringify(Object.fromEntries([...Map.groupBy(ls, (l) => String(l[c]))].map(([k, v]) => [k, v.length])));
   console.log(`\n== ${nome}: ${((ls.at(-1).quando - ls[0].quando) / 60000).toFixed(1)} min, ${u.codec} ${u.perfil ?? ''}`);
-  console.log(`tamanho ${conta('tamanho')} | hardware ${conta('porHardware')} ${u.encoder ?? u.decoder} | caminho ${u.caminho} | falhas ${falhas}`);
+  console.log(`tamanho ${conta('tamanho')} | hardware ${conta('porHardware')} ${u.encoder ?? u.decoder} | ${u.navegador} | caminho ${u.caminho} | falhas ${falhas}`);
   console.log(`(pior 5% / mediana / melhor 5%) fps ${resumo('fps')} | Mbps ${resumo('mbpsReal')} | rtt ${resumo('rttMs')}`);
   if (u.papel === 'transmite') console.log(`capturado ${resumo('fpsCapturado')} | codificar ms ${resumo('codificarMs')} | limite ${conta('limite')} | encoder eficiente ${u.encoderEficiente} | ${u.superficie} som=${u.som} (${u.somPedido})`);
   else console.log(`fila ms ${resumo('filaMs')} | processar ms ${resumo('processarMs')} | perdidos ${soma('perdidos')}/${soma('recebidos')} | descartados ${soma('descartados')} | travadas ${soma('travadas')} (${soma('travadoS').toFixed(1)} s) | imagem em ${u.imagemS} s | recebe ${u.recebe}`);

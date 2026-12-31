@@ -6,7 +6,7 @@ Rascunho: só fecha depois da prova do ponto a ponto entre duas internets e do u
 
 No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro. O grupo quer um link fixo: quem transmite clica uma vez e está no ar, quem assiste só abre. Grátis, com a melhor imagem que a banda permitir. A voz continua no Discord.
 
-**Usuário:** o dono e os amigos, 3 ou 4 assistindo a cada transmissão, 5 a 15 horas por semana somadas. No PC (outro monitor ou tela cheia) e no celular, este só para assistir. Chrome, Brave e Opera.
+**Usuário:** o dono e os amigos, 3 ou 4 assistindo a cada transmissão, 5 a 15 horas por semana somadas. No PC (outro monitor ou tela cheia) e no celular, este só para assistir. Chrome, Brave, Opera e Firefox (este, para assistir).
 
 ## Regras de negócio
 
@@ -14,7 +14,8 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 - `RN-02` Na primeira vez a pessoa digita um apelido, que fica salvo no navegador.
 - `RN-03` Várias pessoas podem transmitir ao mesmo tempo. Cada um escolhe o que vê, uma ou mais, lado a lado.
 - `RN-04` Só se envia o vídeo que está na tela de alguém. Aba escondida ou vídeo fechado para de receber, para aliviar o PC e o upload de quem transmite.
-- `RN-05` Quando a internet aperta, cai a nitidez e o fps se mantém.
+- `RN-05` Quando a internet aperta, a imagem perde detalhe mas mantém o tamanho. Reduzir a resolução não: nos testes ela não voltava.
+- `RN-14` Se a captura cair abaixo de 10 fps, quem transmite é avisado de que o jogo pode estar minimizado, e quem assiste vê que a imagem parou.
 - `RN-06` A voz do Discord não pode ser duplicada. O site prefere o som só do jogo. Se só houver som do sistema, avisa do eco e quem transmite escolhe na hora: com som ou sem som. Transmissão sem som é avisada a todos.
 - `RN-07` Senha começa desligada. O dono pode ligar, trocar e desligar.
 - `RN-08` Ligar ou trocar a senha derruba na hora todas as conexões, inclusive o vídeo, e invalida o acesso salvo de quem está fora.
@@ -53,12 +54,12 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 - Com a senha desligada, quem descobrir o endereço entra e pode assistir ou transmitir. Não gera custo.
 - Até 4 vídeos lado a lado.
 - Transmissão sem espectador não é encerrada sozinha: sem ninguém, nada é enviado.
-- Padrão de 8 Mbps, no tamanho do monitor até 1920x1080 a 60 fps.
+- Padrão de 12 Mbps, no tamanho do monitor até 1920x1080 a 60 fps.
 
 ## Riscos
 
-- **Upload:** 8 Mbps por espectador. Para 4 pessoas, uns 40 Mbps com folga. Só o do dono foi medido (90 Mbps).
-- **Jogo:** o vídeo é codificado uma vez por espectador. Falta medir quanto o jogo perde.
+- **Upload:** 12 Mbps por espectador. Para 4 pessoas, uns 60 Mbps com folga; quem tiver menos escolhe uma qualidade menor. Só o do dono foi medido (90 Mbps).
+- **Jogo:** com a placa no limite, o jogo perde uns 10% e o vídeo cai para 15 a 28 fps. Limitar o fps do jogo deixa folga. Falta medir num jogo real.
 - **Conexão:** sem servidor de repasse, alguns pares de rede não conectam. Reforço possível: celular do dono como repetidor.
 - **Privacidade:** na conexão direta, os participantes conseguem descobrir o IP um do outro.
 - **Lado a lado:** cada vídeo a mais dobra o download de quem assiste.
