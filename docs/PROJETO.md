@@ -16,10 +16,12 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 - `RN-04` Só se envia o vídeo que está na tela de alguém. Aba escondida ou vídeo fechado para de receber, para aliviar o PC e o upload de quem transmite.
 - `RN-05` Quando a internet aperta, a imagem perde detalhe mas mantém o tamanho. Reduzir a resolução não: nos testes ela não voltava.
 - `RN-14` Se a captura cair abaixo de 10 fps, quem transmite é avisado de que o jogo pode estar minimizado, e quem assiste vê que a imagem parou.
-- `RN-15` Ninguém escolhe qualidade. O site mede o upload e a placa de quem transmite e ajusta bitrate, resolução e fps, dividindo entre quem assiste e deixando folga para o jogo não ganhar atraso.
+- `RN-15` Quem transmite escolhe só resolução (720p, 1080p, original), fps (30 ou 60) e com ou sem som, como no Discord. Vem marcado 1080p, 60 e com som, e fica salvo. O bitrate é automático: o site mede o upload, divide entre quem assiste e deixa folga para o jogo.
 - `RN-16` Os controles da transmissão (quem assiste, som, qualidade, parar) aparecem em balões embaixo, só para quem está transmitindo. Ninguém vê os controles nem a plateia de outro.
 - `RN-17` Celular só assiste: nada de transmitir aparece nele.
-- `RN-18` O dono é quem tem o código do dono, digitado uma vez por navegador. Só ele vê a área do dono.
+- `RN-18` O dono entra com chave de acesso do aparelho (Windows Hello ou celular). O código do dono só serve para cadastrar aparelho. Só ele vê a área do dono.
+- `RN-19` O dono vê quem está conectado, quem está inativo e o histórico de entradas, transmissões, senhas erradas e ações dele. Guarda 30 dias. Não guarda IP, imagem nem som.
+- `RN-20` O dono pode remover pessoa, encerrar transmissão, tirar acesso salvo, trancar a sala, derrubar tudo, apagar o histórico e remover aparelho dele. Tudo é conferido no servidor.
 - `RN-06` A voz do Discord nunca vai na transmissão. Com o ajudante de som instalado, vai o som do PC menos o Discord. Sem ele, a transmissão sai sem som. Não existe opção de mandar tudo junto. Transmissão sem som é avisada a todos.
 - `RN-07` Senha começa desligada. O dono pode ligar, trocar e desligar.
 - `RN-08` Ligar ou trocar a senha derruba na hora todas as conexões, inclusive o vídeo, e invalida o acesso salvo de quem está fora.
@@ -38,7 +40,9 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 | Antes de transmitir | explicar na primeira vez | janela sem bordas, botão de escolher janela | escolha de qualidade |
 | Som | mandar o som do jogo sem o Discord | instalar o ajudante ou seguir sem som | opção de mandar tudo junto |
 | Transmitindo | controlar o que está no ar | prévia e balões: quem assiste, som, qualidade, parar | os dados de outro transmissor |
-| Dono | proteger a sala | ligar, trocar e desligar a senha | histórico de quem assistiu |
+| Dono: Agora | ver e controlar a sala | conectados, inativos, remover, encerrar transmissão | quem assiste quem |
+| Dono: Histórico | saber o que aconteceu | entradas, transmissões, senhas erradas, ações do dono | IP, imagem |
+| Dono: Segurança | proteger a sala | senha, trancar, derrubar tudo, aparelhos do dono | a senha atual |
 
 ## Integrações
 
@@ -57,6 +61,7 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 ## O que eu assumi
 
 - O código do dono é gerado na publicação, guardado na Cloudflare e trocável só por lá. Diferente da senha da sala.
+- Sem contas, pessoa é o navegador dela. Remover ou tirar acesso não impede a volta com a senha desligada: quem barra de verdade é a senha nova ou a sala trancada.
 - Com a senha desligada, quem descobrir o endereço entra e pode assistir ou transmitir. Não gera custo.
 - Até 4 vídeos lado a lado, com o som de um por vez.
 - Com alguém no ar, o vídeo abre sozinho ao entrar.
@@ -85,7 +90,7 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 - [ ] Do link ao ar em menos de 10 segundos
 - [ ] Desligar e ligar o Wi-Fi reconecta sozinho
 - [ ] Com o ajudante, os amigos ouvem o jogo e não a própria voz; sem ele, a transmissão sai sem som
-- [ ] Com o upload limitado de propósito, a imagem se ajusta sozinha e volta
+- [ ] Com o upload limitado de propósito, o bitrate se ajusta sozinho e volta
 - [ ] Assistir no celular funciona
 
 ### Fase 3: senha e proteção
@@ -93,4 +98,6 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 - [ ] Quem acertou a senha volta sem digitar
 - [ ] Tentativas em excesso são recusadas
 - [ ] Sem acesso válido, ninguém troca sinais nem recebe vídeo
+- [ ] Sem a chave do dono, toda ação e leitura da área do dono é recusada
+- [ ] Um agente tenta invadir o site já publicado (entrar sem senha, virar dono, ver vídeo alheio, derrubar a sala) e nenhuma falha importante fica aberta
 - [ ] O segredo do dono não aparece no site nem na rede de outra pessoa
