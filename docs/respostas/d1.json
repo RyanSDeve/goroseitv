@@ -1,0 +1,40 @@
+[
+  {
+    "id": "familia",
+    "pergunta": "O goroseitv é da mesma família do goroseigg?",
+    "resposta": "Parentes: mesma logo e letra, mas outra cor"
+  },
+  {
+    "id": "clima",
+    "pergunta": "Que clima ele deve ter? Marque até 2.",
+    "resposta": [
+      "Sala de casa",
+      "Cinema"
+    ]
+  },
+  {
+    "id": "refs",
+    "pergunta": "O que te agrada em alguma destas telas?",
+    "resposta": [
+      "Discord",
+      "Medal",
+      "League of Legends",
+      "Spotify",
+      "Parsec"
+    ]
+  },
+  {
+    "id": "nao",
+    "pergunta": "O que você NÃO quer ver?",
+    "resposta": [
+      "Parecer a Twitch",
+      "Muito texto na tela",
+      "Fundo claro"
+    ]
+  },
+  {
+    "id": "livre",
+    "pergunta": "Alguma ideia, print ou piada interna do grupo que deveria aparecer?",
+    "resposta": ""
+  }
+]

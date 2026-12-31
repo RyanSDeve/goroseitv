@@ -1,0 +1,20 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #2b2d30; color: #eceef0; font: 400 15px/1.5 Lexend, system-ui, sans-serif; overflow-x: clip; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.m-topo { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 10px 20px; background: #2b2d30; border-bottom: 1px solid #44474b; }
+.m-grupo { display: flex; flex-wrap: wrap; gap: 4px; }
+.m-grupo button { border: 0; background: none; border-radius: 8px; padding: 0 12px; min-height: 40px; color: #b9bdc2; }
+.m-grupo button[aria-pressed=true] { background: #eceef0; color: #1d1f21; font-weight: 600; }
+.m-grupo button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+#mesa { padding: 20px; display: grid; gap: 28px; max-width: 1500px; margin: auto; }
+#mesa.todas.cel { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.m-carta { display: grid; gap: 10px; align-content: start; }
+.m-carta h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.m-carta p { margin: 0; color: #c9cdd1; max-width: 74ch; }
+.m-cores { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #b9bdc2; }
+.m-cores span { display: flex; align-items: center; gap: 6px; }
+.m-cores i { width: 20px; height: 20px; border-radius: 6px; border: 1px solid #ffffff30; }
+.m-quadro { overflow: hidden; border-radius: 10px; margin-inline: auto; width: 100%; }
+.cel .m-quadro { max-width: 390px; border-radius: 28px; }
+.m-tela { transform-origin: 0 0; }
