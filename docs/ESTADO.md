@@ -14,7 +14,7 @@ STATUS: ESPERANDO_DONO
 
 ## Decisões
 
-- Nome do site final: algo com "gorosei", em `pages.dev`. `gorosei` já tem dono. Recomendado `goroseitv`, falta o dono confirmar. Registrar só depois da prova com o amigo.
+- Nome do site final: `goroseitv.pages.dev`, escolha do dono. Parecia livre em 31/12/2026. Registrar só depois da prova com o amigo.
 - Ponto a ponto, escolha final do dono em 31/12/2026: sem cota e sem cobrança. A versão com Cloudflare Realtime está no histórico do git (`042f357`).
 - Senha volta a começar desligada, como o dono pediu: sem cota, não há risco de cobrança.
 - O formulário r1 não deixou nada vago: sem rodada 2. O que foi assumido está no `PROJETO.md`.

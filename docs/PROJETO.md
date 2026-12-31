@@ -1,4 +1,4 @@
-# Transmitir tela (nome provisório)
+# goroseitv
 
 Rascunho: só fecha depois da prova do ponto a ponto entre duas internets e do uso do rascunho das telas.
 
