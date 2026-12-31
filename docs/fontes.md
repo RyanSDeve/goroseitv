@@ -20,3 +20,14 @@ Documentação lida em 31/12/2026: [limites](https://developers.cloudflare.com/r
 
 - Som só da janela: a MDN diz que o Chrome aceita `windowAudio` `exclude` e `system`, mas não `window`. Falta testar no Chrome 159.
 - Codificadores no PC do dono (RX 6600, Chrome 159 sem janela, imagem sintética 1080p60 a 8 Mbps, sem jogo aberto): H.264 e H.265 aparecem como eficientes; AV1 e VP9, não. Os quatro fizeram cerca de 57 fps em 1080p.
+
+## Internet do dono (medida em 31/12/2026)
+
+- Upload de 90 Mbps, no teto da placa de rede, que está ligada a 100 Mbps. A internet pode ser mais rápida que isso.
+- Os 5 primeiros saltos são privados: provável CGNAT, ou seja, sem receber conexão de fora em IPv4. Tem IPv6. O roteador não respondeu a UPnP. Não confirmado.
+
+## Alternativas à Cloudflare sem cartão
+
+- **Ponto a ponto:** sem cota nem servidor de vídeo. Codifica e envia uma cópia por espectador. Sem TURN, algumas redes não conectam.
+- **Celular do dono como repetidor:** recebe uma cópia e repassa, então codifica uma vez só. Usa o upload da casa dele em toda transmissão e precisa ficar sempre ligado. Não testado.
+- **Oracle Always Free:** 10 TB por mês, mas pede cartão e não aceita virtual nem pré-pago. Pode faltar vaga, e máquina ociosa pode ser retomada.
