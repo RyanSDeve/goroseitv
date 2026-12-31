@@ -4,7 +4,7 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 1 (Descoberta). A prova do vídeo vem antes de qualquer desenho, por ordem do dono.
-- **Próximo passo:** com o ok do dono, `npx wrangler login`, `wrangler deploy` e `wrangler secret put SONDA_KEY` em `sonda/`. Depois, 10 min de jogo transmitindo para 1 amigo e para 2 ou mais, em H264 e H265; ler com `npm run resumo -- <endereço>`. Se a imagem não prestar, parar e avisar.
+- **Próximo passo:** a sonda está no ar em (endereço fora do git) (a chave está em `sonda/.dev.vars`). Fazer 10 min de jogo transmitindo para 1 amigo em H264, repetir em H265 e com 2 ou mais; ler com `npm run resumo -- (endereço fora do git)` em `sonda/`. Se a imagem não prestar, parar e avisar. No fim da prova, apagar com `npx wrangler delete`, com ok do dono.
 
 ## Blocos
 
@@ -25,4 +25,4 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- Ok para publicar a sonda e um amigo disponível por uns 30 min
+- Um amigo em outra internet, por uns 30 min
