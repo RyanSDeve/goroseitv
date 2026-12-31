@@ -8,7 +8,7 @@ Regras para todas: a imagem do jogo nunca é cortada, e o desenho usa e aguenta 
 | --- | --- | --- | --- |
 | Identidade (na Sala) | **B · Sessão da noite** | "adorei", em todas as situações | controles do celular lado a lado encostam no vídeo |
 | Entrada e senha | **A · Cartaz** | "Gostei de A"; no PC "tá perfeito". No celular, os cinco centralizados e inteiros | |
-| Sala: assistir (um, dois, quatro, parada, não conectou, som bloqueado, sem internet) | | | |
+| Sala: assistir (um, dois, quatro, parada, não conectou, som bloqueado, sem internet) | **A · Tela inteira** | "Gostei do A em todas"; os controles precisam sumir com o mouse parado | |
 | Sala: ninguém no ar | | | animação 3D fica para depois |
 | Sala cheia | | | |
 | Antes de transmitir | | | só PC |

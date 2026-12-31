@@ -4,7 +4,7 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 2 (Design). Fase 1 aprovada pelo dono em 31/12/2026.
-- **Próximo passo:** o dono escolhe a variação de **Sala: assistir** (R3 no visualizador, https://claude.ai/artifact/ADpDUepqVjmqGh7QWbUzmD: A tela inteira, B em cartaz, C palco e coxia). Entrada e senha já escolhida (A). Depois, registrar em `design/telas.md` e fazer a R4, **Sala: ninguém no ar**. Cada rodada entra como `rN.js`/`rN.css` e na lista `RODADAS` de `moldura.js`, mantendo as anteriores, na mesma página (slug `4aac4541-691e-4540-aacb-06c8561d6540`). Para fotografar sem janela, sirva a pasta por HTTP local (em `file://` as figuras somem) e use `#r=r2&v=A&a=cel&e=errada&n=w`. A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** o dono escolhe a variação de **Sala: ninguém no ar** (R4 no visualizador, https://claude.ai/artifact/ADpDUepqVjmqGh7QWbUzmD: A cartaz, B telão aceso, C o telão é o botão). Entrada (A) e Sala assistindo (A) já escolhidas. Depois, registrar em `design/telas.md` e fazer a R5, **Sala cheia**. Cada rodada entra como `rN.js`/`rN.css` e na lista `RODADAS` de `moldura.js`, mantendo as anteriores, na mesma página (slug `4aac4541-691e-4540-aacb-06c8561d6540`). Para fotografar sem janela, sirva a pasta por HTTP local (em `file://` as figuras somem) e use `#r=r2&v=A&a=cel&e=errada&n=w`. A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
@@ -34,6 +34,6 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- Escolher a variação da Sala
+- Escolher a variação de Ninguém no ar
 - Testar o som com a janela de um jogo
 - 10 min com um amigo a 12 Mbps, quando der

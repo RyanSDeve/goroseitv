@@ -1,0 +1,31 @@
+.N { --bg: #0d0506; --sup: #2a0d11; --cor: #f23a48; --sobre: #1c0205; --txt: #fff4f1; --mut: #d5b4b6; --alto: 48px; }
+.N.cel { --alto: 44px; }
+.N .bt { border-radius: 10px; } .N .bt.forte { padding: 0 24px 0 20px; }
+.N h1 { margin: 0; font-size: 76px; font-weight: 800; letter-spacing: -.045em; line-height: 1; } .N.cel h1 { font-size: 44px; }
+.N .topo { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 20px 28px 0 32px; z-index: 3; } .N.cel .topo { padding: 14px 14px 0 16px; } .N .dir { display: flex; gap: 8px; }
+.N .plateia { position: absolute; left: 50%; color: #0a0304; pointer-events: none; }
+.N .faixa-aviso { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); z-index: 6; background: var(--sup); border: 2px solid #fff4f155; border-radius: 10px; padding: 12px 18px; font-weight: 500; white-space: nowrap; } .N.cel .faixa-aviso { top: 70px; }
+
+/* A · Cartaz */
+.N1 { background: radial-gradient(900px 620px at 78% 30%, #4a1117, #0d0506 70%); }
+.N1 .arte { position: absolute; width: 700px; right: -40px; top: 130px; color: var(--cor); opacity: .2; }
+.N1 .bloco { position: absolute; left: 32px; bottom: 44px; display: grid; gap: 16px; justify-items: start; } .N1 p { color: var(--mut); font-size: 18px; } .N1 .fila { display: flex; gap: 8px; margin-top: 10px; }
+.N1.cel { background: radial-gradient(520px 420px at 50% 34%, #4a1117, #0d0506 75%); } .N1.cel .arte { width: 366px; left: 12px; right: auto; top: 156px; }
+.N1.cel .bloco { left: 18px; right: 18px; bottom: 26px; gap: 12px; justify-items: stretch; text-align: center; } .N1.cel p { font-size: 16px; } .N1.cel .fila { display: grid; }
+
+/* B · Telão aceso */
+.N2 { background: linear-gradient(#0d0506, #1f080b 70%, #0d0506); }
+.N2 .telao, .N3 .telao { position: absolute; border-radius: 6px; background: radial-gradient(#e0303e, #8f1622); box-shadow: 0 0 140px 20px #f23a4866; color: var(--txt); animation: acende .9s ease-out; }
+.N2 .telao { left: 190px; right: 190px; top: 110px; height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; } .N2 p { font-size: 18px; }
+.N2 .plateia { width: 640px; margin-left: -320px; bottom: -120px; }
+.N2.cel .telao { left: 20px; right: 20px; top: 110px; height: 300px; padding: 0 16px; } .N2.cel h1 { font-size: 38px; } .N2.cel p { font-size: 16px; } .N2.cel .plateia { width: 366px; margin-left: -183px; bottom: 100px; }
+.N2 .base { position: absolute; left: 18px; right: 18px; bottom: 26px; display: grid; z-index: 3; }
+
+/* C · O telão é o botão */
+.N3 { background: #0d0506; }
+.N3 .telao { left: 90px; right: 90px; top: 92px; height: 560px; border: 0; padding: 60px 20px 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; font: inherit; cursor: pointer; transition: filter .18s; }
+.N3 .telao:hover { filter: brightness(1.12); } .N3 .telao:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; }
+.N3 .telao svg { width: 76px; height: 76px; } .N3 .telao strong { font-size: 76px; font-weight: 800; letter-spacing: -.045em; line-height: 1; text-align: center; } .N3 .telao .sub { font-size: 18px; }
+.N3 .plateia { width: 540px; margin-left: -270px; bottom: -100px; }
+.N3.cel .telao { left: 14px; right: 14px; top: 84px; height: 600px; padding-top: 70px; } .N3.cel .telao strong { font-size: 44px; } .N3.cel .telao .sub { font-size: 15px; text-align: center; } .N3.cel .plateia { width: 362px; margin-left: -181px; bottom: 30px; }
+@media (prefers-reduced-motion: reduce) { .N .telao { animation: none; } }
