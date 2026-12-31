@@ -4,7 +4,7 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 1 (Descoberta). A sonda da Cloudflare vem antes de qualquer desenho, por ordem do dono.
-- **Próximo passo:** com `REALTIME_APP_ID` e `REALTIME_APP_SECRET` em `sonda/.dev.vars`, rodar `npm run dev` em `sonda/` e testar com `/?teste#k=<SONDA_KEY>` no Chrome sem janela. Passou: `wrangler deploy` com ok do dono e teste de 10 min com um amigo. Respostas do formulário em `docs/respostas/r1.json` viram `docs/PROJETO.md`.
+- **Próximo passo:** com `REALTIME_APP_ID` e `REALTIME_APP_SECRET` em `sonda/.dev.vars`, rodar `npm run dev` em `sonda/` e testar com `/?teste#k=<SONDA_KEY>` no Chrome sem janela. Passou: `wrangler deploy` com ok do dono e teste de 10 min com um amigo. Rascunho do `docs/PROJETO.md` já escrito com o formulário.
 
 ## Blocos
 
@@ -15,6 +15,9 @@ STATUS: ESPERANDO_DONO
 
 ## Decisões
 
+- O formulário r1 não deixou nada vago: sem rodada 2. O que foi assumido está no `PROJETO.md`.
+- Chave no link sai; entra senha opcional controlada pelo dono (`RN-07` a `RN-10`).
+- Testar H.264 e H.265 também em Brave, Opera e celular.
 - `PLANO-TELA.md` é material de entrada; valem as fases da skill.
 - E-mail do git neste repo: o pessoal, igual ao goroseigg.
 - A sonda usa um Durable Object só para o amigo não trocar de link a cada teste e para juntar as medições dos dois lados.
@@ -22,5 +25,4 @@ STATUS: ESPERANDO_DONO
 ## Depende do dono
 
 - App no Realtime SFU e os dois valores em `sonda/.dev.vars`
-- Formulário r1
 - Ok para publicar a sonda e um amigo disponível por uns 30 min

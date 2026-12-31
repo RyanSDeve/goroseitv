@@ -14,5 +14,5 @@ for (const [nome, ls] of grupos) {
   console.log(`tamanho ${conta('tamanho')} | hardware ${conta('porHardware')} ${u.encoder ?? u.decoder}`);
   console.log(`(pior 5% / mediana / melhor 5%) fps ${resumo('fps')} | Mbps ${resumo('mbpsReal')} | rtt ${resumo('rttMs')}`);
   if (u.papel === 'transmite') console.log(`capturado ${resumo('fpsCapturado')} | codificar ms ${resumo('codificarMs')} | limite ${conta('limite')} | encoder eficiente ${u.encoderEficiente} | no ar ${u.noArMs} ms | ${u.superficie} som=${u.som} (${u.somPedido})`);
-  else console.log(`fila ms ${resumo('filaMs')} | processar ms ${resumo('processarMs')} | perdidos ${soma('perdidos')}/${soma('recebidos')} | descartados ${soma('descartados')} | travadas ${soma('travadas')} (${soma('travadoS').toFixed(1)} s)`);
+  else console.log(`fila ms ${resumo('filaMs')} | processar ms ${resumo('processarMs')} | perdidos ${soma('perdidos')}/${soma('recebidos')} | descartados ${soma('descartados')} | travadas ${soma('travadas')} (${soma('travadoS').toFixed(1)} s) | recebe ${u.recebe}`);
 }

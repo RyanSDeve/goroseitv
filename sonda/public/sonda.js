@@ -151,6 +151,7 @@ async function assistir() {
   let atual = null;
   let pc = null;
   let medir = null;
+  const recebe = [...new Set(RTCRtpReceiver.getCapabilities('video').codecs.map((c) => c.mimeType.split('/')[1]))].filter((c) => /^(H26|AV1|VP)/.test(c)).join(' ');
   aviso('Esperando alguém transmitir...');
   for (;;) {
     try {
@@ -161,7 +162,7 @@ async function assistir() {
         atual = null;
         if (e) {
           pc = await puxar(e);
-          medir = medidor(pc, { papel: 'assiste', sessao: e.sessao });
+          medir = medidor(pc, { papel: 'assiste', sessao: e.sessao, recebe });
         } else aviso('Esperando alguém transmitir...');
         atual = e;
       }

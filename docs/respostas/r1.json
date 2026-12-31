@@ -1,0 +1,72 @@
+[
+  {
+    "id": "leitura",
+    "pergunta": "Qual destas é a sua ideia?",
+    "resposta": "Sala fixa do grupo (recomendo)"
+  },
+  {
+    "id": "hoje",
+    "pergunta": "O que irrita no jeito que vocês fazem hoje?",
+    "resposta": [
+      "Imagem borrada no Discord",
+      "Fps baixo no Discord",
+      "Atraso grande",
+      "Precisa pagar Nitro",
+      "Dá trabalho para começar"
+    ]
+  },
+  {
+    "id": "pessoas",
+    "pergunta": "Numa noite normal, quantas pessoas assistem a mesma transmissão?",
+    "resposta": "3 ou 4"
+  },
+  {
+    "id": "horas",
+    "pergunta": "Quantas horas por semana, somando todo mundo que transmite?",
+    "resposta": "5 a 15"
+  },
+  {
+    "id": "simultaneas",
+    "pergunta": "Vai ter mais de uma pessoa transmitindo ao mesmo tempo?",
+    "resposta": "Sim, e quero ver duas ou mais lado a lado"
+  },
+  {
+    "id": "prioridade",
+    "pergunta": "Quando a internet apertar, o que deve piorar primeiro?",
+    "resposta": "A nitidez"
+  },
+  {
+    "id": "som",
+    "pergunta": "Se o navegador não conseguir pegar só o som do jogo, o que prefere?",
+    "resposta": "Quem transmite escolhe na hora",
+    "obs": "Sempre evitar duplicar o som do discord"
+  },
+  {
+    "id": "navegador",
+    "pergunta": "O que o grupo usa no PC?",
+    "resposta": [
+      "Chrome",
+      "Brave ou Opera"
+    ]
+  },
+  {
+    "id": "onde",
+    "pergunta": "Onde vão assistir?",
+    "resposta": [
+      "No PC, em outro monitor",
+      "No PC, em tela cheia",
+      "No celular"
+    ]
+  },
+  {
+    "id": "chave",
+    "pergunta": "Se o link vazar, quem pode trocar?",
+    "resposta": "Não precisa trocar",
+    "obs": "coloca o sistema de senha caso vaze, eu ativo a senha, coloco uma, desconecta todo mundo no exato momento, até quem não ta conectado na hora. Falo a senha para os meus amigos, os que colocarem a certa entram e fica guardado no cache pra não precisar colocar de novo, se vazar de novo só mudar a senha e repetir o processo. sem ficar criando link direto."
+  },
+  {
+    "id": "limites",
+    "pergunta": "Tem algo que eu não posso fazer sozinho, ou algum prazo?",
+    "resposta": ""
+  }
+]
