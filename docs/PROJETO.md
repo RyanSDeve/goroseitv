@@ -52,7 +52,10 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 
 - O dono entra na tela Dono com um segredo próprio, guardado na Cloudflare e diferente da senha da sala.
 - Com a senha desligada, quem descobrir o endereço entra e pode assistir ou transmitir. Não gera custo.
-- Até 4 vídeos lado a lado.
+- Até 4 vídeos lado a lado, com o som de um por vez.
+- Com alguém no ar, o vídeo abre sozinho ao entrar.
+- Dá para assistir aos outros enquanto transmite.
+- Quem transmite escolhe entre jogo (fluido) e texto ou estratégia (nítido).
 - Transmissão sem espectador não é encerrada sozinha: sem ninguém, nada é enviado.
 - Padrão de 12 Mbps, no tamanho do monitor até 1920x1080 a 60 fps.
 
