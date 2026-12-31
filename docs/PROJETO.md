@@ -17,7 +17,7 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 - `RN-05` Quando a internet aperta, a imagem perde detalhe mas mantém o tamanho. Reduzir a resolução não: nos testes ela não voltava.
 - `RN-14` Se a captura cair abaixo de 10 fps, quem transmite é avisado de que o jogo pode estar minimizado, e quem assiste vê que a imagem parou.
 - `RN-15` Quem transmite escolhe só resolução (720p, 1080p, original), fps (30 ou 60) e com ou sem som, como no Discord. Vem marcado 1080p, 60 e com som, e fica salvo. O bitrate é automático: o site mede o upload, divide entre quem assiste e deixa folga para o jogo.
-- `RN-16` Os controles da transmissão (quem assiste, som, qualidade, parar) aparecem em balões embaixo, só para quem está transmitindo. Ninguém vê os controles nem a plateia de outro.
+- `RN-16` Os controles da transmissão (quem assiste, som, qualidade, parar) aparecem em balões embaixo, só para quem está transmitindo. Ninguém vê os controles nem a plateia de outro. Clicando na própria tela, ela ocupa tudo, com os balões por cima e as outras transmissões pequenas embaixo; clicar numa delas volta. Sozinho no ar, já fica grande.
 - `RN-17` Celular só assiste: nada de transmitir aparece nele.
 - `RN-18` O dono entra com chave de acesso do aparelho (Windows Hello ou celular). O código do dono só serve para cadastrar aparelho. Só ele vê a área do dono.
 - `RN-19` O dono vê quem está conectado, quem está inativo e o histórico de entradas, transmissões, senhas erradas e ações dele. Guarda 30 dias. Não guarda IP, imagem nem som.

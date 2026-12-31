@@ -16,7 +16,7 @@ STATUS: ESPERANDO_DONO
 - [x] Rascunho das telas em `design/rascunho.html`
 - [x] Corte das telas pelo dono, uma a uma
 - [x] Tirar só o Discord do som: provado com dois tons
-- [ ] Som da **janela de um jogo**: vem? Vaza outro programa?
+- [ ] Som da **janela de um jogo**: vem? Vaza outro programa? Se vier só o do jogo, o ajudante fica só para tela inteira; a MDN diz que não vem separado.
 
 ## Decisões
 
