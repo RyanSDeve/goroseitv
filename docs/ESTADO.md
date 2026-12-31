@@ -15,6 +15,8 @@ STATUS: ESPERANDO_DONO
 
 ## Decisões
 
+- Cloudflare Realtime com cartão, escolha do dono em 31/12/2026. Plano B, sem teste: ramo `plano-b-ponto-a-ponto`.
+- Proposto e ainda sem resposta: senha ligada desde o primeiro dia, por causa do cartão.
 - O formulário r1 não deixou nada vago: sem rodada 2. O que foi assumido está no `PROJETO.md`.
 - Chave no link sai; entra senha opcional controlada pelo dono (`RN-07` a `RN-10`).
 - Testar H.264 e H.265 também em Brave, Opera e celular.
@@ -24,6 +26,5 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- **Decidir:** provar o ponto a ponto primeiro (recomendado, sem cartão; celular como repetidor depois, se precisar) ou ativar a Cloudflare com cartão
 - App no Realtime SFU e os dois valores em `sonda/.dev.vars`
 - Ok para publicar a sonda e um amigo disponível por uns 30 min

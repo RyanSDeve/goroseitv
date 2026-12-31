@@ -20,7 +20,7 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 - `RN-08` Ligar ou trocar a senha derruba na hora todas as conexões, inclusive o vídeo, e invalida o acesso salvo de quem está fora.
 - `RN-09` Quem acerta a senha entra e não digita de novo naquele navegador, até ela mudar.
 - `RN-10` Tentativas erradas de senha têm limite, porque ela será curta e falada no Discord.
-- `RN-11` Gasto do mês é estimado. Aviso em 700 GB; em 900 GB não começa transmissão nova.
+- `RN-11` Gasto do mês é estimado pelo bitrate máximo, para errar para cima. Aviso em 700 GB; em 900 GB não começa transmissão nova e as abertas param.
 - `RN-12` No máximo 10 pessoas na sala.
 - `RN-13` Parar, fechar a aba ou cair tira a transmissão da sala.
 
