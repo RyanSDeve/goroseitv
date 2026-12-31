@@ -24,5 +24,6 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
+- **Decidir:** ativar a Cloudflare com cartão ou provar o ponto a ponto primeiro (sem cartão)
 - App no Realtime SFU e os dois valores em `sonda/.dev.vars`
 - Ok para publicar a sonda e um amigo disponível por uns 30 min

@@ -59,7 +59,7 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 - **Cota:** com 4 assistindo a 8 Mbps, cada hora de transmissão gasta 14,4 GB. As 15 horas semanais dão cerca de 65 por mês, ou 936 GB: passa do bloqueio de 900. As 5 horas dão cerca de 312 GB.
 - **Lado a lado:** cada vídeo a mais dobra o download de quem assiste.
 - **H.265:** melhor imagem, mas pode não abrir em Brave, Opera ou celular. H.264 é o caminho seguro.
-- **Cobrança:** a documentação não diz se a Cloudflare corta em 1.000 GB. A contagem do site é estimada.
+- **Cobrança:** a Cloudflare exige cartão e cobra US$ 0,05 por GB acima de 1.000. O alerta dela só avisa. O corte é o nosso, por contagem estimada.
 - **Som:** o Chrome talvez não isole o som do jogo.
 
 ## Fases do app
