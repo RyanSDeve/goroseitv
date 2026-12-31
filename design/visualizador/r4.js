@@ -22,7 +22,7 @@
         cores: [['Sala apagada', '#0d0506'], ['Telão', '#c42a37'], ['Veludo', '#f23a48'], ['Texto', '#fff4f1']],
         tela(e, a) {
           const pc = a === 'pc';
-          return `<div class="topo">${marca()}<div class="dir">${copiar()}${pc ? transmitir() : ''}</div></div><div class="telao"><h1>Ninguém no ar</h1><p>${espera}</p></div><i class="figs plateia"></i>${pc ? '' : `<div class="base">${copiar('forte', 'Chamar os amigos')}</div>`}${aviso(e)}`;
+          return `<div class="topo">${marca()}<div class="dir">${pc ? copiar() + transmitir() : ''}</div></div><div class="telao"><h1>Ninguém no ar</h1><p>${espera}</p></div><i class="figs plateia"></i>${pc ? '' : `<div class="base">${copiar('forte', 'Chamar os amigos')}</div>`}${aviso(e)}`;
         },
       },
       {
