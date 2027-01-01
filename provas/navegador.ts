@@ -10,6 +10,7 @@ const contextos = new Set<BrowserContext>();
 export interface Aba {
   page: Page;
   recebidas: string[]; // o que a sala mandou pelo WebSocket
+  enviadas: (string | Buffer)[]; // o que a página mandou à sala
   erros: string[]; // erros da página, inclusive o que a política de conteúdo recusar
 }
 
@@ -19,13 +20,17 @@ export async function novaAba(tamanho = PC): Promise<Aba> {
   contextos.add(contexto);
   const page = await contexto.newPage();
   const recebidas: string[] = [];
+  const enviadas: (string | Buffer)[] = [];
   const erros: string[] = [];
-  page.on('websocket', (ws) => ws.on('framereceived', ({ payload }) => recebidas.push(String(payload))));
+  page.on('websocket', (ws) => {
+    ws.on('framereceived', ({ payload }) => recebidas.push(String(payload)));
+    ws.on('framesent', ({ payload }) => enviadas.push(payload));
+  });
   page.on('pageerror', (erro) => erros.push(erro.message));
   page.on('console', (m) => {
     if (m.type() === 'error') erros.push(m.text());
   });
-  return { page, recebidas, erros };
+  return { page, recebidas, enviadas, erros };
 }
 
 export async function fecharAbas() {

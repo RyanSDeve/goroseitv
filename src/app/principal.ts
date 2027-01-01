@@ -44,6 +44,8 @@ function entrarNaSala(apelido: string): void {
 
 async function comecar(): Promise<void> {
   if (import.meta.env.MODE === 'demo') {
+    const { abrirApoio } = await import('./demo/apoio');
+    if (abrirApoio(raiz, location.search)) return;
     const { abrirCena } = await import('./demo/cenas');
     if (abrirCena(raiz, location.search)) return;
   }
