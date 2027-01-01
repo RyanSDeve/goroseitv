@@ -23,6 +23,7 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 - `RN-19` O dono vê quem está conectado, quem está inativo e o histórico de entradas, transmissões, senhas erradas e ações dele. Guarda 30 dias. Não guarda IP, imagem nem som.
 - `RN-20` O dono pode remover pessoa, encerrar transmissão, tirar acesso salvo, trancar a sala, derrubar tudo, apagar o histórico e remover aparelho dele. Tudo é conferido no servidor.
 - `RN-06` O som é sempre o do que está sendo transmitido: numa janela, só o do programa dela; na tela inteira, o do PC menos o Discord. A voz do Discord nunca vai. Quem dá esse som é o ajudante instalado; sem ele, a transmissão sai sem som. Não existe opção de mandar tudo junto. Transmissão sem som é avisada a todos.
+- `RN-21` Modo LoL: quem transmite escolhe a tela inteira uma vez, e só vai a janela do LoL que estiver na frente (cliente ou partida), com o som do LoL. Com outra coisa na frente, quem assiste vê uma tela de espera. Precisa do ajudante. Não provado.
 - `RN-07` Senha começa desligada. O dono pode ligar, trocar e desligar.
 - `RN-08` Ligar ou trocar a senha derruba na hora todas as conexões, inclusive o vídeo, e invalida o acesso salvo de quem está fora.
 - `RN-09` Quem acerta a senha entra e não digita de novo naquele navegador, até ela mudar.
@@ -92,6 +93,7 @@ Chat, voz, gravação, contas, várias salas, lista pública, transmitir pelo ce
 - [ ] Com o ajudante, os amigos ouvem o jogo e não a própria voz; sem ele, a transmissão sai sem som
 - [ ] Com o upload limitado de propósito, o bitrate se ajusta sozinho e volta
 - [ ] Assistir no celular funciona
+- [ ] Modo LoL: da fila à partida e de volta sem clicar em nada; com outra janela na frente, quem assiste vê a espera; o jogo não perde fps além do que já perde transmitindo a tela
 
 ### Fase 3: senha e proteção
 - [ ] Trocar a senha derruba o vídeo de todos em até 2 segundos, e acesso salvo antigo é recusado

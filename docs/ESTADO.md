@@ -1,4 +1,4 @@
-STATUS: ESPERANDO_DONO
+STATUS: PAUSA
 
 # Estado
 
@@ -21,6 +21,7 @@ STATUS: ESPERANDO_DONO
 
 ## Decisões
 
+- **Modo LoL**, escolha do dono em 31/12/2026 (`RN-21`). Provar no começo da fase 2 do app, antes de construir: recorte sem pesar no jogo, janelas e processos reais do cliente e da partida, som dos dois. Desenhar a tela de espera e onde se liga o modo.
 - Base montada em TypeScript, sem framework, com Vitest, Biome e dependency-cruiser (`npm run check`). Vite entra com a primeira tela.
 - Hospedagem: Pages, com o Durable Object num Worker à parte (`fontes.md`).
 - Fase 4 fechada sem os dois testes do dono abaixo: não travam a sala (fase 1 do app).
@@ -40,5 +41,4 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- **Pedido do dono (31/12/2026): LoL é o jogo mais transmitido; alternar sozinho entre o cliente (menu, fila, seleção) e a partida.** Falta escolher o jeito. Recomendado: "modo LoL" (escolhe a tela inteira uma vez; o ajudante diz onde está a janela do LoL, a página recorta só ela e cobre o resto). Alternativa: tela inteira simples, sem recorte. Escolhido o modo LoL, provar antes de construir: recorte sem pesar no jogo, janelas e processos reais do LoL, som dos dois.
 - 10 min com um amigo a 12 Mbps, quando der
