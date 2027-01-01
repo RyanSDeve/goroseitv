@@ -1,0 +1,69 @@
+// Uma RTCPeerConnection de mentira para os testes: só guarda o que foi feito com ela.
+export class ConexaoDeTeste {
+  connectionState: RTCPeerConnectionState = 'new';
+  signalingState: RTCSignalingState = 'stable';
+  localDescription: { type: string; sdp: string } | null = null;
+  remoteDescription: { type: string; sdp?: string } | null = null;
+  candidatos: string[] = [];
+  transceivers: Transceptor[] = [];
+  quadros = 0; // o que o getStats diz que já foi decodificado
+  onicecandidate: ((e: { candidate: { toJSON(): object } | null }) => void) | null = null;
+  onconnectionstatechange: (() => void) | null = null;
+  ontrack: ((e: { track: unknown }) => void) | null = null;
+
+  addTransceiver(trilha: unknown, opcoes: RTCRtpTransceiverInit) {
+    const transceptor = new Transceptor(trilha, opcoes);
+    this.transceivers.push(transceptor);
+    return transceptor;
+  }
+  async setLocalDescription(descricao?: { type: string; sdp: string }) {
+    this.localDescription = descricao ?? { type: 'offer', sdp: 'oferta' };
+  }
+  async createAnswer() {
+    return { type: 'answer', sdp: 'resposta' };
+  }
+  async setRemoteDescription(descricao: { type: string; sdp?: string }) {
+    this.remoteDescription = descricao;
+  }
+  async addIceCandidate({ candidate }: { candidate: string }) {
+    if (!this.remoteDescription) throw new Error('candidato antes da descrição');
+    this.candidatos.push(candidate);
+  }
+  async getStats() {
+    return new Map([['v', { type: 'inbound-rtp', kind: 'video', framesDecoded: this.quadros }]]);
+  }
+  close() {
+    this.signalingState = 'closed';
+    this.connectionState = 'closed';
+  }
+  mudar(estado: RTCPeerConnectionState) {
+    this.connectionState = estado;
+    this.onconnectionstatechange?.();
+  }
+  achar(candidate: string) {
+    this.onicecandidate?.({ candidate: { toJSON: () => ({ candidate, sdpMid: '0', sdpMLineIndex: 0 }) } });
+  }
+}
+
+class Transceptor {
+  codecs: { mimeType: string; sdpFmtpLine?: string }[] = [];
+  parametros: Record<string, unknown> = { encodings: [{}] };
+  constructor(
+    readonly trilha: unknown,
+    readonly opcoes: RTCRtpTransceiverInit,
+  ) {}
+  setCodecPreferences(codecs: { mimeType: string; sdpFmtpLine?: string }[]) {
+    this.codecs = codecs;
+  }
+  sender = {
+    getParameters: () => ({ ...this.parametros }),
+    setParameters: async (novos: Record<string, unknown>) => {
+      this.parametros = novos;
+    },
+  };
+}
+
+// Deixa as filas de promessas andarem.
+export const assentar = async () => {
+  for (let i = 0; i < 20; i++) await Promise.resolve();
+};
