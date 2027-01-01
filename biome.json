@@ -2,6 +2,9 @@
   "files": {
     "includes": [
       "src/**",
+      "functions/**",
+      "provas/**",
+      "scripts/**",
       "vitest.config.ts"
     ]
   },

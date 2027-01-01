@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "tipos": "tsc --noEmit",
+    "tipos": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/sala/tsconfig.json",
     "lint": "biome lint",
     "fronteiras": "depcruise src",
     "testes": "vitest run --passWithNoTests",
@@ -11,8 +11,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@cloudflare/workers-types": "5.20261217.1",
     "dependency-cruiser": "^18.9.1",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "4.177.0"
   }
 }
