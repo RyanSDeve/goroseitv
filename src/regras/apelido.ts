@@ -24,14 +24,23 @@ function cortar(texto: string): string {
   return cortado;
 }
 
-export function limparApelido(texto: string): string | null {
-  const limpo = texto
+const arrumar = (texto: string): string =>
+  texto
     .normalize('NFC')
     .replace(INVISIVEIS, '')
     .replace(JUNTADOR_SOLTO, '')
     .replace(MARCAS_EMPILHADAS, '$1')
     .replace(/\s+/gu, ' ')
     .trim();
+
+// O limite cortaria este texto?
+export function passouDoLimite(texto: string): boolean {
+  const limpo = arrumar(texto);
+  return cortar(limpo) !== limpo;
+}
+
+export function limparApelido(texto: string): string | null {
+  const limpo = arrumar(texto);
   const apelido = cortar(limpo).trimEnd();
   return ALGO_VISIVEL.test(apelido) ? apelido : null;
 }

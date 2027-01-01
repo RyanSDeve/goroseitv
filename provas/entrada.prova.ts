@@ -80,6 +80,42 @@ describe('o site', () => {
     expect(aba.page.url()).toBe(`${endereco}/`);
   });
 
+  test('o campo ganha foco ao abrir no PC; no celular não, para não abrir o teclado', async () => {
+    const pc = await novaAba();
+    await pc.page.goto(`${endereco}/`);
+    await expect.poll(() => campo(pc).evaluate((c) => c === document.activeElement)).toBe(true);
+
+    const userAgent = 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/141.0 Mobile Safari/537.36';
+    const telefone = await novaAba(CELULAR, { userAgent, isMobile: true, hasTouch: true });
+    await telefone.page.goto(`${endereco}/`);
+    await campo(telefone).waitFor();
+    expect(await campo(telefone).evaluate((c) => c === document.activeElement)).toBe(false);
+  });
+
+  test('passou de 20, avisa e mostra o nome como ficará, na entrada e na troca', async () => {
+    const aviso = (aba: Aba) => expect.poll(() => aba.page.locator('#toast').textContent());
+    const aba = await novaAba();
+    await aba.page.goto(`${endereco}/`);
+    await campo(aba).fill('🎮'.repeat(20));
+    expect(await aba.page.locator('#toast').textContent()).toBe('');
+    await campo(aba).fill('a'.repeat(25));
+    await aviso(aba).toBe('Até 20 letras');
+    expect(await campo(aba).inputValue()).toBe('a'.repeat(20));
+    await campo(aba).press('Enter');
+    await chegou(aba).toBe(true);
+    expect(await salvo(aba)).toBe('a'.repeat(20));
+
+    await meu(aba).click();
+    await botao(aba, 'Trocar apelido').click();
+    await aba.page.locator('#toast').evaluate((t) => t.replaceChildren());
+    await campo(aba).fill('b'.repeat(25));
+    await aviso(aba).toBe('Até 20 letras');
+    expect(await campo(aba).inputValue()).toBe('b'.repeat(20));
+    await botao(aba, 'Salvar').click();
+    expect(await salvo(aba)).toBe('b'.repeat(20));
+    expect(aba.erros).toEqual([]);
+  });
+
   test('recarregar não pergunta de novo', async () => {
     const aba = await entrarNaSala('Kaio');
     aba.recebidas.length = 0;
@@ -204,8 +240,12 @@ describe('o site', () => {
   test('apelido em branco não troca, e o balão fecha com Esc ou clicando fora', async () => {
     const aba = await entrarNaSala('Kaio');
     await trocar(aba, '   ');
+    // Em branco, a caixa continua aberta e diz o que falta.
+    await expect.poll(() => aba.page.locator('#toast').textContent()).toBe('Digite um apelido');
+    expect(await balao(aba).count()).toBe(1);
     expect(await meu(aba).textContent()).toBe('Kaio');
     expect(await salvo(aba)).toBe('Kaio');
+    await aba.page.keyboard.press('Escape');
 
     await meu(aba).click();
     expect(await meu(aba).getAttribute('aria-expanded')).toBe('true');

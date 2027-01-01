@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { limparApelido } from './apelido';
+import { limparApelido, passouDoLimite } from './apelido';
 
 const familia = '👨\u200D👩\u200D👧';
 
@@ -95,5 +95,16 @@ describe('limparApelido', () => {
   it('para em 256 unidades UTF-16 sem partir grafema', () => {
     const grande = Array<string>(10).fill('👨').join('\u200D'); // 29 unidades, 1 grafema
     expect(limparApelido(grande.repeat(20))).toBe(grande.repeat(8));
+  });
+});
+
+describe('passouDoLimite', () => {
+  it('só acusa o que o limite cortaria', () => {
+    expect(passouDoLimite('a'.repeat(20))).toBe(false);
+    expect(passouDoLimite('a'.repeat(21))).toBe(true);
+    expect(passouDoLimite('🎮'.repeat(20))).toBe(false);
+    expect(passouDoLimite('🎮'.repeat(21))).toBe(true);
+    // Espaço nas pontas e caractere invisível não contam.
+    expect(passouDoLimite(`  ${'a'.repeat(20)} \u200B `)).toBe(false);
   });
 });

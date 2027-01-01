@@ -1,4 +1,5 @@
 // O que todas as telas usam. O HTML daqui e das telas é fixo: dado de pessoa só entra por textContent, value e title.
+import { limparApelido, passouDoLimite } from '../../regras/apelido';
 
 export const celular = matchMedia('(max-width: 699px)'); // a disposição das telas, não o aparelho
 
@@ -55,6 +56,17 @@ export function encolher(elemento: HTMLElement): void {
     if (elemento.scrollWidth <= elemento.clientWidth) break;
     elemento.style.fontSize = `${Math.max(28, px - 2)}px`;
   }
+}
+
+// RN-02: passou do limite, o campo já mostra o nome como ficará. Durante a composição do teclado, espera o fim.
+export function cortarApelido(campo: HTMLInputElement): void {
+  const cortar = (evento: Event) => {
+    if ((evento as InputEvent).isComposing || !passouDoLimite(campo.value)) return;
+    campo.value = limparApelido(campo.value) ?? '';
+    toast('Até 20 letras');
+  };
+  campo.addEventListener('input', cortar);
+  campo.addEventListener('compositionend', cortar);
 }
 
 // A faixa no alto da tela; `null` tira.

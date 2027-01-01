@@ -1,6 +1,6 @@
 // O apelido no canto (R16, variação A) e o balão que troca. A área do dono é da fase 3.
 import { limparApelido } from '../../regras/apelido';
-import { achar } from './pecas';
+import { achar, cortarApelido, toast } from './pecas';
 
 export interface Eu {
   apelido: string;
@@ -46,10 +46,16 @@ export function botaoDeApelido(tela: HTMLElement, eu: Eu): void {
     const campo = achar<HTMLInputElement>(balao, 'input');
     campo.value = eu.apelido;
     campo.select();
+    cortarApelido(campo);
     achar(balao, 'form').addEventListener('submit', (evento) => {
       evento.preventDefault();
-      const novo = limparApelido(campo.value); // em branco, fica o de antes
-      if (novo && novo !== eu.apelido) {
+      const novo = limparApelido(campo.value);
+      if (!novo) {
+        campo.focus();
+        toast('Digite um apelido');
+        return;
+      }
+      if (novo !== eu.apelido) {
         eu.apelido = novo;
         escrever();
         eu.aoTrocar(novo);
