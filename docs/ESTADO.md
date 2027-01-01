@@ -4,7 +4,7 @@ STATUS: TRABALHANDO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 1 do app (sala de verdade) fechada em 01/01/2027, usada e aprovada pelo dono.
-- **Próximo passo:** plano da fase 2 do app (`planejador`), em `docs/fases/fase-2.md`, com a prova do Modo LoL antes de construir. A sonda segue no ar (endereço fora do git, chave em `sonda/.dev.vars`); não apagar sem ok do dono.
+- **Próximo passo:** plano da fase 2 do app (`planejador`), em `docs/fases/fase-2.md`, com a prova do Modo LoL antes de construir. Sonda apagada da Cloudflare em 01/01/2027, com ok do dono; o código fica em `sonda/`.
 - **Áreas críticas revisadas até:** c2fc771 (`/security-review` e modelo de outra empresa, sem achados).
 
 ## Blocos
