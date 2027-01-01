@@ -3,12 +3,12 @@
 // Com o LoL aberto (cliente ou partida), nada compilado aqui roda.
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { connect, type Socket } from 'node:net';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { compilar, NOME } from '../scripts/ajudante.mjs';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { CSC, compilar, NOME } from '../scripts/ajudante.mjs';
 
 const ORIGEM = 'https://goroseitv.pages.dev';
 const OLA = '{"tipo":"ola","versao":1}';
@@ -328,5 +328,180 @@ describe.skipIf(PARADO)('a porta', () => {
     const filho = rodar(segundo, [...argumentos(porta, outra).slice(0, -1), `${chave}\\segundo`]);
     expect(await saiu(filho)).toBe(2);
     await vivo();
+  });
+});
+
+// Nível de um tom no trecho (janela de Hann e Goertzel), em dB. Os tons de prova ficam acima do que se ouve.
+function db(amostras: number[], hz: number): number {
+  const n = amostras.length;
+  if (n === 0) return -140;
+  const c = 2 * Math.cos((2 * Math.PI * hz) / 48000);
+  let a = 0;
+  let b = 0;
+  for (let i = 0; i < n; i++) {
+    const t = (amostras[i] as number) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n)) + c * a - b;
+    b = a;
+    a = t;
+  }
+  return 10 * Math.log10(((a * a + b * b - c * a * b) * 16) / (n * n) + 1e-14);
+}
+
+// Só os números ficam em memória, e só até o fim da prova. Devolve o canal esquerdo.
+async function ouvir(ligacao: Ligacao, ms = 1500): Promise<number[]> {
+  ligacao.pcm.length = 0;
+  await pausa(ms);
+  const junto = Buffer.concat(ligacao.pcm);
+  return Array.from({ length: junto.length / 4 }, (_, i) => junto.readInt16LE(i * 4) / 32768);
+}
+
+const JOGO = 20_500;
+const VOZ = 21_000;
+const OUTRO = 21_500;
+const ouve = (x: number[], hz: number) => expect(db(x, hz), `${hz} Hz`).toBeGreaterThan(-60);
+const naoOuve = (x: number[], hz: number) => expect(db(x, hz), `${hz} Hz`).toBeLessThan(-80);
+
+describe.skipIf(PARADO)('o som', () => {
+  const dir = join(raiz, 'tons');
+  const programa = (nome: string) => join(dir, `prova-${nome}.exe`);
+  const tons = new Set<ChildProcess>();
+  let porta: number;
+  let ajudante: ChildProcess;
+  let ligacao: Ligacao;
+
+  beforeAll(async () => {
+    mkdirSync(dir, { recursive: true });
+    const fonte = join(import.meta.dirname, 'ajudante-tom.cs');
+    execFileSync(CSC, ['/nologo', '/platform:x64', `/out:${programa('jogo')}`, fonte], { stdio: 'inherit' });
+    for (const nome of ['voz', 'outro']) copyFileSync(programa('jogo'), programa(nome));
+    porta = await portaLivre();
+    ajudante = await abrirAjudante(porta);
+  });
+  beforeEach(async () => {
+    ligacao = await ligar(porta);
+  });
+  afterEach(async () => {
+    ligacao.socket.destroy();
+    await Promise.all([...tons].map(calar));
+  });
+  afterAll(encerrar);
+
+  async function calar(filho: ChildProcess) {
+    tons.delete(filho);
+    const fim = saiu(filho);
+    filho.kill();
+    await fim;
+    await pausa(200);
+  }
+
+  async function tocar(nome: string, hz: number, extra: string[] = []) {
+    const filho = rodar(programa(nome), [String(hz), '30', ...extra]);
+    tons.add(filho);
+    const [, numero] = await linha(filho, /janela (\d+)/);
+    await pausa(700); // o tom sobe devagar
+    return { filho, janela: Number(numero) };
+  }
+
+  const estados = () => ligacao.textos.filter((t) => t.includes('"som"'));
+  const ultimo = (estado: string) => expect.poll(() => estados().at(-1), { timeout: 6000 }).toBe(som(estado));
+  async function pedir(comando: string, estado = 'ligado') {
+    mandar(ligacao, comando);
+    await ultimo(estado);
+    await pausa(500);
+  }
+
+  it('sem comando, nada sai', async () => {
+    await tocar('jogo', JOGO);
+    expect(await ouvir(ligacao, 800)).toEqual([]);
+  });
+
+  it('da janela, só o programa dela', async () => {
+    const jogo = await tocar('jogo', JOGO);
+    await tocar('outro', OUTRO);
+    await pedir(`som janela ${jogo.janela}`);
+    const x = await ouvir(ligacao);
+    ouve(x, JOGO);
+    naoOuve(x, OUTRO);
+    expect(x.length / 1.5).toBeGreaterThan(40_000); // 48 mil por segundo
+    expect(x.length / 1.5).toBeLessThan(56_000);
+  });
+
+  it('janela que não existe, do Discord ou que o contém é recusada', async () => {
+    const voz = await tocar('voz', VOZ);
+    const pai = await tocar('jogo', JOGO, [programa('voz'), String(VOZ)]);
+    for (const janela of [1, voz.janela, pai.janela]) {
+      ligacao.textos.length = 0;
+      await pedir(`som janela ${janela}`, 'recusado');
+      expect(await ouvir(ligacao, 800), String(janela)).toEqual([]);
+    }
+  });
+
+  it('da tela, tudo menos o Discord', async () => {
+    await tocar('jogo', JOGO);
+    await tocar('voz', VOZ);
+    await tocar('outro', OUTRO);
+    await pedir('som tela');
+    const x = await ouvir(ligacao);
+    ouve(x, JOGO);
+    ouve(x, OUTRO);
+    naoOuve(x, VOZ);
+  });
+
+  it('o Discord que abre depois também fica de fora', async () => {
+    await tocar('jogo', JOGO);
+    await pedir('som tela');
+    await tocar('voz', VOZ);
+    await pausa(3000); // confere a cada 2 s
+    const x = await ouvir(ligacao);
+    ouve(x, JOGO);
+    naoOuve(x, VOZ);
+  });
+
+  it('dois Discords: recusa até sobrar um', async () => {
+    await tocar('jogo', JOGO);
+    const um = await tocar('voz', VOZ);
+    await tocar('voz', VOZ);
+    await pedir('som tela', 'recusado');
+    expect(await ouvir(ligacao, 800)).toEqual([]);
+    await calar(um.filho);
+    await ultimo('ligado');
+    await pausa(500);
+    const x = await ouvir(ligacao);
+    ouve(x, JOGO);
+    naoOuve(x, VOZ);
+  });
+
+  it('avisa quando a janela é minimizada e quando volta', async () => {
+    const jogo = await tocar('jogo', JOGO);
+    const janelas = () => ligacao.textos.filter((t) => t.includes('"janela"'));
+    const aviso = (minimizada: boolean) => `{"tipo":"janela","minimizada":${minimizada}}`;
+    await pedir(`som janela ${jogo.janela}`);
+    await expect.poll(janelas).toEqual([aviso(false)]);
+    jogo.filho.stdin?.write('minimizar\n');
+    await expect.poll(janelas).toEqual([aviso(false), aviso(true)]);
+    jogo.filho.stdin?.write('voltar\n');
+    await expect.poll(janelas).toEqual([aviso(false), aviso(true), aviso(false)]);
+  });
+
+  it('parar corta o som', async () => {
+    await tocar('jogo', JOGO);
+    await pedir('som tela');
+    await pedir('parar', 'parado');
+    expect(await ouvir(ligacao, 800)).toEqual([]);
+  });
+
+  it('mandando som, usa menos de 2% de um núcleo', async () => {
+    await tocar('jogo', JOGO);
+    await pedir('som tela');
+    const gasto = () =>
+      Number(
+        execFileSync('powershell', [
+          ...['-NoProfile', '-Command'],
+          `[int](Get-Process -Id ${ajudante.pid}).TotalProcessorTime.TotalMilliseconds`,
+        ]),
+      );
+    const antes = gasto();
+    const inicio = Date.now();
+    await pausa(10_000);
+    expect((gasto() - antes) / (Date.now() - inicio)).toBeLessThan(0.02);
   });
 });

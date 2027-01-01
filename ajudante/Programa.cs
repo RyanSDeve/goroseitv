@@ -15,6 +15,7 @@ static class Config
 #if PROVA
     public static int Porta;
     public static string Origem;
+    public static string[] Discord = new string[0]; // os nomes que fazem as vezes do Discord
 
     public static bool Ler(string[] args)
     {
@@ -22,6 +23,7 @@ static class Config
         {
             if (args[i] == "--porta") int.TryParse(args[i + 1], out Porta);
             else if (args[i] == "--origem") Origem = args[i + 1];
+            else if (args[i] == "--discord") Discord = args[i + 1].Split(',');
         }
         return Porta > 0 && Origem != null;
     }
