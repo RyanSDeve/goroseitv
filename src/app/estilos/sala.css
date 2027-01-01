@@ -16,6 +16,8 @@
 .S .some { transition: opacity .35s; } .S.quieto .some:not(:has(:focus-visible)) { opacity: 0; } .S.quieto .some:not(:has(:focus-visible)), .S.quieto .some:not(:has(:focus-visible)) * { pointer-events: none; } .S.quieto { cursor: none; }
 .S .palco { display: grid; gap: 4px; } .S .palco.n2 { grid-template-columns: 1fr 1fr; } .S .palco.n3, .S .palco.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 
+.S .ligar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; } .S .ligar .bt { padding: 0 24px 0 20px; white-space: nowrap; }
+
 /* A · Tela inteira */
 .S1 .palco { position: absolute; inset: 0; } .S1 .topo { position: absolute; inset: 0 0 auto; }
 .S1 .palco.n1 .video::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0d0506b3, #0d050600 18%, #0d050600 64%, #0d0506d9); transition: opacity .35s; pointer-events: none; } .S1.quieto .video::after { opacity: 0; }

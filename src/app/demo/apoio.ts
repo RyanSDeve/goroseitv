@@ -64,6 +64,7 @@ export function abrirApoio(raiz: HTMLElement, endereco: string): boolean {
   const prova = {
     transmitir: () => (ehJogo(jogo) ? video.transmitir(fonteFalsa(jogo)) : Promise.resolve(false)),
     parar: video.parar,
+    semSom: () => video.som(null),
     junto: video.junto,
     async estado() {
       const vistas = video.vistas().map(async ({ id, estado, pc }) => {

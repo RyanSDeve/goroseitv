@@ -55,8 +55,8 @@ export function telaDaSala(
     soltar = undefined;
     noAr = null;
     if (qual === 'assistir') {
-      const { ver, junto, tirar, tentarDeNovo, parar, maior } = video;
-      noAr = assistir(raiz, eu, { ver, junto, tirar, tentarDeNovo, parar, maior, transmitir: pedirTransmissao });
+      const { ver, junto, tirar, tentarDeNovo, parar, maior, trocarSom: som } = video;
+      noAr = assistir(raiz, eu, { ver, junto, tirar, tentarDeNovo, parar, maior, som, transmitir: pedirTransmissao });
       tela = noAr.tela;
       soltar = noAr.soltar;
     } else if (qual === 'vazia') tela = vazia(raiz, eu, pedirTransmissao);
@@ -96,6 +96,8 @@ export function telaDaSala(
     noAr?.desenhar({
       transmissoes: video.transmissoes(),
       vistas: video.vistas(),
+      ouvido: video.ouvido(),
+      semOuvir: video.telaInteiraComSom(),
       // Sem nenhum outro vídeo, a própria tela é o que há para ver.
       noAr: transmitindo
         ? { midia: video.minha(), plateia: plateia(), grande: video.grande() || video.vistas().length === 0, fraca: video.fraca() }

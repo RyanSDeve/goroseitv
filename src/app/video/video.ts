@@ -13,6 +13,7 @@ import {
   tirar,
   ver,
 } from '../../regras/escolha';
+import { atualizar as ouvirAgora, INICIAL as NINGUEM, type Ouvir, ouvido, trocar } from '../../regras/ouvir';
 import type { MensagemDaSala } from '../../regras/protocolo';
 import type { Visao } from '../../regras/sala';
 import { aoEsconder, criarEspectador, type OpcoesDoEspectador } from './espectador';
@@ -31,9 +32,18 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
   let transmissoes: Visao['transmissoes'] = [];
   let eu: string | null = null;
 
+  // Um vídeo com som por vez (RN-06). A própria tela nunca está entre as vistas.
+  let som: Ouvir = NINGUEM;
+  const vistasComSom = () =>
+    espectador.vistas().map(({ id }) => ({ id, som: transmissoes.some((t) => t.id === id && t.som) }));
+  const telaInteiraComSom = () =>
+    transmissor.comSom() && transmissor.midia()?.getVideoTracks()[0]?.getSettings?.().displaySurface === 'monitor';
+  const oQueSeOuve = () => ({ vistas: vistasComSom(), eu: eu ?? '', telaInteiraComSom: telaInteiraComSom() });
+
   function escolher(nova: Escolha): void {
     escolha = nova;
     espectador.pedir(pedido(escolha));
+    som = ouvirAgora(som, vistasComSom());
     aoMudar();
   }
 
@@ -83,6 +93,12 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
     transmitindo: () => transmissor.ativo(),
     som: (faixa: MediaStreamTrack | null) => transmissor.som(faixa),
     comSom: () => transmissor.comSom(),
+    ouvido: () => ouvido(som, oQueSeOuve()),
+    telaInteiraComSom,
+    trocarSom(id: string): void {
+      som = trocar(som, id, oQueSeOuve());
+      aoMudar();
+    },
     // Com a própria tela grande, clicar no que já via volta como estava (RN-16).
     ver: (id: string) => escolher(propriaGrande(escolha) && escolha.vistas.includes(id) ? menor(escolha) : ver(escolha, id)),
     maior: () => escolher(maior(escolha)),

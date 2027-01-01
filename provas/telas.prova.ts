@@ -69,20 +69,28 @@ const jogosNaTela = async (aba: Aba) =>
   Promise.all((await videos(aba).all()).map(async (v) => jogoDaCor(await v.evaluate(cor))));
 const naTela = (aba: Aba, ...jogos: Jogo[]) => expect.poll(() => jogosNaTela(aba), { timeout: 20_000 }).toEqual(jogos);
 
+const semSom = (aba: Aba) => aba.page.evaluate(() => (window as never as { __prova: { semSom(): void } }).__prova.semSom());
+const mudos = (aba: Aba) => videos(aba).evaluateAll((todos) => (todos as HTMLVideoElement[]).map((v) => v.muted));
+const avisosDeSom = (aba: Aba) => aba.page.getByText('Sem som', { exact: true }).count();
+
 describe('assistir', () => {
   test('um vídeo, o outro em miniatura; + põe lado a lado, fechar tira, a miniatura troca; tela cheia', async () => {
-    await transmissor('Kaio', 'moba');
+    const kaio = await transmissor('Kaio', 'moba');
     await transmissor('Nina', 'tiro');
     const leo = await pessoa('Leo');
 
-    // Abre sozinho a mais antiga, com o nome de título e o aviso de que não há som (RN-06).
+    // Abre sozinho a mais antiga, com o nome de título e já ouvindo (RN-06).
     await naTela(leo, 'moba');
     expect(await titulos(leo)).toEqual(['Kaio']);
-    expect(await leo.page.getByText('Sem som', { exact: true }).count()).toBe(1);
-    expect(await videos(leo).evaluate((v: HTMLVideoElement) => [v.muted, getComputedStyle(v).objectFit])).toEqual([
-      true,
-      'contain',
-    ]);
+    await expect.poll(() => mudos(leo)).toEqual([false]);
+    expect(await avisosDeSom(leo)).toBe(0);
+    expect(await videos(leo).evaluate((v: HTMLVideoElement) => getComputedStyle(v).objectFit)).toBe('contain');
+    // Sem som na origem: o aviso, o vídeo mudo e nenhum botão de som.
+    await semSom(kaio);
+    await expect.poll(() => avisosDeSom(leo)).toBe(1);
+    expect(await mudos(leo)).toEqual([true]);
+    expect(await botao(leo, 'Tirar o som').count()).toBe(0);
+    expect(await botao(leo, 'Ouvir este').count()).toBe(0);
     // Quem nunca foi visto é só o nome no escuro (RN-04: nada de imagem ao vivo na miniatura).
     expect(await botao(leo, 'Ver Nina').textContent()).toBe('Nina');
     expect(await leo.page.locator('.mini video, .mini canvas').count()).toBe(0);
@@ -149,6 +157,67 @@ describe('assistir', () => {
     await expect.poll(() => botao(leo, 'Sair da tela cheia').count()).toBe(0);
     expect(await botao(leo, 'Tela cheia').count()).toBe(2);
     expect(leo.erros).toEqual([]);
+  });
+
+  test('um vídeo com som por vez; o botão troca e desliga', async () => {
+    await transmissor('Kaio', 'moba');
+    await transmissor('Nina', 'tiro');
+    const leo = await pessoa('Leo');
+    await naTela(leo, 'moba');
+    // Os controles somem parados: mexer antes de clicar.
+    const apertar = async (alvo: ReturnType<typeof botao>) => {
+      await leo.page.mouse.move(600, 300);
+      await leo.page.mouse.move(610, 300);
+      await alvo.click();
+    };
+
+    await apertar(botao(leo, 'Tirar o som'));
+    await expect.poll(() => mudos(leo)).toEqual([true]);
+    await apertar(botao(leo, 'Ouvir este'));
+    await expect.poll(() => mudos(leo)).toEqual([false]);
+
+    await apertar(botao(leo, 'Ver Nina junto'));
+    await naTela(leo, 'moba', 'tiro');
+    await expect.poll(() => mudos(leo)).toEqual([true, false]);
+    expect(await botao(leo, 'Tirar o som').count()).toBe(1);
+    await apertar(botao(leo, 'Ouvir este'));
+    await expect.poll(() => mudos(leo)).toEqual([false, true]);
+    expect(await conferirDesenho(leo.page)).toEqual([]);
+    await leo.page.screenshot({ path: `${PRINTS}/ouvir-dois.png`, animations: 'disabled' });
+    expect(leo.erros).toEqual([]);
+  });
+
+  test.each([
+    ['pc', PC],
+    ['cel', CELULAR],
+  ])('o navegador recusa tocar: fica mudo e oferece "Ativar o som" (%s)', async (tamanho, medidas) => {
+    await transmissor('Kaio', 'moba');
+    const aba = await novaAba(medidas);
+    // Como um navegador que só toca com som depois de um clique num botão da sala.
+    await aba.page.addInitScript(() => {
+      const original = HTMLMediaElement.prototype.play;
+      let liberado = false;
+      addEventListener('click', (e) => (liberado ||= (e.target as Element).closest('[data-a]') !== null), true);
+      HTMLMediaElement.prototype.play = function () {
+        if (!this.muted && !liberado) return Promise.reject(new DOMException('não', 'NotAllowedError'));
+        return original.call(this);
+      };
+    });
+    await pessoa('Leo', aba);
+    await naTela(aba, 'moba');
+    await expect.poll(() => botao(aba, 'Ativar o som').count()).toBe(1);
+    expect(await mudos(aba)).toEqual([true]);
+    // Mudo, o vídeo segue andando.
+    const andando = () => videos(aba).evaluate((v: HTMLVideoElement) => !v.paused);
+    await expect.poll(andando).toBe(true);
+    expect(await conferirDesenho(aba.page)).toEqual([]);
+    await aba.page.screenshot({ path: `${PRINTS}/ativar-o-som-${tamanho}.png`, animations: 'disabled' });
+
+    await botao(aba, 'Ativar o som').click();
+    await expect.poll(() => mudos(aba)).toEqual([false]);
+    expect(await botao(aba, 'Ativar o som').count()).toBe(0);
+    await expect.poll(andando).toBe(true);
+    expect(aba.erros).toEqual([]);
   });
 
   test('sem conectar, avisa e Tentar de novo traz a imagem', async () => {

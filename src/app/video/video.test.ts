@@ -168,4 +168,48 @@ describe('o vídeo da sala', () => {
     expect(paraLeo?.remoteDescription?.type).toBe('answer');
     expect(deAna?.remoteDescription?.type).toBe('offer');
   });
+
+  const comSom = (...ids: string[]) => {
+    const mensagem = sala(ids);
+    for (const t of mensagem.visao.transmissoes) Object.assign(t, { som: true });
+    return mensagem;
+  };
+  const telaComSom = (superficie: string) => {
+    const trilha = Object.assign(new EventTarget(), { contentHint: '', getSettings: () => ({ displaySurface: superficie }) });
+    const midia = { getVideoTracks: () => [trilha], getAudioTracks: () => [new EventTarget()] } as unknown as MediaStream;
+    return { iniciar: async () => midia, parar: () => {} };
+  };
+
+  test('um vídeo com som por vez: quem abre leva o som, o botão troca e desliga (RN-06)', () => {
+    const { video } = montar();
+    video.mensagem(comSom('ana', 'bia'));
+    expect(video.ouvido()).toBe('ana');
+    video.junto('bia');
+    expect(video.ouvido()).toBe('bia');
+    video.trocarSom('ana');
+    expect(video.ouvido()).toBe('ana');
+    video.trocarSom('ana');
+    expect(video.ouvido()).toBeNull();
+    video.trocarSom('bia');
+    expect(video.ouvido()).toBe('bia');
+    video.tirar('bia');
+    expect(video.ouvido()).toBe('ana');
+  });
+
+  test('sem som na origem, não há o que ouvir', () => {
+    const { video } = montar();
+    video.mensagem(sala(['ana']));
+    expect(video.ouvido()).toBeNull();
+  });
+
+  test.each([
+    ['monitor', true],
+    ['window', false],
+  ])('transmitindo %s com som, não ouve os outros: %s', async (superficie, calado) => {
+    const { video } = montar();
+    await video.transmitir(telaComSom(superficie));
+    video.mensagem(comSom('ana'));
+    expect(video.telaInteiraComSom()).toBe(calado);
+    expect(video.ouvido()).toBe(calado ? null : 'ana');
+  });
 });

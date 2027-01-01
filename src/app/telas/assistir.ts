@@ -21,6 +21,8 @@ export interface Quadro {
   transmissoes: readonly Transmissao[]; // dos outros, da mais antiga à mais nova
   vistas: readonly Vista[];
   noAr?: NoAr | null;
+  ouvido?: string | null; // o único com som (RN-06)
+  semOuvir?: boolean; // a própria tela inteira vai ao ar com som: nada se ouve aqui
 }
 
 export interface NoAr {
@@ -35,6 +37,7 @@ export interface Acoes {
   junto: (id: string) => void;
   tirar: (id: string) => void;
   tentarDeNovo: (id: string) => void;
+  som?: (id: string) => void; // liga, desliga ou leva o som
   transmitir?: () => void; // sem isto, esta pessoa só assiste
   parar?: () => void;
   maior?: () => void; // a própria tela grande
@@ -53,6 +56,8 @@ const MEXEU = ['pointermove', 'pointerdown', 'keydown'] as const;
 const COPIAR = `<button type="button" class="bt" data-a="copiar" aria-label="Copiar link" title="Copiar link">${ic('link')}</button>`;
 const TRANSMITIR = `<button type="button" class="bt forte" data-a="transmitir" title="Transmitir">${ic('tela')}<span>Transmitir</span></button>`;
 const SEM_SOM = '<span class="semsom">Sem som</span>';
+const LIGAR = `<button type="button" class="bt forte" data-a="ligar">${ic('som')}<span>Ativar o som</span></button>`;
+const OUVIR = '<button type="button" class="bt" data-a="som"></button>';
 const FALHA = `<div class="msg"><b>Não consegui conectar</b><span>A rede de um de vocês bloqueia a conexão direta.</span><button type="button" class="bt forte" data-a="denovo">Tentar de novo</button></div>`;
 
 const acao = (nome: string, icone: Parameters<typeof ic>[0], rotulo: string) =>
@@ -167,17 +172,49 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
   };
   const relogio = setInterval(guardarTodos, GUARDAR_MS);
 
-  function figuraDe(vista: Vista, dele: Transmissao, varios: boolean): HTMLElement {
+  let ultimo: Quadro = { transmissoes: [], vistas: [] };
+  // O navegador recusou tocar com som sem um clique: tudo mudo até o botão.
+  let bloqueado = false;
+  const ligar = document.createElement('div');
+  ligar.className = 'ligar';
+  ligar.innerHTML = LIGAR;
+
+  function soar(video: HTMLVideoElement, sim: boolean): void {
+    const mudo = !sim || bloqueado;
+    if (video.muted === mudo) return;
+    video.muted = mudo;
+    // Tirar o mudo sem permissão pausa o vídeo: o `play` diz, e a imagem volta muda.
+    video.play().catch((erro: Error) => {
+      if (erro.name !== 'NotAllowedError' || video.muted) return;
+      bloqueado = true;
+      desenhar(ultimo);
+    });
+  }
+
+  // Muda só o ícone e o nome: o botão fica, e o foco com ele.
+  function rotularSom(): void {
+    for (const botao of tela.querySelectorAll<HTMLElement>('[data-a=som]')) {
+      const ouve = !bloqueado && botao.closest<HTMLElement>('[data-id]')?.dataset.id === ultimo.ouvido;
+      const rotulo = ouve ? 'Tirar o som' : 'Ouvir este';
+      if (!mudou(botao, rotulo)) continue;
+      botao.innerHTML = ic(ouve ? 'som' : 'mudo');
+      botao.setAttribute('aria-label', rotulo);
+      botao.title = rotulo;
+    }
+  }
+
+  function figuraDe(vista: Vista, dele: Transmissao, varios: boolean, botaoDeSom: boolean): HTMLElement {
     const item = figuras.get(vista.id) ?? novaFigura(vista.id);
     figuras.set(vista.id, item);
     const { figura, video, sobre } = item;
     ligarVideo(video, vista.midia);
+    soar(video, vista.midia !== null && vista.id === ultimo.ouvido);
     const falhou = vista.estado === 'falhou';
     figura.classList.toggle('falha', falhou);
-    if (mudou(sobre, JSON.stringify([varios, falhou, dele.apelido, dele.som]))) {
+    if (mudou(sobre, JSON.stringify([varios, falhou, dele.apelido, dele.som, botaoDeSom]))) {
       sobre.innerHTML = `${falhou ? FALHA : ''}${
         varios
-          ? `<figcaption class="some"><div class="linha"><strong class="nome"></strong>${dele.som ? '' : SEM_SOM}</div><div class="ctl">${acao('cheia', 'cheia', 'Tela cheia')}${acao('tirar', 'x', 'Fechar este')}</div></figcaption>`
+          ? `<figcaption class="some"><div class="linha"><strong class="nome"></strong>${dele.som ? '' : SEM_SOM}</div><div class="ctl">${botaoDeSom ? OUVIR : ''}${acao('cheia', 'cheia', 'Tela cheia')}${acao('tirar', 'x', 'Fechar este')}</div></figcaption>`
           : ''
       }`;
       if (varios) escrever(achar(sobre, '.nome'), dele.apelido);
@@ -186,12 +223,13 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
   }
 
   // Com um vídeo só, o nome de quem transmite é o título do filme.
-  function tituloDe(dele: Transmissao | undefined, eNoAr: boolean): void {
-    if (!mudou(titulo, JSON.stringify(dele ? [dele.id, dele.apelido, dele.som, eNoAr] : null))) return;
-    // No ar, os controles de baixo são os balões; o título fica só com o nome.
-    const ctl = eNoAr ? '' : `<div class="ctl">${acao('cheia', 'cheia', 'Tela cheia')}</div>`;
+  function tituloDe(dele: Transmissao | undefined, eNoAr: boolean, botaoDeSom: boolean): void {
+    if (!mudou(titulo, JSON.stringify(dele ? [dele.id, dele.apelido, dele.som, eNoAr, botaoDeSom] : null))) return;
+    // No ar, os controles de baixo são os balões: o som do amigo vai ao lado do nome, sem ganhar altura.
+    const som = botaoDeSom ? OUVIR : '';
+    const ctl = eNoAr ? '' : `<div class="ctl">${som}${acao('cheia', 'cheia', 'Tela cheia')}</div>`;
     const aviso = !dele || dele.som || dele.id === EU ? '' : SEM_SOM;
-    titulo.innerHTML = dele ? `${ctl}<div class="linha"><h2 class="nome"></h2>${aviso}</div>` : '';
+    titulo.innerHTML = dele ? `${ctl}<div class="linha"><h2 class="nome"></h2>${aviso}${eNoAr ? som : ''}</div>` : '';
     titulo.dataset.id = dele?.id ?? '';
     if (dele) escrever(achar(titulo, '.nome'), dele.apelido);
   }
@@ -228,7 +266,15 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     const id = alvo.closest<HTMLElement>('[data-id]')?.dataset.id ?? '';
     const { a } = alvo.dataset;
     guardarTodos(); // antes de a imagem sair da tela
-    if (a === 'copiar') copiarLink();
+    const destravar = bloqueado && ['ligar', 'som', 'ver', 'junto'].includes(a as string);
+    // Travado, o botão da vista que já seria ouvida só destrava: trocar desligaria o som.
+    const soLiga = destravar && (a === 'ligar' || (a === 'som' && id === ultimo.ouvido));
+    if (destravar) bloqueado = false;
+    if (soLiga) desenhar(ultimo);
+    else if (a === 'som') {
+      acoes.som?.(id);
+      if (destravar) desenhar(ultimo);
+    } else if (a === 'copiar') copiarLink();
     else if (a === 'transmitir') acoes.transmitir?.();
     else if (a === 'ver') acoes.ver(id);
     else if (a === 'junto') acoes.junto(id);
@@ -263,7 +309,8 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
   tela.addEventListener(
     'click',
     (evento) => {
-      if (soMostra) evento.stopPropagation();
+      // "Ativar o som" nunca se esconde: o primeiro toque já vale.
+      if (soMostra && !(evento.target as Element).closest('.ligar')) evento.stopPropagation();
       soMostra = false;
     },
     true,
@@ -282,50 +329,59 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
   addEventListener('resize', aoRedimensionar);
   document.fonts.ready.then(ajustar);
 
+  function desenhar(quadro: Quadro): void {
+    ultimo = quadro;
+    const { transmissoes, vistas, noAr: estado = null, semOuvir = false } = quadro;
+    const botaoDeSom = (t: Transmissao) => t.som && t.id !== EU && !semOuvir && acoes.som !== undefined;
+    tela.classList.toggle('cel', celular.matches);
+    tela.classList.toggle('V', estado !== null);
+    tela.classList.toggle('V1', estado !== null);
+    if (!estado) foraDoAr();
+    const deQuem = (id: string) => transmissoes.find((t) => t.id === id);
+    const noPalco = estado?.grande
+      ? []
+      : vistas.flatMap((v) => {
+          const dele = deQuem(v.id);
+          return dele ? [{ vista: v, dele }] : [];
+        });
+    const varios = noPalco.length > 1;
+    const naPalco = noPalco.map(({ vista, dele }) => figuraDe(vista, dele, varios, botaoDeSom(dele)));
+
+    let sozinho = varios ? undefined : noPalco[0]?.dele;
+    let propria: HTMLElement | null = null;
+    if (estado) {
+      const { controles, figura, mini } = noAr();
+      controles.desenhar(estado.plateia);
+      if (!estado.fraca) fraca.remove();
+      else if (!fraca.isConnected) tela.append(fraca);
+      ligarVideo(figura.video, estado.grande ? estado.midia : null);
+      ligarVideo(achar(mini, 'video'), estado.grande ? null : estado.midia);
+      if (estado.grande) {
+        naPalco.push(figura.figura);
+        sozinho = { id: EU, apelido: SUA_TELA, som: false };
+      } else propria = mini;
+    }
+
+    ordenar(palco, naPalco);
+    palco.className = `palco n${naPalco.length}`;
+    for (const id of figuras.keys()) if (!noPalco.some((p) => p.vista.id === id)) figuras.delete(id);
+    tituloDe(sozinho, estado !== null, sozinho !== undefined && botaoDeSom(sozinho));
+
+    for (const id of ultimos.keys()) if (!deQuem(id)) ultimos.delete(id);
+    const fora = transmissoes.filter((t) => !noPalco.some((p) => p.vista.id === t.id));
+    const dosOutros = fora.map((t) => miniDe(t, noPalco.length < MAXIMO_DE_VISTAS));
+    ordenar(minis, propria ? [propria, ...dosOutros] : dosOutros);
+    if (bloqueado && quadro.ouvido) {
+      if (!ligar.isConnected) tela.append(ligar);
+    } else ligar.remove();
+    rotular();
+    rotularSom();
+    ajustar();
+  }
+
   return {
     tela,
-    desenhar({ transmissoes, vistas, noAr: estado = null }: Quadro): void {
-      tela.classList.toggle('cel', celular.matches);
-      tela.classList.toggle('V', estado !== null);
-      tela.classList.toggle('V1', estado !== null);
-      if (!estado) foraDoAr();
-      const deQuem = (id: string) => transmissoes.find((t) => t.id === id);
-      const noPalco = estado?.grande
-        ? []
-        : vistas.flatMap((v) => {
-            const dele = deQuem(v.id);
-            return dele ? [{ vista: v, dele }] : [];
-          });
-      const varios = noPalco.length > 1;
-      const naPalco = noPalco.map(({ vista, dele }) => figuraDe(vista, dele, varios));
-
-      let sozinho = varios ? undefined : noPalco[0]?.dele;
-      let propria: HTMLElement | null = null;
-      if (estado) {
-        const { controles, figura, mini } = noAr();
-        controles.desenhar(estado.plateia);
-        if (!estado.fraca) fraca.remove();
-        else if (!fraca.isConnected) tela.append(fraca);
-        ligarVideo(figura.video, estado.grande ? estado.midia : null);
-        ligarVideo(achar(mini, 'video'), estado.grande ? null : estado.midia);
-        if (estado.grande) {
-          naPalco.push(figura.figura);
-          sozinho = { id: EU, apelido: SUA_TELA, som: false };
-        } else propria = mini;
-      }
-
-      ordenar(palco, naPalco);
-      palco.className = `palco n${naPalco.length}`;
-      for (const id of figuras.keys()) if (!noPalco.some((p) => p.vista.id === id)) figuras.delete(id);
-      tituloDe(sozinho, estado !== null);
-
-      for (const id of ultimos.keys()) if (!deQuem(id)) ultimos.delete(id);
-      const fora = transmissoes.filter((t) => !noPalco.some((p) => p.vista.id === t.id));
-      const dosOutros = fora.map((t) => miniDe(t, noPalco.length < MAXIMO_DE_VISTAS));
-      ordenar(minis, propria ? [propria, ...dosOutros] : dosOutros);
-      rotular();
-      ajustar();
-    },
+    desenhar,
     soltar(): void {
       clearInterval(relogio);
       clearTimeout(parado);

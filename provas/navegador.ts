@@ -20,7 +20,7 @@ export interface Aba {
 }
 
 export async function novaAba(tamanho = PC, opcoes: BrowserContextOptions = {}): Promise<Aba> {
-  chrome ??= await chromium.launch({ channel: 'chrome', headless: true, args: argumentos });
+  chrome ??= await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', ...argumentos] }); // nada sai nos alto-falantes
   const contexto = await chrome.newContext({ viewport: tamanho, ...opcoes });
   contextos.add(contexto);
   const page = await contexto.newPage();
