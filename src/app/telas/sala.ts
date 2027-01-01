@@ -1,24 +1,25 @@
 // Qual tela a sala mostra agora. Só redesenha quando a situação ou a largura mudam.
+import type { Eu } from './apelido';
 import { cheia } from './cheia';
 import { avisar, celular } from './pecas';
 import { abrindo, vazia } from './vazia';
 
 export type Situacao = 'abrindo' | 'vazia' | 'cheia' | 'sem-fila';
 
-const TELAS: Record<Situacao, (raiz: HTMLElement) => HTMLElement> = {
+const TELAS: Record<Situacao, (raiz: HTMLElement, eu: Eu) => HTMLElement> = {
   abrindo,
   vazia,
-  cheia,
+  cheia: (raiz) => cheia(raiz),
   'sem-fila': (raiz) => cheia(raiz, true),
 };
 
-export function telaDaSala(raiz: HTMLElement) {
+export function telaDaSala(raiz: HTMLElement, eu: Eu) {
   let situacao: Situacao = 'abrindo';
   let aviso: string | null = null;
-  let tela = TELAS[situacao](raiz);
+  let tela = TELAS[situacao](raiz, eu);
 
   const desenhar = () => {
-    tela = TELAS[situacao](raiz);
+    tela = TELAS[situacao](raiz, eu);
     avisar(tela, aviso);
   };
   celular.addEventListener('change', desenhar);

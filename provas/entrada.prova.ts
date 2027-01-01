@@ -62,6 +62,7 @@ describe('o site', () => {
       await expect.poll(() => aba.recebidas.join()).toContain(`"apelido":"${apelido}"`);
       await aparece(aba, 'Ninguém no ar').toBe(true);
       expect(await aba.page.locator('input').count()).toBe(0);
+      expect(await botao(aba, apelido).isVisible()).toBe(true);
       expect(aba.erros).toEqual([]);
     }
   });
@@ -146,6 +147,71 @@ describe('o site', () => {
     await expect.poll(() => aba.page.getByRole('alert').count()).toBe(0);
   });
 
+  const meu = (aba: Aba) => aba.page.locator('.eu');
+  const balao = (aba: Aba) => aba.page.locator('.balao');
+
+  async function trocar(aba: Aba, novo: string) {
+    await meu(aba).click();
+    await botao(aba, 'Trocar apelido').click();
+    await campo(aba).fill(novo);
+    await botao(aba, 'Salvar').click();
+  }
+
+  test.each([
+    ['no PC', PC],
+    ['na tela estreita', CELULAR],
+  ])('trocar apelido %s: vale na sala, no botão e depois de recarregar', async (_onde, tamanho) => {
+    const aba = await entrarNaSala('Kaio', await novaAba(tamanho));
+    await aparece(aba, 'Ninguém no ar').toBe(true);
+    await meu(aba).click();
+    await botao(aba, 'Trocar apelido').click();
+    expect(await campo(aba).inputValue()).toBe('Kaio');
+    await campo(aba).fill('  Nina ');
+    await campo(aba).press('Enter');
+
+    await expect.poll(() => meu(aba).textContent()).toBe('Nina');
+    expect(await balao(aba).count()).toBe(0);
+    expect(await salvo(aba)).toBe('Nina');
+    await expect.poll(() => aba.recebidas.at(-1)).toContain('"apelido":"Nina"');
+    expect(aba.page.url()).toBe(`${endereco}/`);
+
+    aba.recebidas.length = 0;
+    await aba.page.reload();
+    await chegou(aba).toBe(true);
+    await expect.poll(() => meu(aba).textContent()).toBe('Nina');
+    expect(aba.recebidas.join()).toContain('"apelido":"Nina"');
+    expect(aba.erros).toEqual([]);
+  });
+
+  test('apelido em branco não troca, e o balão fecha com Esc ou clicando fora', async () => {
+    const aba = await entrarNaSala('Kaio');
+    await trocar(aba, '   ');
+    expect(await meu(aba).textContent()).toBe('Kaio');
+    expect(await salvo(aba)).toBe('Kaio');
+
+    await meu(aba).click();
+    expect(await meu(aba).getAttribute('aria-expanded')).toBe('true');
+    await aba.page.keyboard.press('Escape');
+    expect(await balao(aba).count()).toBe(0);
+    await meu(aba).click();
+    await aba.page.mouse.click(200, 400);
+    expect(await balao(aba).count()).toBe(0);
+    expect(await meu(aba).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  test('apelido com código aparece como texto', async () => {
+    const codigo = '<img src=x onerror=>';
+    const aba = await entrarNaSala(codigo);
+    await expect.poll(() => meu(aba).textContent()).toBe(codigo);
+    await trocar(aba, '<b onclick=a()>oi');
+    await expect.poll(() => meu(aba).textContent()).toBe('<b onclick=a()>oi');
+    await trocar(aba, codigo);
+    await expect.poll(() => meu(aba).textContent()).toBe(codigo);
+    expect(await meu(aba).locator('span').getAttribute('title')).toBe(codigo);
+    expect(await aba.page.locator('#palco img, #palco b[onclick]').count()).toBe(0);
+    expect(aba.erros).toEqual([]);
+  });
+
   test('o build do site não leva nada do modo demo', () => {
     const arquivos = readdirSync('dist/site', { recursive: true, withFileTypes: true }).filter((a) => a.isFile());
     for (const arquivo of arquivos) {
@@ -200,10 +266,24 @@ describe('o demo, com dados falsos e sem servidor', () => {
   });
 
   test('cena de ninguém no ar', async () => {
-    await conferirCena('vazia', async (aba) => {
+    await conferirCena('vazia', async (aba, nome) => {
       await aparece(aba, 'Ninguém no ar').toBe(true);
+      expect(await aba.page.locator('.eu span').getAttribute('title')).toBe(nome);
       expect(await aba.page.getByRole('alert').count()).toBe(0);
     });
+  });
+
+  test('cena com o balão do apelido aberto cabe na janela', async () => {
+    mkdirSync(PRINTS, { recursive: true });
+    for (const [tamanho, medidas] of Object.entries(TAMANHOS)) {
+      const aba = await novaAba(medidas);
+      await aba.page.goto(`${endereco}/?cena=vazia&nome=w`);
+      await aba.page.locator('.eu').click();
+      await botao(aba, 'Trocar apelido').click();
+      const caixa = await aba.page.locator('.balao').boundingBox();
+      expect(caixa && caixa.x >= 0 && caixa.x + caixa.width <= medidas.width).toBe(true);
+      await aba.page.screenshot({ path: `${PRINTS}/balao-w-${tamanho}.png`, animations: 'disabled' });
+    }
   });
 
   test('cena sem conexão', async () => {

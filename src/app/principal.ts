@@ -20,8 +20,14 @@ const SEM_CONEXAO = 'Sem conexão. Tentando voltar…';
 const QUEBROU = 'Algo deu errado. Recarregue a página.';
 
 function entrarNaSala(apelido: string): void {
-  const tela = telaDaSala(raiz);
-  conectar({
+  const tela = telaDaSala(raiz, {
+    apelido,
+    aoTrocar: (novo) => {
+      guardarApelido(novo);
+      ligacao.trocarApelido(novo);
+    },
+  });
+  const ligacao = conectar({
     apelido,
     aoMensagem: (mensagem) => {
       if (mensagem.tipo === 'cheia') tela.mostrar('cheia');
