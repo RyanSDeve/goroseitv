@@ -50,7 +50,7 @@ const BALAO_ABERTO = '.balao, .ancora:hover > [role=tooltip]';
 const MEXEU = ['pointermove', 'pointerdown', 'keydown'] as const;
 
 const COPIAR = `<button type="button" class="bt" data-a="copiar" aria-label="Copiar link" title="Copiar link">${ic('link')}</button>`;
-const TRANSMITIR = `<button type="button" class="bt forte" data-a="transmitir">${ic('tela')}Transmitir</button>`;
+const TRANSMITIR = `<button type="button" class="bt forte" data-a="transmitir" title="Transmitir">${ic('tela')}<span>Transmitir</span></button>`;
 const SEM_SOM = '<span class="semsom">Sem som</span>';
 const FALHA = `<div class="msg"><b>Não consegui conectar</b><span>A rede de um de vocês bloqueia a conexão direta.</span><button type="button" class="bt forte" data-a="denovo">Tentar de novo</button></div>`;
 

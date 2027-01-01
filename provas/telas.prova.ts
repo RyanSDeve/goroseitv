@@ -407,6 +407,39 @@ describe('celular só assiste', () => {
   });
 });
 
+// RN-17: transmitir depende de ser PC ou celular, nunca da largura da janela.
+describe('janela de PC estreita', () => {
+  test.each([
+    [640, 600],
+    [630, 320], // o quadro da página dos quatro
+    [390, 844],
+    [320, 568],
+  ])('%ix%i: Transmitir continua ali, sem cobrir nada, e leva ao ar', async (width, height) => {
+    const kaio = await pessoa('Kaio', await comTelaDeMentira('moba', { width, height }));
+    await aparece(kaio, 'Ninguém no ar').toBe(true);
+    expect(await botao(kaio, 'Transmitir').isVisible()).toBe(true);
+    expect(await conferirDesenho(kaio.page)).toEqual([]);
+    await kaio.page.screenshot({ path: `${PRINTS}/estreita-vazia-${width}x${height}.png`, animations: 'disabled' });
+
+    // Com alguém no ar, o botão fica no topo da sala.
+    await transmissor('Nina', 'tiro');
+    await naTela(kaio, 'tiro');
+    expect(await botao(kaio, 'Transmitir').isVisible()).toBe(true);
+    expect(await conferirDesenho(kaio.page)).toEqual([]);
+    await kaio.page.screenshot({ path: `${PRINTS}/estreita-um-${width}x${height}.png`, animations: 'disabled' });
+
+    await botao(kaio, 'Transmitir').click();
+    await aparece(kaio, 'Antes de começar').toBe(true);
+    await kaio.page.screenshot({ path: `${PRINTS}/estreita-antes-${width}x${height}.png`, animations: 'disabled' });
+    expect(await conferirDesenho(kaio.page)).toEqual([]);
+    await botao(kaio, 'Escolher janela').click();
+    await expect.poll(() => botao(kaio, 'Parar').count()).toBe(1);
+    await kaio.page.screenshot({ path: `${PRINTS}/estreita-noar-${width}x${height}.png`, animations: 'disabled' });
+    expect(await conferirDesenho(kaio.page)).toEqual([]);
+    expect(kaio.erros).toEqual([]);
+  });
+});
+
 // As cenas do demo, com os cinco nomes, no PC e na tela estreita.
 describe('cenas de quem assiste', () => {
   // Nenhuma imagem é cortada: cada vídeo com quadro, contido, e dentro da janela.

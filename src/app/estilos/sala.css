@@ -41,4 +41,4 @@
 .S1.cel .minis { max-width: none; } .S1.cel .minis .mini { flex: 0 1 115px; } .S1.cel .mini .ver { width: 100%; } .S1.cel .mini { width: 115px; }
 /* Na tela estreita, o Copiar link divide o topo com a marca e o apelido. */
 .S.cel .marca { font-size: 18px; } .S.NV.cel .eu span { max-width: 78px; }
-.S .marca { flex: none; } .S.cel [data-a=transmitir] { display: none; }
+.S .marca { flex: none; }
