@@ -33,6 +33,19 @@
 - Só a janela (`prova-janela.mjs`, 31/12/2026): o Chrome 159 dá à página o número da janela escolhida (rótulo `window:<número>:0`); o ajudante acha o processo e manda só o som dele. Com duas janelas de prova, a escolhida ficou em -61 dB e a outra em -148. Escolha automática, sem jogo real. O rótulo não é documentado: se mudar, a transmissão sai sem som.
 - Falta: um jogo real, excluir o Discord de verdade (vários processos: excluir o principal), abrir o ajudante junto com o Windows e testar a permissão no Brave e no Opera.
 
+## Modo LoL (essencial para a RN-21): mecanismo provado em 01/01/2027; fps e trocas de janela, ainda não
+
+Provas em `sonda/lol/`, sem jogo real. Monitor de 1680x1050, escala 100%, placa AMD.
+
+- **Recorte** (`prova-recorte.mjs --sem-janela`): `VideoFrame` com `visibleRect` num Worker, trocando o retângulo entre 1280x720 e o quadro inteiro, sem nova oferta (1 no total). Com fonte inventada 1080p: 370 quadros vigiados, 0 com imagem de fora; 58 a 59 fps recebidos no recorte (B), 56 direto (A), 52 no canvas (C), página à vista e sem jogo. Com a tela real, Chrome sem janela: H.264 por hardware (`AMDh264Encoder`), 10 a 13 ms por quadro, tamanhos certos. A tela parada entrega cerca de 1 fps, porque a captura só manda o que muda.
+- `MediaStreamTrackProcessor` e `MediaStreamTrackGenerator` são criados na página; o Worker recebe os fluxos.
+- **Falta:** fps do jogo e da captura com o jogo falso na tela e a página coberta (PC livre, cerca de 15 min).
+- **Janela da frente** (`prova-frente.mjs --sem-janela`): perguntar a cada 16 ms custa 0,62% de um núcleo (0,05% do processador), volta média de 15,8 ms, maior de 33 ms. Sem a Riot na frente, o modo observar grava só `outra` e os processos da Riot. `RiotClientServices.exe` e `RiotClientCrashHandler.exe` podem estar abertos sem o jogo.
+- Rótulo da tela no Chrome 159: `screen:0:0`, com um monitor só (no Windows: índice de dispositivo 0). Não dá para concluir como ligar o número ao monitor quando há dois.
+- **Falta:** demora para perceber a troca, retângulo, Alt+Tab, menu Iniciar, Win+Tab, janela e aviso por cima (PC livre, cerca de 1 min), e o mesmo em 125%.
+- **Som** (`prova-som.mjs`, tons inaudíveis de 20,5 a 21,5 kHz): uma captura "incluir a árvore do pai" pega o filho aberto depois dela começar (os dois em -35 dB; outro programa em -122). O filho continua na captura depois que o pai fecha. Trocar de processo capturado, desligando uma e ligando outra: buraco de 46 ms (10 trocas, mediana e maior).
+- **Não provado:** se `League of Legends.exe` nasce na árvore do cliente. Se nascer, uma captura serve; se não, duas somadas. Fica para o bloco 2.
+
 ## Hospedagem em goroseitv.pages.dev: arranjo provado localmente em 31/12/2026
 
 - O Pages não define Durable Object: ele fica num Worker à parte, ligado ao Pages por `script_name` ([documentação](https://developers.cloudflare.com/pages/functions/bindings/)). Com `wrangler dev` e `wrangler pages dev`, um WebSocket foi e voltou pelo Pages. Na Cloudflare, não publicado ainda.
