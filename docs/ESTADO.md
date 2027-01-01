@@ -4,7 +4,7 @@ STATUS: TRABALHANDO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 1 do app (sala de verdade) fechada em 01/01/2027, usada e aprovada pelo dono.
-- **Próximo passo:** fechar o bloco 5 de `docs/fases/fase-2.md` com o LoL fechado (`npm run provas` e commitar `provas/volta.prova.ts`, que nunca passou da preparação), depois as telas (6.3, 7.3, 9.2, 9.3) e o resto. 4 feito; 6.1, 6.2, 7.1, 7.2, 9.1 e as regras de qualidade, ouvir e parada só com testes de lógica, nada visto no navegador (9.1 ainda não ligado ao app; `telas.prova.ts` linha 81, "Sem som", deve falhar). Bloco 1 feito menos duas medições com o PC livre: `node sonda/lol/prova-recorte.mjs` (15 min) e `node sonda/lol/prova-frente.mjs` (1,5 min, repetir em 125%). Blocos 2 e 10 parados (ver "Depende do dono").
+- **Próximo passo:** blocos 8 e 9 de `docs/fases/fase-2.md` (um `construtor` por vez), depois 3 (design, dono escolhe), 11, 12 e 13. Blocos 4 a 7 feitos, com `npm run provas` 124/124 em 01/01/2027; houve falha intermitente em `volta` (60 s, 1 em 6) e em `telas` noar-so (1 vez). Bloco 1 feito menos duas medições com o PC livre: `node sonda/lol/prova-recorte.mjs` (15 min) e `node sonda/lol/prova-frente.mjs` (1,5 min, repetir em 125%). Blocos 2 e 10 parados (ver "Depende do dono").
 - **Áreas críticas revisadas até:** c2fc771 (`/security-review` e modelo de outra empresa, sem achados).
 
 ## Blocos
