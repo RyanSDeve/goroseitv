@@ -3,6 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { limparApelido } from '../regras/apelido';
 import { FECHAMENTO, lerDoNavegador, type Mensagem, type MensagemDaSala, VERSAO } from '../regras/protocolo';
 import { entrar, MAXIMO_NA_SALA, type Sala as Retrato, sair, trocarApelido } from '../regras/sala';
+import { podeSinalizar } from '../regras/sinais';
 import { assistir, parar, transmitir, visaoPara } from '../regras/transmissao';
 import { type Anexo, lerAnexo, ligacoes, salaDe } from './presenca';
 
@@ -75,6 +76,14 @@ export class Sala extends DurableObject<Ambiente> {
       case 'assistir':
         this.publicar(antes, assistir(antes, id, mensagem.vendo));
         break;
+      case 'sinal': {
+        // ÁREA CRÍTICA. O `de` é o desta ligação. Recusado some em silêncio: corrida ao sair é normal.
+        const { para, conexao, dados } = mensagem;
+        if (!podeSinalizar(antes, { de: id, para, conexao })) break;
+        const destino = ligacoes(this.ctx).find(({ anexo }) => anexo.id === para);
+        if (destino) enviar(destino.socket, { tipo: 'sinal', de: id, conexao, dados });
+        break;
+      }
     }
   }
 

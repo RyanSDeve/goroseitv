@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: o JSON da sala é conferido pelas asserções das provas
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -27,7 +28,9 @@ afterAll(() => rmSync(temporaria, { recursive: true, force: true, maxRetries: 10
 
 const nomes = (lista: { apelido: string }[]) => lista.map((p) => p.apelido);
 
-async function entrarVarios(quantos: number): Promise<(Cliente & { id: string })[]> {
+type Pessoa = Cliente & { id: string };
+
+async function entrarVarios(quantos: number): Promise<Pessoa[]> {
   const pessoas = [];
   for (let i = 1; i <= quantos; i++) pessoas.push(await entrar(endereco, `p${i}`));
   return pessoas;
@@ -143,6 +146,110 @@ describe('com os tempos de verdade', () => {
     await abertas[0]?.fechar();
     await new Promise((pronto) => setTimeout(pronto, 300));
     expect(await statusDaLigacao(endereco)).toBe(101);
+  });
+
+  // Espera a sala tratar o que `quem` mandou e faz todos receberem algo depois disso: como cada ligação entrega
+  // em ordem, um sinal que tivesse sido repassado chegaria antes do apelido novo.
+  async function assentar(quem: Cliente, transmissor: Cliente, outros: Cliente[], apelido: string) {
+    const desde = quem.mensagens.length;
+    quem.enviar({ tipo: 'apelido', apelido: ' ' });
+    await quem.ate((m) => m.tipo === 'recusa', desde);
+    transmissor.enviar({ tipo: 'apelido', apelido });
+    await Promise.all(outros.map((o) => o.visao((v) => v.transmissoes.some((x: any) => x.apelido === apelido))));
+  }
+
+  const sinais = (c: Cliente) => c.mensagens.filter((m) => m.tipo === 'sinal');
+  const oferta = { descricao: { type: 'offer', sdp: 'v=0 oferta' } };
+  const candidato = { candidato: { candidate: 'candidate:1', sdpMid: '0', sdpMLineIndex: 0 } };
+
+  // Um transmissor (kaio), quem o assiste pela conexão c1 (nina) e quem está na sala sem assistir (leo).
+  async function cena() {
+    const [kaio, nina, leo] = (await entrarVarios(3)) as [Pessoa, Pessoa, Pessoa];
+    kaio.enviar({ tipo: 'transmitir', som: false });
+    await nina.visao((v) => v.transmissoes.length === 1);
+    nina.enviar({ tipo: 'assistir', vendo: [{ id: kaio.id, conexao: 'c1' }] });
+    await kaio.visao((v) => v.plateia.length === 1);
+    return { kaio, nina, leo };
+  }
+
+  test('o sinal vai e volta entre quem assiste e quem transmite, com o `de` do servidor', async () => {
+    const { kaio, nina, leo } = await cena();
+
+    kaio.enviar({ tipo: 'sinal', para: nina.id, conexao: 'c1', dados: oferta, de: leo.id, extra: 1 });
+    expect(await nina.ate((m) => m.tipo === 'sinal')).toEqual({ tipo: 'sinal', de: kaio.id, conexao: 'c1', dados: oferta });
+
+    nina.enviar({ tipo: 'sinal', para: kaio.id, conexao: 'c1', dados: candidato, de: 'mentira' });
+    expect(await kaio.ate((m) => m.tipo === 'sinal')).toEqual({
+      tipo: 'sinal',
+      de: nina.id,
+      conexao: 'c1',
+      dados: candidato,
+    });
+    expect(sinais(leo)).toEqual([]);
+  });
+
+  test('sinal de quem não tem esse par não chega', async () => {
+    const { kaio, nina, leo } = await cena();
+    const mandar = (de: Pessoa, para: string, conexao = 'c1') =>
+      de.enviar({ tipo: 'sinal', para, conexao, dados: oferta });
+
+    mandar(leo, kaio.id); // não assiste
+    mandar(leo, nina.id); // espectador para espectador
+    mandar(kaio, leo.id); // para quem não pediu
+    mandar(nina, kaio.id, 'velha'); // conexão antiga
+    mandar(kaio, nina.id, 'velha');
+    mandar(kaio, kaio.id); // para si mesmo
+    mandar(nina, 'ninguem');
+    await assentar(leo, kaio, [nina, leo], 'um');
+    await assentar(nina, kaio, [nina, leo], 'dois');
+    await assentar(kaio, kaio, [nina, leo], 'tres');
+    // Os dois ainda conversam: o que ficou para trás teria chegado antes.
+    mandar(nina, kaio.id);
+    await kaio.ate((m) => m.tipo === 'sinal');
+
+    expect(sinais(kaio)).toHaveLength(1);
+    expect(sinais(nina)).toEqual([]);
+    expect(sinais(leo)).toEqual([]);
+  });
+
+  test('depois de parar de assistir ou de transmitir, o sinal não passa', async () => {
+    const { kaio, nina } = await cena();
+
+    nina.enviar({ tipo: 'assistir', vendo: [] });
+    await kaio.visao((v) => v.plateia.length === 0);
+    kaio.enviar({ tipo: 'sinal', para: nina.id, conexao: 'c1', dados: oferta });
+    await assentar(kaio, kaio, [nina], 'um');
+
+    nina.enviar({ tipo: 'assistir', vendo: [{ id: kaio.id, conexao: 'c2' }] });
+    await kaio.visao((v) => v.plateia.length === 1);
+    kaio.enviar({ tipo: 'parar' });
+    await nina.visao((v) => v.transmissoes.length === 0);
+    nina.enviar({ tipo: 'sinal', para: kaio.id, conexao: 'c2', dados: oferta });
+    const desde = nina.mensagens.length;
+    nina.enviar({ tipo: 'apelido', apelido: ' ' });
+    await nina.ate((m) => m.tipo === 'recusa', desde);
+    const antes = kaio.mensagens.length;
+    kaio.enviar({ tipo: 'apelido', apelido: 'dois' });
+    await kaio.ate((m) => m.visao?.voce.apelido === 'dois', antes);
+
+    expect(sinais(kaio)).toEqual([]);
+    expect(sinais(nina)).toEqual([]);
+  });
+
+  // A fila não recebe id, então ninguém de fora tem como endereçá-la; aqui é ela quem tenta falar.
+  test('quem está na fila não troca sinais', async () => {
+    const { kaio } = await cena();
+    const resto = await entrarVarios(7);
+    const espera = await entrar(endereco, 'espera');
+    expect(espera.mensagens).toEqual([{ tipo: 'cheia', max: 10 }]);
+
+    espera.enviar({ tipo: 'assistir', vendo: [{ id: kaio.id, conexao: 'c9' }] });
+    espera.enviar({ tipo: 'sinal', para: kaio.id, conexao: 'c9', dados: oferta });
+    await assentar(espera, kaio, resto, 'um');
+    await assentar(kaio, kaio, resto, 'dois');
+
+    expect(sinais(kaio)).toEqual([]);
+    expect(espera.mensagens.filter((m) => m.tipo === 'sinal' || m.tipo === 'sala')).toEqual([]);
   });
 
   test('nomes chegam na ordem certa aos outros transmissores', async () => {
