@@ -1,0 +1,18 @@
+/* De design/visualizador (moldura, r1) e design/prototipo.css. */
+* { box-sizing: border-box; min-width: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.m-tela { position: relative; overflow: hidden; font: 400 16px/1.4 'Lexend Variable', system-ui, sans-serif; color: var(--txt); background: var(--bg); --alto: 48px; }
+.m-tela h1, .m-tela p, .m-tela figure { margin: 0; }
+.m-tela img { display: block; object-fit: cover; }
+.figs { display: block; aspect-ratio: 684 / 490; background: currentColor; -webkit-mask: url(../imagens/figuras.png) center / contain no-repeat; mask: url(../imagens/figuras.png) center / contain no-repeat; }
+.bt { border: 0; min-height: var(--alto); min-width: var(--alto); border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 13px; background: var(--sup); color: var(--txt); font-weight: 500; white-space: nowrap; transition: background .18s, color .18s, transform .18s; }
+.bt.forte { background: var(--cor); color: var(--sobre); font-weight: 700; padding: 0 24px 0 20px; }
+.bt:hover { transform: translateY(-1px); } .m-tela button:focus-visible { outline: 3px solid var(--cor); outline-offset: 3px; }
+.marca { display: flex; align-items: center; gap: 10px; font-size: 20px; } .marca b { font-weight: 800; letter-spacing: -.02em; } .marca .figs { width: 44px; color: var(--cor); }
+.pilulas { display: flex; gap: 8px; justify-content: center; } .pilulas .bt { padding: 0 20px 0 16px; } .ctl { display: flex; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .m-tela * { animation: none !important; transition: none !important; } }
+:root { color-scheme: dark; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0506; color: #fff4f1; }
+#palco, #palco > .m-tela { width: 100%; height: 100dvh; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; background: #fff4f1; color: #1c0205; font: 700 14px 'Lexend Variable', system-ui, sans-serif; border-radius: 10px; padding: 10px 16px; pointer-events: none; }
+#toast:empty { display: none; }

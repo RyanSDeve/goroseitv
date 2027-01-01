@@ -1,0 +1,22 @@
+/* De design/visualizador/r2.css (A, Cartaz). */
+.E { --bg: #0d0506; --sup: #2a0d11; --cor: #f23a48; --sobre: #1c0205; --txt: #fff4f1; --mut: #d5b4b6; --alto: 48px; }
+.E.cel { --alto: 44px; }
+.E .bt { border-radius: 10px; } .E .entrar { min-width: 148px; } .E .bt:disabled { background: var(--sup); color: var(--mut); cursor: default; transform: none; box-shadow: inset 0 0 0 2px #fff4f133; }
+.E .marca { position: absolute; left: 32px; top: 30px; z-index: 2; } .E.cel .marca { left: 16px; top: 22px; }
+.E form { margin: 0; }
+.E .campo { display: grid; gap: 6px; } .E .campo > span, .E .como > span { font-size: 14px; font-weight: 500; color: var(--mut); }
+.E input { width: 100%; height: var(--alto); border: 2px solid #fff4f133; border-radius: 10px; background: var(--sup); color: var(--txt); font: 500 16px 'Lexend Variable', system-ui, sans-serif; padding: 0 14px; text-overflow: ellipsis; caret-color: var(--cor); transition: border-color .18s; }
+.E input::placeholder { color: #fff4f170; } .E input:focus { outline: 0; border-color: var(--cor); } .E input[aria-invalid] { border-color: var(--txt); } .E input:disabled { opacity: .45; }
+.E .erro { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; } .E .erro svg { flex: none; margin-top: 1px; }
+.E .como { display: grid; gap: 4px; } .E .como div { display: flex; align-items: center; gap: 12px; } .E .como strong { font-weight: 800; letter-spacing: -.045em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.E .trocar { flex: none; border: 0; background: none; min-height: var(--alto); padding: 0 6px; text-decoration: underline; text-underline-offset: 4px; color: var(--mut); }
+.E h1, .E h2 { margin: 0; font-weight: 800; letter-spacing: -.045em; line-height: 1.05; }
+.E1 { background: radial-gradient(900px 620px at 78% 30%, #4a1117, #0d0506 70%); }
+.E1 .arte { position: absolute; width: 700px; right: -40px; top: 130px; color: var(--cor); opacity: .2; }
+.E1 .ficha { position: absolute; left: 32px; right: 32px; bottom: 44px; display: grid; gap: 22px; justify-items: start; }
+.E1 .titulo { width: 100%; gap: 0; }
+.E1 .titulo input { height: 108px; border: 0; border-bottom: 3px solid #fff4f140; border-radius: 0; background: none; padding: 0; font-size: 76px; font-weight: 800; letter-spacing: -.045em; } .E1 .titulo input:focus { border-color: var(--cor); } .E1 .titulo input::placeholder { color: #fff4f148; }
+.E1 h2 { font-size: 38px; } .E1 .como { max-width: 100%; } .E1 .como strong { font-size: 76px; }
+.E1 .fila { display: flex; gap: 8px; align-items: flex-end; } .E1 .fila .campo { width: 320px; }
+.E1.cel { background: radial-gradient(520px 420px at 50% 34%, #4a1117, #0d0506 75%); } .E1.cel .arte { width: 366px; left: 12px; right: auto; top: 156px; } .E1.cel .ficha { left: 18px; right: 18px; bottom: 26px; gap: 18px; justify-items: stretch; }
+.E1.cel .titulo input { height: 76px; font-size: 52px; } .E1.cel .como strong { font-size: 52px; } .E1.cel h2 { font-size: 30px; } .E1.cel .fila { flex-direction: column; align-items: stretch; gap: 14px; } .E1.cel .fila .campo { width: 100%; }

@@ -1,0 +1,14 @@
+/* De design/visualizador/r11.css (A, Balões). */
+.V .palco { position: absolute; inset: 0; } .V .video::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0d0506b3, #0d050600 18%, #0d050600 60%, #0d0506e0); pointer-events: none; transition: opacity .35s; } .V.quieto .video::after { opacity: 0; }
+.V .topo { position: absolute; inset: 0 0 auto; } .V .noar { display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 10px; background: #0d0506c7; font-weight: 700; } .V .noar i { width: 10px; height: 10px; border-radius: 50%; background: var(--cor); }
+.V .rodape { position: absolute; left: 32px; right: 28px; bottom: 96px; display: flex; align-items: flex-end; gap: 24px; z-index: 3; pointer-events: none; } .V .rodape button { pointer-events: auto; } .V .rodape h2.nome { flex: 1; font-size: 76px; } .V .minis { display: flex; gap: 10px; }
+.V .alerta { position: absolute; left: 50%; translate: -50% 0; top: 96px; z-index: 5; background: var(--txt); color: var(--sobre); font-weight: 700; border-radius: 10px; padding: 12px 18px; white-space: nowrap; }
+.V .bt.aberto, .V .seg .bt[aria-pressed=true] { background: var(--txt); color: var(--sobre); }
+.V .pop, .V .quem { display: grid; gap: 8px; } .V .pop { width: 340px; padding: 18px; border-radius: 16px; background: var(--sup); } .V .pessoa { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; } .V .mut { color: var(--mut); font-size: 14px; }
+.V .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #0d0506; } .V .seg .bt { flex: 1; min-height: 40px; background: none; } .V .seg .bt[aria-pressed=true] { background: var(--txt); }
+.V1 .baloes { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 5; pointer-events: none; } .V1 .baloes > * { pointer-events: auto; } .V1 .fileira { display: flex; gap: 10px; }
+.V .fim { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; } .V .fim h1 { margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -.045em; }
+.V .ancora { position: relative; display: flex; } .V .ancora .pop { position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; z-index: 2; }
+.V .ancora .pop[role=tooltip] { width: max-content; min-width: 100%; max-width: 300px; padding: 14px 16px; visibility: hidden; opacity: 0; transition: opacity .18s, visibility .18s; }
+.V .ancora:hover .pop[role=tooltip], .V .ancora:has(:focus-visible) .pop[role=tooltip], .V .ancora.forca .pop[role=tooltip] { visibility: visible; opacity: 1; }
+.S.V.quieto .baloes.some:has(.ancora:hover) { opacity: 1; }

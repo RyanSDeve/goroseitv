@@ -1,0 +1,9 @@
+/* De design/visualizador/r16.css (A, Apelido no canto). */
+.NV .bt { display: inline-flex; align-items: center; gap: 8px; }
+.NV .topo { gap: 12px; } .NV .dir { flex: none; margin-left: auto; }
+.NV .eu span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .NV.cel .eu span { max-width: 92px; }
+.NV .ancora { position: relative; }
+.NV .balao { position: absolute; right: 0; top: calc(100% + 8px); width: 280px; background: var(--sup); border-radius: 16px; padding: 10px; display: grid; gap: 4px; z-index: 8; }
+.NV .balao .item { background: none; justify-content: flex-start; width: 100%; } .NV .balao .item:hover { background: #0d0506; }
+.NV .troca { display: flex; gap: 8px; align-items: flex-end; } .NV .troca label { flex: 1; min-width: 0; display: grid; gap: 4px; font-size: 14px; color: var(--mut); }
+.NV .troca input { width: 100%; min-width: 0; height: var(--alto); box-sizing: border-box; border-radius: 10px; border: 2px solid #fff4f133; background: #0d0506; color: var(--txt); font: inherit; font-size: 16px; padding: 0 12px; }

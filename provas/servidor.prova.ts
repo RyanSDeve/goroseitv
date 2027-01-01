@@ -55,7 +55,9 @@ function abrir(origem?: string): Promise<number | undefined> {
 test('a página responde 200 pelo Pages e lê o banco', async () => {
   const pagina = await fetch(endereco);
   expect(pagina.status).toBe(200);
-  expect(await pagina.text()).toContain('abre.js');
+  const html = await pagina.text();
+  expect(html).toContain('id="palco"');
+  expect(html).toMatch(/<script type="module"[^>]* src="\/assets\//);
   expect(await saude()).toEqual({ ok: true, versao: expect.any(String), esquema: 1, aberturas: 0 });
 });
 
@@ -82,4 +84,14 @@ test('depois de derrubar e subir com o mesmo estado, o número continua', async 
   await expect(fetch(`${endereco}/api/saude`)).rejects.toThrow();
   endereco = await subir(servidor);
   expect((await saude()).aberturas).toBe(2);
+});
+
+test('a página sai com os cabeçalhos de proteção e não pede nada de fora', async () => {
+  const { headers } = await fetch(endereco);
+  expect(headers.get('content-security-policy')).toBe(
+    "default-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  );
+  expect(headers.get('referrer-policy')).toBe('no-referrer');
+  expect(headers.get('x-content-type-options')).toBe('nosniff');
+  expect(await (await fetch(endereco)).text()).not.toMatch(/https?:\/\//);
 });

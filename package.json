@@ -3,20 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node -e \"const f=require('node:fs');f.rmSync('dist/site',{recursive:true,force:true});f.cpSync('publico','dist/site',{recursive:true})\"",
+    "build": "vite build",
     "dev": "npm run build && node scripts/local.mjs",
-    "provas": "npm run build && node scripts/vitest.mjs -c provas/vitest.config.ts --silent=passed-only",
-    "tipos": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/sala/tsconfig.json && tsc --noEmit -p functions/tsconfig.json",
+    "provas": "npm run build && npm run build:demo && node scripts/vitest.mjs -c provas/vitest.config.ts --silent=passed-only",
+    "tipos": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/sala/tsconfig.json && tsc --noEmit -p src/app/tsconfig.json && tsc --noEmit -p functions/tsconfig.json",
     "lint": "biome lint",
     "fronteiras": "depcruise src",
     "testes": "node scripts/vitest.mjs --passWithNoTests",
-    "check": "node scripts/resumo.mjs tipos npm run tipos && node scripts/resumo.mjs lint npm run lint && node scripts/resumo.mjs fronteiras npm run fronteiras && node scripts/resumo.mjs testes npm run testes"
+    "check": "node scripts/resumo.mjs tipos npm run tipos && node scripts/resumo.mjs lint npm run lint && node scripts/resumo.mjs fronteiras npm run fronteiras && node scripts/resumo.mjs testes npm run testes",
+    "build:demo": "vite build --mode demo"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "@cloudflare/workers-types": "5.20261217.1",
+    "@fontsource-variable/lexend": "6.0.2",
     "dependency-cruiser": "^18.9.1",
+    "playwright-core": "1.66.1",
     "typescript": "^7.1.2",
+    "vite": "8.4.6",
     "vitest": "^5.1.2",
     "wrangler": "4.177.0"
   }

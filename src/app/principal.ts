@@ -1,0 +1,9 @@
+import '@fontsource-variable/lexend/wght.css';
+import './estilos/base.css';
+import './estilos/entrada.css';
+import './estilos/sala.css';
+import './estilos/vazia.css';
+import './estilos/avisos.css';
+import './estilos/antes.css';
+import './estilos/noar.css';
+import './estilos/apelido.css';
