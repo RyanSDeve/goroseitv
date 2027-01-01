@@ -1,24 +1,31 @@
 // Quem transmite: uma conexão direta para cada pessoa da plateia, e a oferta é sempre daqui.
+import { dividir, iniciar as iniciarBanda } from '../../regras/banda';
 import { diferenca } from '../../regras/conexoes';
 import type { Dados, Mensagem } from '../../regras/protocolo';
 import type { Vendo } from '../../regras/sala';
 import { abrirPar, type Par } from './comum';
 import type { Fonte } from './fonte';
+import { type Anterior, medirEnvio } from './medida';
 import { ajustarSdp } from './sdp';
 
 const TETO_BPS = 12_000_000;
 const FPS = 60;
+const LER_MS = 2000;
+const AVISAR_MS = 5000; // RN-15: o aviso só quando a internet fraca dura
 
 export interface OpcoesDoTransmissor {
   enviar: (mensagem: Mensagem) => void;
   criarConexao: () => RTCPeerConnection;
   codecs?: () => RTCRtpCodec[];
   teto?: number; // bits por segundo, por espectador
-  aoMudar?: () => void; // saiu do ar
+  aoMudar?: () => void; // saiu do ar, ou o aviso de internet fraca mudou
 }
 
 interface Envio extends Vendo {
   par: Par;
+  sender: RTCRtpSender;
+  teto: number; // o que está aplicado
+  anterior?: Anterior;
 }
 
 // H.264 primeiro, o perfil High (64) antes dos outros. H.265 fica fora desta fase.
@@ -31,10 +38,12 @@ function preferidos(codecs: readonly RTCRtpCodec[]): RTCRtpCodec[] {
 }
 
 // RN-05: com pouca banda a imagem perde detalhe e não tamanho.
-function manterTamanho(sender: RTCRtpSender): void {
+function ajustarEnvio(sender: RTCRtpSender, maxBitrate?: number): Promise<void> {
   const parametros = sender.getParameters();
   parametros.degradationPreference = 'maintain-resolution';
-  sender.setParameters(parametros).catch(() => {});
+  const [codificacao] = parametros.encodings ?? [];
+  if (codificacao && maxBitrate !== undefined) codificacao.maxBitrate = maxBitrate;
+  return sender.setParameters(parametros);
 }
 
 export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
@@ -43,6 +52,63 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
   let propria: MediaStream | null = null;
   let trilha: MediaStreamTrack | null = null;
   let envios: Envio[] = [];
+  let banda = iniciarBanda(teto);
+  let relogio: ReturnType<typeof setInterval> | undefined;
+  let lendo = false;
+  let fracaDesde: number | null = null;
+  let avisando = false;
+
+  function avisar(fraca: boolean, agora: number): void {
+    fracaDesde = fraca ? (fracaDesde ?? agora) : null;
+    const deve = fracaDesde !== null && agora - fracaDesde >= AVISAR_MS;
+    if (deve === avisando) return;
+    avisando = deve;
+    opcoes.aoMudar?.();
+  }
+
+  // O bitrate é automático: mede o que sai para cada um e divide o upload (RN-15).
+  async function ler(): Promise<void> {
+    if (lendo) return;
+    lendo = true;
+    const desta = relogio;
+    const ligados = envios.filter((envio) => envio.par.pc.connectionState === 'connected');
+    const relatorios = await Promise.all(ligados.map(({ par }) => par.pc.getStats().catch(() => null)));
+    lendo = false;
+    if (relogio !== desta) return; // a plateia acabou enquanto lia
+    const agora = Date.now();
+    const medidas = ligados.map((envio, i) => {
+      const relatorio = relatorios[i];
+      if (!relatorio) return { id: envio.id };
+      const { medida, anterior } = medirEnvio(envio.id, relatorio, envio.anterior, agora);
+      envio.anterior = anterior;
+      return medida;
+    });
+    const resposta = dividir(banda, medidas, agora);
+    banda = resposta.estado;
+    for (const envio of ligados) {
+      const novo = resposta.tetos[envio.id];
+      if (novo === undefined || novo === envio.teto || !envios.includes(envio)) continue;
+      const antes = envio.teto;
+      envio.teto = novo;
+      ajustarEnvio(envio.sender, novo).catch(() => {
+        envio.teto = antes; // tenta de novo na próxima leitura
+      });
+    }
+    avisar(resposta.fraca, agora);
+  }
+
+  // Só há o que medir com plateia.
+  function vigiar(): void {
+    if (envios.length) {
+      relogio ??= setInterval(ler, LER_MS);
+      return;
+    }
+    clearInterval(relogio);
+    relogio = undefined;
+    banda = dividir(banda, [], Date.now()).estado;
+    fracaDesde = null;
+    avisando = false;
+  }
 
   function fechar(quais: readonly Envio[]): void {
     for (const { par } of quais) par.pc.close();
@@ -53,19 +119,19 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
     const par = abrirPar(opcoes.criarConexao(), (dados) =>
       opcoes.enviar({ tipo: 'sinal', para: id, conexao, dados }),
     );
-    envios.push({ id, conexao, par });
     const { pc } = par;
     const envio = pc.addTransceiver(video, {
       direction: 'sendonly',
       sendEncodings: [{ maxBitrate: teto, maxFramerate: FPS, priority: 'high', networkPriority: 'high' }],
     });
+    envios.push({ id, conexao, par, sender: envio.sender, teto });
     try {
       envio.setCodecPreferences(preferidos(codecs()));
     } catch {
       // Um navegador que não aceite a lista segue na ordem dele.
     }
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'connected') manterTamanho(envio.sender);
+      if (pc.connectionState === 'connected') ajustarEnvio(envio.sender).catch(() => {});
     };
     par.fazer(async () => {
       await pc.setLocalDescription();
@@ -81,6 +147,8 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
     trilha = null;
     propria = null;
     fechar(envios);
+    vigiar();
+    banda = iniciarBanda(teto);
     if (!estava) return;
     opcoes.enviar({ tipo: 'parar' });
     opcoes.aoMudar?.();
@@ -122,6 +190,7 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
       const diferentes = diferenca(envios, video ? plateia : []);
       fechar(diferentes.fechar);
       if (video) for (const quem of diferentes.abrir) abrir(quem, video);
+      vigiar();
     },
     sinal(de: string, conexao: string, dados: Dados): void {
       const par = envios.find((e) => e.id === de && e.conexao === conexao)?.par;
@@ -133,6 +202,7 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
       }
     },
     ativo: (): boolean => trilha !== null,
+    fraca: (): boolean => avisando,
     midia: (): MediaStream | null => propria,
     envios: () => envios.map(({ id, conexao, par }) => ({ id, conexao, pc: par.pc })),
   };

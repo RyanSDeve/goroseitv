@@ -93,5 +93,6 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
     transmissoes: () => transmissoes,
     vistas: () => espectador.vistas(),
     envios: () => transmissor.envios(),
+    fraca: () => transmissor.fraca(),
   };
 }

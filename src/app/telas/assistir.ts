@@ -2,7 +2,7 @@
 // A tela fica de pé enquanto durar: o <video> de cada pessoa nunca é recriado, senão a imagem pisca.
 import type { EstadoDaVista } from '../video/espectador';
 import { botaoDeApelido, type Eu } from './apelido';
-import { baloes, MARCA_NO_AR } from './noar';
+import { baloes, internetFraca, MARCA_NO_AR } from './noar';
 import { achar, celular, copiarLink, encolher, ic, MARCA, montar } from './pecas';
 
 export interface Transmissao {
@@ -27,6 +27,7 @@ export interface NoAr {
   midia: MediaStream | null;
   plateia: readonly string[]; // os apelidos de quem assiste
   grande: boolean; // a própria tela ocupa tudo
+  fraca?: boolean; // a internet não está aguentando
 }
 
 export interface Acoes {
@@ -147,7 +148,10 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     return meu;
   }
 
+  const fraca = internetFraca();
+
   function foraDoAr(): void {
+    fraca.remove();
     meu?.marca.remove();
     meu?.controles.no.remove();
     meu = null;
@@ -300,6 +304,8 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
       if (estado) {
         const { controles, figura, mini } = noAr();
         controles.desenhar(estado.plateia);
+        if (!estado.fraca) fraca.remove();
+        else if (!fraca.isConnected) tela.append(fraca);
         ligarVideo(figura.video, estado.grande ? estado.midia : null);
         ligarVideo(achar(mini, 'video'), estado.grande ? null : estado.midia);
         if (estado.grande) {

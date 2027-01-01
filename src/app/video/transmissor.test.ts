@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Mensagem } from '../../regras/protocolo';
 import { assentar, ConexaoDeTeste } from './conexao-de-teste';
 import type { Fonte } from './fonte';
@@ -175,5 +175,96 @@ describe('quem transmite', () => {
     expect(aoMudar).toHaveBeenCalledOnce();
     transmissor.parar();
     expect(aoMudar).toHaveBeenCalledOnce(); // já estava fora
+  });
+});
+
+describe('o bitrate se ajusta ao upload', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const M = 1_000_000;
+  // Quanto cada conexão diz ter mandado, em bytes acumulados.
+  function rede(conexoes: ConexaoDeTeste[]) {
+    const mandados = new Map<ConexaoDeTeste, number>();
+    // Passa o tempo de uma leitura, com todos mandando `mbps` e perdendo `perda`.
+    return async (vezes: number, mbps: number, perda: number) => {
+      for (let i = 0; i < vezes; i++) {
+        for (const pc of conexoes) {
+          const total = (mandados.get(pc) ?? 0) + (mbps * M * 2) / 8;
+          mandados.set(pc, total);
+          pc.relatorio = [
+            { id: 'v', type: 'outbound-rtp', kind: 'video', bytesSent: total },
+            { id: 'r', type: 'remote-inbound-rtp', kind: 'video', fractionLost: perda },
+          ];
+        }
+        await vi.advanceTimersByTimeAsync(2000);
+      }
+    };
+  }
+  const tetos = (conexoes: ConexaoDeTeste[]) =>
+    conexoes.map((c) => (c.transceivers[0]?.parametros.encodings as { maxBitrate?: number }[] | undefined)?.[0]?.maxBitrate);
+
+  async function comDois() {
+    const tudo = await noAr();
+    tudo.transmissor.atualizar([ana, bia]);
+    await assentar();
+    for (const pc of tudo.conexoes) pc.mudar('connected');
+    return { ...tudo, passar: rede(tudo.conexoes) };
+  }
+
+  test('todos apertados: divide o que sai, mantendo o tamanho, e avisa depois de 5 s', async () => {
+    const { transmissor, conexoes, passar, aoMudar } = await comDois();
+    await passar(2, 12, 0);
+    await passar(2, 4, 0.1);
+    expect(tetos(conexoes)).toEqual([3.4 * M, 3.4 * M]);
+    expect(conexoes[0]?.transceivers[0]?.parametros.degradationPreference).toBe('maintain-resolution');
+    expect(transmissor.fraca()).toBe(false);
+    await passar(2, 3, 0);
+    expect(transmissor.fraca()).toBe(false);
+    await passar(1, 3, 0);
+    expect(transmissor.fraca()).toBe(true);
+    expect(aoMudar).toHaveBeenCalledOnce();
+  });
+
+  test('a internet melhora: o teto volta e o aviso some', async () => {
+    const { transmissor, conexoes, passar, aoMudar } = await comDois();
+    await passar(2, 12, 0);
+    await passar(2, 4, 0.1);
+    await passar(100, 3, 0);
+    expect(tetos(conexoes)).toEqual([12 * M, 12 * M]);
+    expect(transmissor.fraca()).toBe(false);
+    expect(aoMudar).toHaveBeenCalledTimes(2);
+  });
+
+  test('a subida da estimativa no começo não corta nada', async () => {
+    const { conexoes } = await comDois();
+    for (const disponivel of [4, 6, 8, 10, 12, 13]) {
+      for (const pc of conexoes) {
+        pc.relatorio = [
+          { id: 'v', type: 'outbound-rtp', kind: 'video', bytesSent: 1, qualityLimitationReason: 'bandwidth' },
+          { id: 'p', type: 'candidate-pair', nominated: true, state: 'succeeded', availableOutgoingBitrate: disponivel * M },
+        ];
+      }
+      await vi.advanceTimersByTimeAsync(2000);
+    }
+    expect(tetos(conexoes)).toEqual([undefined, undefined]); // nunca precisou mexer
+  });
+
+  test('sem plateia, nada é lido; sair do ar esquece o aperto', async () => {
+    const { transmissor, conexoes, passar } = await comDois();
+    await passar(2, 12, 0);
+    await passar(5, 4, 0.1);
+    expect(transmissor.fraca()).toBe(true);
+    const lidas = vi.spyOn(conexoes[0] as ConexaoDeTeste, 'getStats');
+    transmissor.atualizar([]);
+    expect(transmissor.fraca()).toBe(false);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(lidas).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+
+    transmissor.parar();
+    await transmissor.iniciar(fonteDeTeste().fonte);
+    transmissor.atualizar([ana]);
+    expect(conexoes.at(-1)?.transceivers[0]?.opcoes.sendEncodings?.[0]?.maxBitrate).toBe(12 * M);
   });
 });

@@ -98,7 +98,7 @@ export function telaDaSala(
       vistas: video.vistas(),
       // Sem nenhum outro vídeo, a própria tela é o que há para ver.
       noAr: transmitindo
-        ? { midia: video.minha(), plateia: plateia(), grande: video.grande() || video.vistas().length === 0 }
+        ? { midia: video.minha(), plateia: plateia(), grande: video.grande() || video.vistas().length === 0, fraca: video.fraca() }
         : null,
     });
     avisar(tela, aviso);

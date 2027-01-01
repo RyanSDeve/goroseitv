@@ -10,6 +10,15 @@ const BALOES = `<div class="fileira">
   <button type="button" class="bt forte" data-a="parar">${ic('parar')}<span>Parar</span></button>
 </div>`;
 
+// RN-15: a internet de quem transmite não está aguentando.
+export function internetFraca(): HTMLElement {
+  const no = document.createElement('div');
+  no.className = 'alerta';
+  no.setAttribute('role', 'status');
+  no.textContent = 'Sua internet está fraca. A imagem baixou sozinha e volta quando melhorar.';
+  return no;
+}
+
 export function baloes() {
   const no = document.createElement('div');
   no.className = 'baloes some';

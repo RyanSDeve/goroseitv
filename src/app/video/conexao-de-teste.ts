@@ -7,6 +7,7 @@ export class ConexaoDeTeste {
   candidatos: string[] = [];
   transceivers: Transceptor[] = [];
   quadros = 0; // o que o getStats diz que já foi decodificado
+  relatorio: Record<string, unknown>[] | null = null; // no lugar dele, o que o teste quiser
   onicecandidate: ((e: { candidate: { toJSON(): object } | null }) => void) | null = null;
   onconnectionstatechange: (() => void) | null = null;
   ontrack: ((e: { track: unknown }) => void) | null = null;
@@ -29,7 +30,8 @@ export class ConexaoDeTeste {
     if (!this.remoteDescription) throw new Error('candidato antes da descrição');
     this.candidatos.push(candidate);
   }
-  async getStats() {
+  async getStats(): Promise<Map<string, object>> {
+    if (this.relatorio) return new Map(this.relatorio.map((r, i) => [String(r.id ?? i), r]));
     return new Map([['v', { type: 'inbound-rtp', kind: 'video', framesDecoded: this.quadros }]]);
   }
   close() {
