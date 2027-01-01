@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -84,6 +84,19 @@ test('depois de derrubar e subir com o mesmo estado, o número continua', async 
   await expect(fetch(`${endereco}/api/saude`)).rejects.toThrow();
   endereco = await subir(servidor);
   expect((await saude()).aberturas).toBe(2);
+});
+
+test('o Pages guarda o estado na pasta dele, longe do banco da sala', () => {
+  expect(existsSync(join(servidor.estado, 'pages'))).toBe(true);
+});
+
+// Os dois processos na mesma pasta brigavam pelo mesmo banco (SQLITE_BUSY) e a subida falhava às vezes.
+test('10 subidas seguidas com o mesmo estado', { timeout: 300_000 }, async () => {
+  for (let vez = 1; vez <= 10; vez++) {
+    await parar();
+    endereco = await subir(servidor);
+    expect((await saude()).aberturas, `subida ${vez}`).toBe(2);
+  }
 });
 
 test('a página sai com os cabeçalhos de proteção e não pede nada de fora', async () => {

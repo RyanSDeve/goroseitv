@@ -57,8 +57,8 @@ export async function subir({ pasta, porta, estado, registro = '.wrangler/regist
     WRANGLER_REGISTRY_PATH: pastaRegistro,
   };
   let saida = '';
-  const iniciar = async (argumentos) => {
-    const comuns = ['--ip', '127.0.0.1', '--persist-to', resolve(raiz, estado)];
+  const iniciar = async (argumentos, persistir) => {
+    const comuns = ['--ip', '127.0.0.1', '--persist-to', resolve(raiz, persistir)];
     const inspetor = ['--inspector-port', String(await ocupar(0))];
     const filho = spawn(process.execPath, [wrangler, ...argumentos, ...comuns, ...inspetor], {
       cwd: raiz,
@@ -75,8 +75,9 @@ export async function subir({ pasta, porta, estado, registro = '.wrangler/regist
     filhos.add(filho);
   };
   const vars = Object.entries(variaveis).flatMap(([nome, valor]) => ['--var', `${nome}:${valor}`]);
-  await iniciar(['dev', '-c', 'wrangler.sala.jsonc', '--port', String(porta + 1), ...vars]);
-  await iniciar(['pages', 'dev', site, '--port', String(porta)]);
+  await iniciar(['dev', '-c', 'wrangler.sala.jsonc', '--port', String(porta + 1), ...vars], estado);
+  // Cada processo na sua pasta: na mesma, os dois brigavam pelo banco (SQLITE_BUSY).
+  await iniciar(['pages', 'dev', site, '--port', String(porta)], join(estado, 'pages'));
 
   const endereco = `http://127.0.0.1:${porta}`;
   const limite = Date.now() + 45_000;
