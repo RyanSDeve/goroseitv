@@ -106,7 +106,7 @@ describe('quem assiste', () => {
     expect(pedidos().at(-1)).toEqual(['ana c4', 'bia c2']);
   });
 
-  test('conexão que falha tenta de novo na hora, e depois de ter visto ganha nova tentativa', async () => {
+  test('na primeira conexão, falha tenta de novo na hora; quem já viu passa a voltar sozinho', async () => {
     const { espectador, conexoes, estados } = montar();
     espectador.pedir(['ana']);
     conexoes[0]?.mudar('failed');
@@ -114,9 +114,15 @@ describe('quem assiste', () => {
     (conexoes[1] as ConexaoDeTeste).quadros = 5;
     await vi.advanceTimersByTimeAsync(500);
     conexoes[1]?.mudar('failed');
-    expect(estados()).toEqual(['ana c3 conectando']);
-    conexoes[2]?.mudar('failed');
-    expect(estados()).toEqual(['ana c3 falhou']);
+    expect(estados()).toEqual(['ana c2 voltando']);
+  });
+
+  test('primeira conexão que falha duas vezes fica no botão', () => {
+    const { espectador, conexoes, estados } = montar();
+    espectador.pedir(['ana']);
+    conexoes[0]?.mudar('failed');
+    conexoes[1]?.mudar('failed');
+    expect(estados()).toEqual(['ana c2 falhou']);
   });
 
   test('tirar da tela fecha a conexão e o prazo dela', async () => {
@@ -138,6 +144,118 @@ describe('quem assiste', () => {
     expect(pedidos()).toEqual([['ana c1']]);
     espectador.pedir(['ana']);
     expect(pedidos()).toEqual([['ana c1'], ['ana c2']]);
+  });
+});
+
+// Chega o primeiro quadro na conexão de número `n`.
+async function mostrarQuadro(conexoes: ConexaoDeTeste[], n: number) {
+  conexoes[n]?.ontrack?.({ track: `faixa${n}` });
+  (conexoes[n] as ConexaoDeTeste).quadros = 1;
+  await vi.advanceTimersByTimeAsync(500);
+}
+
+async function vendo() {
+  const tudo = montar();
+  tudo.espectador.pedir(['ana']);
+  await mostrarQuadro(tudo.conexoes, 0);
+  return tudo;
+}
+
+describe('quem já viu e perdeu', () => {
+  const imagem = (espectador: ReturnType<typeof montar>['espectador']) => espectador.vistas()[0]?.midia;
+
+  test('falha: fica voltando com o último quadro e tenta em 1, 2, 4, 8, 10 e 10 s', async () => {
+    const { espectador, conexoes, estados, pedidos } = await vendo();
+    conexoes[0]?.mudar('failed');
+    expect(estados()).toEqual(['ana c1 voltando']);
+    expect(conexoes[0]?.connectionState).toBe('closed');
+    expect(imagem(espectador)).toEqual({ trilha: 'faixa0' });
+    for (const [i, espera] of [1, 2, 4, 8, 10, 10].entries()) {
+      await vi.advanceTimersByTimeAsync(espera * 1000 - 1);
+      expect(conexoes).toHaveLength(i + 1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(conexoes).toHaveLength(i + 2);
+      expect(pedidos().at(-1)).toEqual([`ana c${i + 2}`]);
+      conexoes[i + 1]?.mudar('failed');
+      expect(estados()).toEqual([`ana c${i + 2} voltando`]);
+    }
+    expect(imagem(espectador)).toEqual({ trilha: 'faixa0' });
+  });
+
+  test('tentativa sem quadro em 8 s é trocada por outra', async () => {
+    const { conexoes } = await vendo();
+    conexoes[0]?.mudar('failed');
+    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(7999);
+    expect(conexoes[1]?.connectionState).not.toBe('closed');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(conexoes[1]?.connectionState).toBe('closed');
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(conexoes).toHaveLength(3);
+  });
+
+  test('a imagem nova só troca a velha no primeiro quadro, e a contagem recomeça', async () => {
+    const { espectador, conexoes, estados } = await vendo();
+    conexoes[0]?.mudar('failed');
+    await vi.advanceTimersByTimeAsync(1000);
+    conexoes[1]?.ontrack?.({ track: 'faixa1' });
+    expect(imagem(espectador)).toEqual({ trilha: 'faixa0' });
+    await mostrarQuadro(conexoes, 1);
+    expect(estados()).toEqual(['ana c2 vendo']);
+    expect(imagem(espectador)).toEqual({ trilha: 'faixa1' });
+    await vi.advanceTimersByTimeAsync(200_000);
+    expect(estados()).toEqual(['ana c2 vendo']);
+    conexoes[1]?.mudar('failed');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(conexoes).toHaveLength(3);
+  });
+
+  test('`disconnected` só conta depois de 5 s; se voltar antes, nada muda', async () => {
+    const { conexoes, estados } = await vendo();
+    conexoes[0]?.mudar('disconnected');
+    await vi.advanceTimersByTimeAsync(4999);
+    conexoes[0]?.mudar('connected');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(estados()).toEqual(['ana c1 vendo']);
+    conexoes[0]?.mudar('disconnected');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(estados()).toEqual(['ana c1 voltando']);
+  });
+
+  test('depois de 2 min, o botão; e ele tenta de novo como na primeira vez', async () => {
+    const { espectador, conexoes, estados, pedidos } = await vendo();
+    conexoes[0]?.mudar('failed');
+    await vi.advanceTimersByTimeAsync(119_999);
+    expect(estados()[0]).toContain('voltando');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(estados()[0]).toContain('falhou');
+    expect(imagem(espectador)).toBeNull();
+    expect(pedidos().at(-1)).toEqual([]);
+    const quantas = conexoes.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(conexoes).toHaveLength(quantas);
+    espectador.tentarDeNovo('ana');
+    expect(estados()[0]).toContain('conectando');
+  });
+
+  test('a transmissão que acaba para as tentativas', async () => {
+    const { espectador, conexoes } = await vendo();
+    conexoes[0]?.mudar('failed');
+    espectador.pedir([]);
+    await vi.advanceTimersByTimeAsync(200_000);
+    expect(conexoes).toHaveLength(1);
+    expect(espectador.vistas()).toEqual([]);
+  });
+
+  test('a sala voltou: quem está voltando tenta na hora, com conexão nova', async () => {
+    const { espectador, conexoes, pedidos, estados } = await vendo();
+    conexoes[0]?.mudar('failed');
+    await vi.advanceTimersByTimeAsync(1000);
+    espectador.reanunciar();
+    expect(conexoes).toHaveLength(3);
+    expect(conexoes[1]?.connectionState).toBe('closed');
+    expect(estados()).toEqual(['ana c3 voltando']);
+    expect(pedidos().at(-1)).toEqual(['ana c3']);
   });
 });
 

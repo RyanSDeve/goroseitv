@@ -15,7 +15,8 @@ import {
 } from './escolha';
 
 // Os ids vêm da visão, da transmissão mais antiga à mais nova.
-const sala = (escolha: Escolha, transmissoes: string[], noAr = false) => atualizar(escolha, { transmissoes, noAr });
+const sala = (escolha: Escolha, transmissoes: string[], noAr = false, agora = 0) =>
+  atualizar(escolha, { transmissoes, noAr, agora });
 
 describe('o que abrir', () => {
   it('não pede nada com ninguém no ar', () => {
@@ -55,6 +56,56 @@ describe('o que abrir', () => {
     const uma = sala(INICIAL, ['a', 'b']);
     expect(tirar(uma, 'a')).toBe(uma);
     expect(tirar(junto(uma, 'b'), 'a').vistas).toEqual(['b']);
+  });
+});
+
+describe('a vista que sumiu e voltou', () => {
+  const duas = () => junto(sala(INICIAL, ['a', 'b', 'c']), 'b');
+
+  it('é reposta no mesmo lado', () => {
+    const sem = sala(duas(), ['b', 'c']);
+    expect(sem.vistas).toEqual(['b']);
+    expect(sala(sem, ['b', 'c', 'a']).vistas).toEqual(['a', 'b']);
+  });
+
+  it('toma de volta o lugar da que abriu sozinha', () => {
+    const sem = sala(sala(INICIAL, ['a', 'b']), ['b']);
+    expect(sem.vistas).toEqual(['b']);
+    expect(sala(sem, ['b', 'a']).vistas).toEqual(['a']);
+  });
+
+  it('volta mesmo tendo sido a única no ar', () => {
+    const sem = sala(sala(INICIAL, ['a']), []);
+    expect(sala(sem, ['a']).vistas).toEqual(['a']);
+  });
+
+  it('as duas caem, uma de cada vez, e voltam na ordem de antes', () => {
+    let escolha = sala(duas(), ['b', 'c']);
+    escolha = sala(escolha, ['c']);
+    expect(escolha.vistas).toEqual(['c']);
+    escolha = sala(escolha, ['c', 'b']);
+    expect(escolha.vistas).toEqual(['b']);
+    expect(sala(escolha, ['c', 'b', 'a']).vistas).toEqual(['a', 'b']);
+  });
+
+  it('é lembrada por 10 minutos e não mais', () => {
+    const sem = sala(duas(), ['b'], false, 1000);
+    expect(sala(sem, ['b', 'a'], false, 600_999).vistas).toEqual(['a', 'b']);
+    expect(sala(sem, ['b', 'a'], false, 601_000).vistas).toEqual(['b']);
+  });
+
+  it.each([
+    ['ver', (e: Escolha) => ver(e, 'c')],
+    ['junto', (e: Escolha) => junto(e, 'c')],
+    ['tirar', (e: Escolha) => tirar(junto(e, 'c'), 'c')],
+  ])('não é reposta se a pessoa escolheu outra coisa com %s', (_, escolher) => {
+    const depois = escolher(sala(duas(), ['b', 'c']));
+    expect(sala(depois, ['b', 'c', 'a']).vistas).toEqual(depois.vistas);
+  });
+
+  it('continua lembrada com a aba escondida e com a própria tela grande', () => {
+    const sem = menor(maior(mostrar(esconder(sala(duas(), ['b'], true)))));
+    expect(sala(sem, ['b', 'a'], true).vistas).toEqual(['a', 'b']);
   });
 });
 

@@ -68,7 +68,8 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
         eu = voce.id;
         transmissoes = mensagem.visao.transmissoes;
         transmissor.atualizar(plateia);
-        escolher(atualizar(escolha, { transmissoes: transmissoes.map((t) => t.id), noAr: voce.noAr }));
+        const noArAgora = { transmissoes: transmissoes.map((t) => t.id), noAr: voce.noAr, agora: Date.now() };
+        escolher(atualizar(escolha, noArAgora));
       } else if (mensagem.tipo === 'cheia') {
         foraDaSala();
       }

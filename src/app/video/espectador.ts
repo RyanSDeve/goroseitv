@@ -1,4 +1,5 @@
 // Quem assiste: uma conexão para cada transmissão que está na tela, e só para elas (RN-04).
+// Quem nunca viu imagem tenta de novo uma vez; quem viu e perdeu volta sozinho, com o último quadro.
 import type { Dados, Mensagem } from '../../regras/protocolo';
 import { abrirPar, type Par } from './comum';
 
@@ -6,8 +7,13 @@ const SEM_QUADRO_MS = 15_000;
 const OLHAR_MS = 500;
 const ESCONDIDA_MS = 2000;
 const NOVAS_TENTATIVAS = 1;
+// Quem já viu e perdeu volta sozinho por um tempo, com o último quadro na tela.
+const DESLIGADA_MS = 5000;
+const ESPERAS_DA_VOLTA_S = [1, 2, 4, 8, 10];
+const TENTATIVA_DA_VOLTA_MS = 8000;
+const DESISTIR_DA_VOLTA_MS = 120_000;
 
-export type EstadoDaVista = 'conectando' | 'vendo' | 'falhou';
+export type EstadoDaVista = 'conectando' | 'vendo' | 'voltando' | 'falhou';
 
 export interface OpcoesDoEspectador {
   enviar: (mensagem: Mensagem) => void;
@@ -26,6 +32,10 @@ interface Aberta {
   tentativas: number;
   prazo?: ReturnType<typeof setTimeout>;
   olhar?: ReturnType<typeof setInterval>;
+  queda?: ReturnType<typeof setTimeout>; // o `disconnected` que ainda pode passar
+  passo: number; // qual espera da volta é a próxima
+  proxima?: ReturnType<typeof setTimeout>;
+  desistir?: ReturnType<typeof setTimeout>;
 }
 
 async function temQuadro(pc: RTCPeerConnection): Promise<boolean> {
@@ -50,11 +60,19 @@ export function criarEspectador(opcoes: OpcoesDoEspectador) {
     opcoes.enviar({ tipo: 'assistir', vendo });
   }
 
-  function fechar(aberta: Aberta): void {
+  // Só a conexão; a imagem que está na tela fica.
+  function desligar(aberta: Aberta): void {
     clearTimeout(aberta.prazo);
     clearInterval(aberta.olhar);
+    clearTimeout(aberta.queda);
     aberta.par?.pc.close();
     aberta.par = null;
+  }
+
+  function fechar(aberta: Aberta): void {
+    desligar(aberta);
+    clearTimeout(aberta.proxima);
+    clearTimeout(aberta.desistir);
     aberta.midia = null;
   }
 
@@ -64,27 +82,67 @@ export function criarEspectador(opcoes: OpcoesDoEspectador) {
       opcoes.enviar({ tipo: 'sinal', para: aberta.id, conexao, dados }),
     );
     const { pc } = par;
-    Object.assign(aberta, { conexao, par, estado: 'conectando' });
+    const voltando = aberta.estado === 'voltando';
+    Object.assign(aberta, { conexao, par, estado: voltando ? 'voltando' : 'conectando' });
     const atual = () => aberta.par === par;
+    let nova: MediaStream | null = null; // na volta, só toma o lugar da velha no primeiro quadro
     pc.ontrack = ({ track }) => {
       if (!atual()) return;
-      aberta.midia = criarMidia(track);
+      if (aberta.estado === 'voltando') nova = criarMidia(track);
+      else aberta.midia = criarMidia(track);
       aoMudar();
     };
     pc.onconnectionstatechange = () => {
-      if (atual() && pc.connectionState === 'failed') falhar(aberta);
+      if (!atual()) return;
+      clearTimeout(aberta.queda);
+      if (pc.connectionState === 'failed') {
+        if (aberta.estado === 'vendo') perder(aberta);
+        else if (aberta.estado === 'voltando') esperar(aberta);
+        else falhar(aberta);
+      } else if (pc.connectionState === 'disconnected' && aberta.estado === 'vendo') {
+        aberta.queda = setTimeout(() => perder(aberta), DESLIGADA_MS);
+      }
     };
     // Conectar não basta: o que vale é o primeiro quadro na mão.
-    aberta.prazo = setTimeout(() => falhar(aberta), SEM_QUADRO_MS);
+    aberta.prazo = setTimeout(
+      () => (voltando ? esperar(aberta) : falhar(aberta)),
+      voltando ? TENTATIVA_DA_VOLTA_MS : SEM_QUADRO_MS,
+    );
     aberta.olhar = setInterval(async () => {
       const chegou = await temQuadro(pc).catch(() => false);
       if (!chegou || !atual()) return;
       clearTimeout(aberta.prazo);
       clearInterval(aberta.olhar);
+      clearTimeout(aberta.desistir);
+      aberta.midia = nova ?? aberta.midia;
       aberta.estado = 'vendo';
       aberta.tentativas = 0;
       aoMudar();
     }, OLHAR_MS);
+  }
+
+  function perder(aberta: Aberta): void {
+    aberta.estado = 'voltando';
+    aberta.passo = 0;
+    aberta.desistir = setTimeout(() => {
+      fechar(aberta);
+      aberta.estado = 'falhou';
+      anunciar();
+      aoMudar();
+    }, DESISTIR_DA_VOLTA_MS);
+    esperar(aberta);
+    aoMudar();
+  }
+
+  function esperar(aberta: Aberta): void {
+    desligar(aberta);
+    const segundos = ESPERAS_DA_VOLTA_S[Math.min(aberta.passo, ESPERAS_DA_VOLTA_S.length - 1)] as number;
+    aberta.passo += 1;
+    clearTimeout(aberta.proxima);
+    aberta.proxima = setTimeout(() => {
+      abrir(aberta);
+      anunciar();
+    }, segundos * 1000);
   }
 
   // Tenta sozinho uma vez; depois fica o botão.
@@ -105,14 +163,22 @@ export function criarEspectador(opcoes: OpcoesDoEspectador) {
       abertas = ids.map((id) => {
         const antes = abertas.find((a) => a.id === id);
         if (antes) return antes;
-        const nova: Aberta = { id, conexao: '', estado: 'conectando', par: null, midia: null, tentativas: 0 };
+        const nova: Aberta = { id, conexao: '', estado: 'conectando', par: null, midia: null, tentativas: 0, passo: 0 };
         abrir(nova);
         return nova;
       });
       anunciar();
     },
     // A ligação com a sala caiu e voltou: o que foi mandado nesse meio tempo se perdeu.
+    // Quem está voltando não espera a próxima vez: tenta agora.
     reanunciar(): void {
+      for (const aberta of abertas) {
+        if (aberta.estado !== 'voltando') continue;
+        desligar(aberta);
+        clearTimeout(aberta.proxima);
+        aberta.passo = 0;
+        abrir(aberta);
+      }
       pedida = '';
       anunciar();
     },
