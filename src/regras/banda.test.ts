@@ -186,3 +186,14 @@ it('o mínimo por pessoa nunca passa do teto', () => {
   const m = mesa(300_000);
   expect(m.ler([{ id: 'a' }]).tetos).toEqual({ a: 300_000 });
 });
+
+describe('mudarTeto', () => {
+  it('esquece os tetos dados: a leitura seguinte não compara com a qualidade antiga', () => {
+    let estado = iniciar(TETO);
+    ({ estado } = dividir(estado, [apertada('a')], 0));
+    ({ estado } = dividir(estado, [apertada('a')], 2000));
+    expect(estado.apertos).toBe(1);
+    estado = mudarTeto(estado, 4 * M);
+    expect([estado.teto, estado.tetos, estado.apertos]).toEqual([4 * M, {}, 0]);
+  });
+});

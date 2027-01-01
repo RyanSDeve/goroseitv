@@ -1,15 +1,14 @@
 // Quem transmite: uma conexão direta para cada pessoa da plateia, e a oferta é sempre daqui.
-import { dividir, iniciar as iniciarBanda } from '../../regras/banda';
+import { dividir, iniciar as iniciarBanda, mudarTeto } from '../../regras/banda';
 import { diferenca } from '../../regras/conexoes';
 import type { Dados, Mensagem } from '../../regras/protocolo';
+import { PADRAO, type Qualidade, tetoDe } from '../../regras/qualidade';
 import type { Vendo } from '../../regras/sala';
 import { abrirPar, type Par } from './comum';
-import type { Fonte } from './fonte';
+import { type Fonte, restricoes, tamanhoDe } from './fonte';
 import { type Anterior, medirEnvio } from './medida';
 import { ajustarSdp, somEstereo } from './sdp';
 
-const TETO_BPS = 12_000_000;
-const FPS = 60;
 const LER_MS = 2000;
 const AVISAR_MS = 5000; // RN-15: o aviso só quando a internet fraca dura
 
@@ -17,7 +16,7 @@ export interface OpcoesDoTransmissor {
   enviar: (mensagem: Mensagem) => void;
   criarConexao: () => RTCPeerConnection;
   codecs?: () => RTCRtpCodec[];
-  teto?: number; // bits por segundo, por espectador
+  teto?: number; // bits por segundo, por espectador; sem isto, o da qualidade
   aoMudar?: () => void; // saiu do ar, ou o aviso de internet fraca mudou
 }
 
@@ -26,6 +25,7 @@ interface Envio extends Vendo {
   sender: RTCRtpSender;
   senderDoSom: RTCRtpSender;
   teto: number; // o que está aplicado
+  escala: number; // quanto o envio reduz a imagem, quando a captura não obedece
   anterior?: Anterior;
 }
 
@@ -39,26 +39,44 @@ function preferidos(codecs: readonly RTCRtpCodec[]): RTCRtpCodec[] {
 }
 
 // RN-05: com pouca banda a imagem perde detalhe e não tamanho.
-function ajustarEnvio(sender: RTCRtpSender, maxBitrate?: number): Promise<void> {
+function ajustarEnvio(sender: RTCRtpSender, mudar: RTCRtpEncodingParameters): Promise<void> {
   const parametros = sender.getParameters();
   parametros.degradationPreference = 'maintain-resolution';
   const [codificacao] = parametros.encodings ?? [];
-  if (codificacao && maxBitrate !== undefined) codificacao.maxBitrate = maxBitrate;
+  if (codificacao) Object.assign(codificacao, mudar);
   return sender.setParameters(parametros);
 }
 
 export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
-  const { teto = TETO_BPS, codecs = () => RTCRtpSender.getCapabilities('video')?.codecs ?? [] } = opcoes;
+  const { codecs = () => RTCRtpSender.getCapabilities('video')?.codecs ?? [] } = opcoes;
+  let qualidade: Qualidade = PADRAO;
+  const tetoAtual = () => opcoes.teto ?? tetoDe(qualidade);
   let fonte: Fonte | null = null;
   let propria: MediaStream | null = null;
   let trilha: MediaStreamTrack | null = null;
   let somAtual: MediaStreamTrack | null = null;
   let envios: Envio[] = [];
-  let banda = iniciarBanda(teto);
+  let banda = iniciarBanda(tetoAtual());
   let relogio: ReturnType<typeof setInterval> | undefined;
   let lendo = false;
   let fracaDesde: number | null = null;
   let avisando = false;
+
+  function escala(): number {
+    const alvo = tamanhoDe(qualidade);
+    const { width, height } = trilha?.getSettings?.() ?? {};
+    return alvo && width && height ? Math.max(1, width / alvo[0], height / alvo[1]) : 1;
+  }
+
+  // Leva a cada envio o que a qualidade pede agora.
+  function aplicar(envio: Envio, maxBitrate?: number): void {
+    envio.escala = escala();
+    const mudar = { maxFramerate: qualidade.fps, scaleResolutionDownBy: envio.escala };
+    ajustarEnvio(envio.sender, maxBitrate === undefined ? mudar : { ...mudar, maxBitrate }).catch(() => {
+      envio.escala = 0; // tenta de novo na próxima leitura
+      if (maxBitrate !== undefined) envio.teto = 0;
+    });
+  }
 
   function avisar(fraca: boolean, agora: number): void {
     fracaDesde = fraca ? (fracaDesde ?? agora) : null;
@@ -88,13 +106,12 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
     const resposta = dividir(banda, medidas, agora);
     banda = resposta.estado;
     for (const envio of ligados) {
-      const novo = resposta.tetos[envio.id];
-      if (novo === undefined || novo === envio.teto || !envios.includes(envio)) continue;
-      const antes = envio.teto;
+      if (!envios.includes(envio)) continue;
+      const novo = resposta.tetos[envio.id] ?? envio.teto;
+      // A captura pode mudar de tamanho depois do pedido, ou a janela mudar sozinha.
+      if (novo === envio.teto && escala() === envio.escala) continue;
       envio.teto = novo;
-      ajustarEnvio(envio.sender, novo).catch(() => {
-        envio.teto = antes; // tenta de novo na próxima leitura
-      });
+      aplicar(envio, novo);
     }
     avisar(resposta.fraca, agora);
   }
@@ -124,18 +141,35 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
     const { pc } = par;
     const envio = pc.addTransceiver(video, {
       direction: 'sendonly',
-      sendEncodings: [{ maxBitrate: teto, maxFramerate: FPS, priority: 'high', networkPriority: 'high' }],
+      sendEncodings: [
+        {
+          maxBitrate: tetoAtual(),
+          maxFramerate: qualidade.fps,
+          scaleResolutionDownBy: escala(),
+          priority: 'high',
+          networkPriority: 'high',
+        },
+      ],
     });
     // Toda conexão nasce com o lugar do som, mesmo vazio: ligar depois não pede nova oferta.
     const som = pc.addTransceiver(somAtual ?? 'audio', { direction: 'sendonly' });
-    envios.push({ id, conexao, par, sender: envio.sender, senderDoSom: som.sender, teto });
+    const novo: Envio = {
+      id,
+      conexao,
+      par,
+      sender: envio.sender,
+      senderDoSom: som.sender,
+      teto: tetoAtual(),
+      escala: escala(),
+    };
+    envios.push(novo);
     try {
       envio.setCodecPreferences(preferidos(codecs()));
     } catch {
       // Um navegador que não aceite a lista segue na ordem dele.
     }
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'connected') ajustarEnvio(envio.sender).catch(() => {});
+      if (pc.connectionState === 'connected') aplicar(novo);
     };
     par.fazer(async () => {
       await pc.setLocalDescription();
@@ -169,13 +203,36 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
     propria = null;
     fechar(envios);
     vigiar();
-    banda = iniciarBanda(teto);
+    banda = iniciarBanda(tetoAtual());
     if (!estava) return;
     opcoes.enviar({ tipo: 'parar' });
     opcoes.aoMudar?.();
   }
 
+  // Vale já: sem nova conexão nem nova oferta.
+  function mudarQualidade(nova: Qualidade): void {
+    const antes = tetoAtual();
+    qualidade = nova;
+    const teto = tetoAtual();
+    const apertado = banda.orcamento !== null;
+    if (teto !== antes) banda = mudarTeto(banda, teto);
+    for (const envio of envios) {
+      // A estimativa do Chrome ainda vai subir: até assentar, não conta contra o teto novo.
+      if (teto > antes) envio.anterior = undefined;
+      envio.teto = apertado ? Math.min(envio.teto, teto) : teto;
+    }
+    const video = trilha;
+    if (!video) return;
+    // A captura que não obedece fica do tamanho que está, e o envio reduz.
+    Promise.resolve(video.applyConstraints?.(restricoes(qualidade)))
+      .catch(() => {})
+      .then(() => {
+        for (const envio of envios) aplicar(envio, envio.teto);
+      });
+  }
+
   return {
+    qualidade: mudarQualidade,
     // Falso quando a pessoa desistiu. Chamada no clique: a janela é pedida antes de qualquer espera.
     async iniciar(nova: Fonte): Promise<boolean> {
       if (fonte) return true;

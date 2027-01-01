@@ -34,7 +34,8 @@ export const iniciar = (teto: number): Estado => ({
   menorVolta: {},
 });
 
-export const mudarTeto = (estado: Estado, teto: number): Estado => ({ ...estado, teto });
+// Os tetos dados valiam para a qualidade antiga: a leitura seguinte não compara com eles.
+export const mudarTeto = (estado: Estado, teto: number): Estado => ({ ...estado, teto, tetos: {}, apertos: 0 });
 
 // Quem ainda não tinha teto acabou de entrar: a estimativa dele ainda está subindo.
 function apertado({ id, disponivel, perda, volta }: Medida, { tetos, menorVolta }: Estado): boolean {

@@ -13,6 +13,8 @@
 .V .ancora:hover .pop[role=tooltip], .V .ancora:has(:focus-visible) .pop[role=tooltip], .V .ancora.forca .pop[role=tooltip] { visibility: visible; opacity: 1; }
 .S.V.quieto .baloes.some:has(.ancora:hover) { opacity: 1; }
 
+.V .pop[hidden] { display: none; }
+
 /* O desenho não tinha lado a lado nem tela estreita para quem está no ar. */
 .S.V .semsom-b { cursor: default; } .S.V .semsom-b:hover { transform: none; }
 .S1.V .palco.n2, .S1.V .palco.n3, .S1.V .palco.n4 { bottom: 84px; }
@@ -20,9 +22,12 @@
 .S .mini video { width: 100%; height: 100%; object-fit: cover; }
 .V.cel .noar { padding: 0 10px; font-size: 14px; } .V.cel .marca b, .V.cel .longo { display: none; }
 .V.cel .rodape { left: 16px; right: 14px; flex-direction: column; align-items: stretch; gap: 10px; } .S.V.cel .rodape h2.nome { font-size: 52px; } .S1.V.cel .rodape, .S1.V.cel .palco ~ .rodape { top: auto; bottom: 84px; } .V.cel .minis { justify-content: flex-start; }
-.V.cel .baloes .bt { padding: 0 12px; gap: 8px; } .V1.cel .fileira { gap: 8px; } .V.cel .ancora .pop[role=tooltip] { left: 0; translate: none; }
+.V.cel .baloes .bt { padding: 0 10px; gap: 6px; font-size: 14px; } .V1.cel .fileira { gap: 8px; } .V.cel .ancora .pop[role=tooltip] { left: 0; translate: none; }
 .V .fim { text-align: center; padding: 0 20px; } .V.cel .fim h1 { font-size: 40px; }
+/* Quatro balões não cabem na janela estreita: "Sem som" fica só com o ícone, os outros só com o texto. */
+.V.cel .semsom-b span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .V.cel .baloes .ancora > .bt svg { display: none; }
+.V.cel .fileira { position: relative; } .V.cel .ancora.qual { position: static; } .V.cel .qual .pop { width: min(340px, calc(100vw - 24px)); box-sizing: border-box; }
 /* A frase do aviso não cabe numa linha na janela estreita. */
 .V .alerta { width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; text-align: center; white-space: normal; }
 /* Na janela de PC mais estreita, Parar continua inteiro. */
-@media (max-width: 379px) { .V.cel .baloes .bt { padding: 0 8px; gap: 6px; font-size: 14px; } .V1.cel .fileira { gap: 4px; } .V.cel .fileira > :not([data-a=parar]) svg { display: none; } }
+@media (max-width: 379px) { .V.cel .baloes .bt { padding: 0 8px; } .V1.cel .fileira { gap: 4px; } }

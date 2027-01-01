@@ -1,4 +1,6 @@
 // Qual tela a sala mostra agora. A de quem está no ar fica de pé e se atualiza; as outras são redesenhadas.
+import type { Qualidade } from '../../regras/qualidade';
+import { guardarQualidade, lerQualidadeSalva } from '../qualidade-salva';
 import { aparelhoDoNavegador } from '../rede/aparelho';
 import type { Video } from '../video/video';
 import type { Eu } from './apelido';
@@ -19,8 +21,11 @@ export function telaDaSala(
   eu: Eu,
   video: Video,
   plateia: () => readonly string[],
-  fonte: () => Fonte = telaDoNavegador,
+  fonte: (qualidade: Qualidade) => Fonte = telaDoNavegador,
 ) {
+  let qualidade = lerQualidadeSalva();
+  video.qualidade(qualidade);
+
   let lugar: Lugar = 'abrindo';
   let aviso: string | null = null;
   let nome: Nome | null = null;
@@ -41,7 +46,7 @@ export function telaDaSala(
   // Chamada direto do clique, sem nada antes: fora dele o navegador recusa a janela.
   function capturar(): void {
     video
-      .transmitir(fonte())
+      .transmitir(fonte(qualidade))
       .catch(() => toast('Não consegui capturar a tela', true))
       .finally(() => cobrir(null));
   }
@@ -50,13 +55,20 @@ export function telaDaSala(
   const pedirTransmissao =
     aparelhoDoNavegador() === 'pc' ? () => (jaViu() ? capturar() : cobrir('antes')) : undefined;
 
+  function escolherQualidade(nova: Qualidade): void {
+    qualidade = nova;
+    guardarQualidade(nova);
+    video.qualidade(nova);
+    desenhar();
+  }
+
   function montarTela(qual: Nome): void {
     soltar?.();
     soltar = undefined;
     noAr = null;
     if (qual === 'assistir') {
       const { ver, junto, tirar, tentarDeNovo, parar, maior, trocarSom: som } = video;
-      noAr = assistir(raiz, eu, { ver, junto, tirar, tentarDeNovo, parar, maior, som, transmitir: pedirTransmissao });
+      noAr = assistir(raiz, eu, { ver, junto, tirar, tentarDeNovo, parar, maior, som, qualidade: escolherQualidade, transmitir: pedirTransmissao });
       tela = noAr.tela;
       soltar = noAr.soltar;
     } else if (qual === 'vazia') tela = vazia(raiz, eu, pedirTransmissao);
@@ -100,7 +112,7 @@ export function telaDaSala(
       semOuvir: video.telaInteiraComSom(),
       // Sem nenhum outro vídeo, a própria tela é o que há para ver.
       noAr: transmitindo
-        ? { midia: video.minha(), plateia: plateia(), grande: video.grande() || video.vistas().length === 0, fraca: video.fraca() }
+        ? { midia: video.minha(), plateia: plateia(), grande: video.grande() || video.vistas().length === 0, fraca: video.fraca(), qualidade }
         : null,
     });
     avisar(tela, aviso);

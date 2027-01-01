@@ -1,5 +1,6 @@
 // Quem está no ar (R3, variação A, Tela inteira): de um a quatro vídeos e, no canto, os outros em miniatura.
 // A tela fica de pé enquanto durar: o <video> de cada pessoa nunca é recriado, senão a imagem pisca.
+import type { Qualidade } from '../../regras/qualidade';
 import type { EstadoDaVista } from '../video/espectador';
 import { botaoDeApelido, type Eu } from './apelido';
 import { baloes, internetFraca, MARCA_NO_AR } from './noar';
@@ -30,6 +31,7 @@ export interface NoAr {
   plateia: readonly string[]; // os apelidos de quem assiste
   grande: boolean; // a própria tela ocupa tudo
   fraca?: boolean; // a internet não está aguentando
+  qualidade?: Qualidade;
 }
 
 export interface Acoes {
@@ -38,6 +40,7 @@ export interface Acoes {
   tirar: (id: string) => void;
   tentarDeNovo: (id: string) => void;
   som?: (id: string) => void; // liga, desliga ou leva o som
+  qualidade?: (nova: Qualidade) => void;
   transmitir?: () => void; // sem isto, esta pessoa só assiste
   parar?: () => void;
   maior?: () => void; // a própria tela grande
@@ -50,7 +53,7 @@ const LARGURA_DO_QUADRO = 344; // o dobro da miniatura
 const GUARDAR_MS = 2000;
 const PARADO_MS = 2500;
 // Com um balão aberto, os controles ficam.
-const BALAO_ABERTO = '.balao, .ancora:hover > [role=tooltip]';
+const BALAO_ABERTO = '.balao, .baloes [aria-expanded=true], .ancora:hover > [role=tooltip]';
 const MEXEU = ['pointermove', 'pointerdown', 'keydown'] as const;
 
 const COPIAR = `<button type="button" class="bt" data-a="copiar" aria-label="Copiar link" title="Copiar link">${ic('link')}</button>`;
@@ -146,7 +149,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     mini.className = 'mini';
     mini.innerHTML = `<button type="button" class="ver" data-a="maior" aria-label="${SUA_TELA}"><video autoplay playsinline></video><span>${SUA_TELA}</span></button>`;
     achar<HTMLVideoElement>(mini, 'video').muted = true;
-    meu = { marca: marca.firstElementChild as Element, controles: baloes(), figura, mini };
+    meu = { marca: marca.firstElementChild as Element, controles: baloes(acoes.qualidade), figura, mini };
     copiar.before(meu.marca);
     transmitir?.remove();
     tela.append(meu.controles.no);
@@ -158,6 +161,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
   function foraDoAr(): void {
     fraca.remove();
     meu?.marca.remove();
+    meu?.controles.soltar();
     meu?.controles.no.remove();
     meu = null;
     if (transmitir && !transmitir.isConnected) copiar.after(transmitir);
@@ -351,7 +355,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     let propria: HTMLElement | null = null;
     if (estado) {
       const { controles, figura, mini } = noAr();
-      controles.desenhar(estado.plateia);
+      controles.desenhar(estado.plateia, estado.qualidade);
       if (!estado.fraca) fraca.remove();
       else if (!fraca.isConnected) tela.append(fraca);
       ligarVideo(figura.video, estado.grande ? estado.midia : null);
@@ -385,6 +389,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     soltar(): void {
       clearInterval(relogio);
       clearTimeout(parado);
+      meu?.controles.soltar();
       for (const evento of MEXEU) removeEventListener(evento, acordar);
       removeEventListener('resize', aoRedimensionar);
       document.removeEventListener('fullscreenchange', rotular);

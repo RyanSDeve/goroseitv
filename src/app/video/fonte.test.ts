@@ -42,3 +42,23 @@ describe('a tela do navegador', () => {
     expect(paradas).toEqual(['video']);
   });
 });
+
+describe('a tela do navegador na qualidade escolhida (RN-15)', () => {
+  const pedido = async (resolucao: '720p' | '1080p' | 'original', fps: 30 | 60) => {
+    const { getDisplayMedia } = capturaFalsa();
+    await telaDoNavegador({ resolucao, fps, som: true }).iniciar();
+    return (getDisplayMedia.mock.lastCall?.[0] as { video?: MediaTrackConstraints } | undefined)?.video;
+  };
+
+  test('720p a 30', async () => {
+    expect(await pedido('720p', 30)).toEqual({
+      width: { ideal: 1280, max: 1280 },
+      height: { ideal: 720, max: 720 },
+      frameRate: { ideal: 30, max: 30 },
+    });
+  });
+
+  test('original não limita o tamanho', async () => {
+    expect(await pedido('original', 60)).toEqual({ frameRate: { ideal: 60, max: 60 } });
+  });
+});

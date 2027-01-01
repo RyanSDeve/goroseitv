@@ -355,3 +355,64 @@ describe('o som na conexão', () => {
     expect(conexoes[0]?.remoteDescription?.sdp).toContain('useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000');
   });
 });
+
+describe('a qualidade escolhida (RN-15)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const q720 = { resolucao: '720p', fps: 30, som: true } as const;
+  const codificacao = (pc?: ConexaoDeTeste) =>
+    (pc?.transceivers[0]?.parametros.encodings as Record<string, number>[] | undefined)?.[0];
+  // Uma captura de 1920x1080 que obedece, ou não, ao pedido de mudar de tamanho.
+  async function noArEm1080(obedece: boolean) {
+    const tudo = montar();
+    const { fonte, trilha } = fonteDeTeste();
+    const tamanho = { width: 1920, height: 1080 };
+    const pedidos: MediaTrackConstraints[] = [];
+    Object.assign(trilha, {
+      getSettings: () => ({ ...tamanho }),
+      applyConstraints: async (r: { height?: { max: number }; width?: { max: number } }) => {
+        pedidos.push(r as MediaTrackConstraints);
+        if (obedece) Object.assign(tamanho, { width: r.width?.max ?? 1920, height: r.height?.max ?? 1080 });
+      },
+    });
+    await tudo.transmissor.iniciar(fonte);
+    tudo.transmissor.atualizar([ana]);
+    await assentar();
+    tudo.conexoes[0]?.mudar('connected');
+    await assentar();
+    return { ...tudo, pedidos };
+  }
+
+  test('troca ao vivo: pede à captura e baixa o teto, sem nova conexão nem oferta', async () => {
+    const { transmissor, conexoes, enviadas, pedidos } = await noArEm1080(true);
+    const antes = enviadas.length;
+    transmissor.qualidade(q720);
+    await assentar();
+    expect(pedidos.at(-1)).toMatchObject({ height: { max: 720 }, frameRate: { max: 30 } });
+    expect(codificacao(conexoes[0])).toMatchObject({ maxBitrate: 4_000_000, maxFramerate: 30, scaleResolutionDownBy: 1 });
+    expect(conexoes).toHaveLength(1);
+    expect(enviadas).toHaveLength(antes);
+  });
+
+  test('captura que não obedece: o envio reduz, e volta ao subir a qualidade', async () => {
+    const { transmissor, conexoes } = await noArEm1080(false);
+    transmissor.qualidade(q720);
+    await assentar();
+    expect(codificacao(conexoes[0])).toMatchObject({ scaleResolutionDownBy: 1.5, maxFramerate: 30 });
+    transmissor.qualidade({ resolucao: '1080p', fps: 60, som: true });
+    await assentar();
+    expect(codificacao(conexoes[0])).toMatchObject({ scaleResolutionDownBy: 1, maxFramerate: 60, maxBitrate: 12_000_000 });
+  });
+
+  test('quem chega depois já recebe na qualidade escolhida, mesmo escolhida antes de ir ao ar', async () => {
+    const tudo = montar();
+    tudo.transmissor.qualidade(q720);
+    await tudo.transmissor.iniciar(fonteDeTeste().fonte);
+    tudo.transmissor.atualizar([ana]);
+    expect(tudo.conexoes[0]?.transceivers[0]?.opcoes.sendEncodings?.[0]).toMatchObject({
+      maxBitrate: 4_000_000,
+      maxFramerate: 30,
+    });
+  });
+});

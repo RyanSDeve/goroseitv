@@ -86,6 +86,7 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
     },
     transmitir: (fonte: Fonte) => transmissor.iniciar(fonte),
     parar: () => transmissor.parar(),
+    qualidade: transmissor.qualidade,
     tampar(sim: boolean): void {
       tampada = sim;
       conferir();
