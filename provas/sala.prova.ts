@@ -9,8 +9,9 @@ import { type Cliente, entrar, fecharTodos, ligar, statusDaLigacao } from './cli
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-sala-'));
 let endereco: string;
 
-async function levantar(nome: string) {
+async function levantar(nome: string, variaveis = {}) {
   endereco = await subir({
+    variaveis,
     pasta: 'dist/site',
     porta: await portaLivre(),
     estado: join(temporaria, nome, 'estado'),
@@ -252,11 +253,93 @@ describe('com os tempos de verdade', () => {
     expect(espera.mensagens.filter((m) => m.tipo === 'sinal' || m.tipo === 'sala')).toEqual([]);
   });
 
+  test('fechar o socket tira a transmissão dos outros em até 2 s', async () => {
+    const { kaio, nina, leo } = await cena();
+    leo.enviar({ tipo: 'transmitir', som: false });
+    await nina.visao((v) => v.transmissoes.length === 2);
+
+    const fechamento = kaio.fechar();
+    for (const outro of [nina, leo]) {
+      await outro.visao((v) => !v.transmissoes.some((x: any) => x.id === kaio.id), 2000);
+    }
+    expect(nomes((await nina.visao()).transmissoes)).toEqual(['p3']);
+    expect(await fechamento).toBe(1000); // a sala responde ao fechamento: quem saiu não fica esperando
+  });
+
+  test('quem assiste e fecha sai da plateia', async () => {
+    const { kaio, nina } = await cena();
+    nina.fechar();
+    await kaio.visao((v) => v.plateia.length === 0, 2000);
+  });
+
+  test('o 11º entra sozinho quando alguém sai', async () => {
+    const [primeiro] = await entrarVarios(10);
+    const espera = await entrar(endereco, 'espera');
+    primeiro?.fechar();
+    const visao = await espera.visao(() => true, 2000);
+    expect(visao).toEqual({
+      voce: { id: expect.any(String), apelido: 'espera', noAr: false },
+      transmissoes: [],
+      plateia: [],
+    });
+    espera.enviar({ tipo: 'transmitir', som: false });
+    await espera.visao((v) => v.voce.noAr);
+  });
+
+  test('o sinal de vida `p` recebe `q`', async () => {
+    const kaio = await entrar(endereco, 'Kaio');
+    kaio.texto('p');
+    await kaio.ate((m) => m.tipo === 'q');
+  });
+
   test('nomes chegam na ordem certa aos outros transmissores', async () => {
     const [kaio, nina, leo] = await entrarVarios(3);
     kaio?.enviar({ tipo: 'transmitir', som: false });
     await leo?.visao((v) => v.transmissoes.length === 1);
     nina?.enviar({ tipo: 'transmitir', som: false });
     expect(nomes((await leo?.visao((v) => v.transmissoes.length === 2))?.transmissoes)).toEqual(['p1', 'p2']);
+  });
+});
+
+describe('com os tempos curtos: 3 s sem sinal, 1 s sem entrar', () => {
+  beforeAll(() => levantar('curto', { SEM_SINAL_S: 3, SEM_ENTRAR_S: 1 }));
+  afterAll(parar);
+
+  const pausa = (ms: number) => new Promise((pronto) => setTimeout(pronto, ms));
+
+  test('quem para de mandar `p` cai com 4002, e quem continua fica', async () => {
+    const kaio = await entrar(endereco, 'Kaio');
+    const pararKaio = kaio.pingar();
+    const nina = await entrar(endereco, 'Nina');
+    nina.pingar();
+    kaio.enviar({ tipo: 'transmitir', som: false });
+    await nina.visao((v) => v.transmissoes.length === 1);
+
+    // Enquanto manda `p`, fica além do prazo contado da entrada.
+    await pausa(4500);
+    expect((await nina.visao()).transmissoes).toHaveLength(1);
+
+    const parou = Date.now();
+    pararKaio();
+    await nina.visao((v) => v.transmissoes.length === 0, 8000);
+    expect(Date.now() - parou).toBeGreaterThan(2000);
+    expect(await kaio.fechamento).toBe(4002);
+
+    nina.enviar({ tipo: 'transmitir', som: false });
+    await nina.visao((v) => v.voce.noAr);
+  });
+
+  test('ligação que não manda `entrar` cai, mesmo mandando `p`', async () => {
+    const parada = await ligar(endereco);
+    parada.pingar(200);
+    const aberta = Date.now();
+    expect(await parada.fechamento).toBe(4002);
+    expect(Date.now() - aberta).toBeLessThan(3000);
+  });
+
+  test('a sala volta a vigiar depois de ficar vazia', async () => {
+    await pausa(1500);
+    const muda = await entrar(endereco, 'muda');
+    expect(await muda.fechamento).toBe(4002);
   });
 });

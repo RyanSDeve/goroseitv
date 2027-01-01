@@ -58,6 +58,13 @@ export async function ligar(endereco: string) {
     ate,
     texto: (bruto: string | Uint8Array) => socket.send(bruto),
     enviar: (mensagem: object) => socket.send(JSON.stringify(mensagem)),
+    // O sinal de vida do navegador. Devolve quem faz parar, como uma aba que travou.
+    pingar(intervalo = 500) {
+      const relogio = setInterval(() => socket.readyState === WebSocket.OPEN && socket.send('p'), intervalo);
+      const parar = () => clearInterval(relogio);
+      socket.addEventListener('close', parar);
+      return parar;
+    },
     fechar: () => {
       socket.close(1000);
       return fechamento;

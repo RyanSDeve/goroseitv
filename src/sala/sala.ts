@@ -5,7 +5,7 @@ import { FECHAMENTO, lerDoNavegador, type Mensagem, type MensagemDaSala, VERSAO 
 import { entrar, MAXIMO_NA_SALA, type Sala as Retrato, sair, trocarApelido } from '../regras/sala';
 import { podeSinalizar } from '../regras/sinais';
 import { assistir, parar, transmitir, visaoPara } from '../regras/transmissao';
-import { type Anexo, lerAnexo, ligacoes, salaDe } from './presenca';
+import { type Anexo, lerAnexo, ligacoes, limitesDe, paradas, salaDe } from './presenca';
 
 const ESQUEMA = 1;
 const MAXIMO_DE_SOCKETS = 40;
@@ -21,6 +21,8 @@ function enviar(socket: WebSocket, mensagem: MensagemDaSala): void {
 export interface Ambiente {
   SALA: DurableObjectNamespace<Sala>;
   VERSAO: WorkerVersionMetadata;
+  SEM_SINAL_S?: string; // só as provas mudam os prazos
+  SEM_ENTRAR_S?: string;
 }
 
 export class Sala extends DurableObject<Ambiente> {
@@ -28,13 +30,14 @@ export class Sala extends DurableObject<Ambiente> {
 
   constructor(ctx: DurableObjectState, env: Ambiente) {
     super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q'));
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS meta (chave TEXT PRIMARY KEY, valor TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS contagem (nome TEXT PRIMARY KEY, total INTEGER)');
     this.sql.exec("INSERT OR IGNORE INTO meta (chave, valor) VALUES ('esquema', ?)", String(ESQUEMA));
   }
 
-  fetch(pedido: Request): Response {
+  fetch(pedido: Request): Response | Promise<Response> {
     const { pathname, origin } = new URL(pedido.url);
     if (pathname === '/api/saude' && pedido.method === 'GET') return this.saude();
     if (pathname !== '/api/ws') return new Response(null, { status: 404 });
@@ -100,6 +103,25 @@ export class Sala extends DurableObject<Ambiente> {
     }
   }
 
+  webSocketClose(socket: WebSocket): void {
+    this.remover(socket);
+    socket.close(1000); // responde ao fechamento; sem isto o outro lado fica esperando
+  }
+
+  webSocketError(socket: WebSocket): void {
+    this.remover(socket);
+  }
+
+  // Roda enquanto houver alguém ligado; o intervalo é o prazo mais curto, o de quem não mandou `entrar`.
+  async alarm(): Promise<void> {
+    const agora = Date.now();
+    const limites = limitesDe(this.env);
+    const sumiram = paradas(this.ctx, agora, limites).map(({ socket }) => socket);
+    this.remover(...sumiram);
+    for (const socket of sumiram) socket.close(FECHAMENTO.sumiu);
+    if (ligacoes(this.ctx).length) await this.ctx.storage.setAlarm(agora + limites.semEntrar);
+  }
+
   // Tira da sala na hora, sem esperar o evento de fechamento.
   private tirar(socket: WebSocket, codigo: number): void {
     this.remover(socket);
@@ -107,12 +129,16 @@ export class Sala extends DurableObject<Ambiente> {
   }
 
   // O anexo é limpo antes de montar a sala nova: o socket que sai ainda aparece em getWebSockets().
-  private remover(socket: WebSocket): void {
-    const anexo = lerAnexo(socket);
-    if (!anexo) return;
+  private remover(...saindo: WebSocket[]): void {
     const antes = salaDe(ligacoes(this.ctx));
-    socket.serializeAttachment(null);
-    this.publicar(antes, sair(antes, anexo.id));
+    let depois = antes;
+    for (const socket of saindo) {
+      const anexo = lerAnexo(socket);
+      if (!anexo) continue;
+      socket.serializeAttachment(null);
+      depois = sair(depois, anexo.id);
+    }
+    this.publicar(antes, depois);
   }
 
   // Grava os anexos que mudaram e manda a cada um o seu retrato, só se mudou.
@@ -133,10 +159,13 @@ export class Sala extends DurableObject<Ambiente> {
     }
   }
 
-  private abrir(): Response {
+  private async abrir(): Promise<Response> {
     const [cliente, servidor] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(servidor);
-    servidor.serializeAttachment({ id: crypto.randomUUID(), pessoa: null } satisfies Anexo);
+    servidor.serializeAttachment({ id: crypto.randomUUID(), abriu: Date.now(), pessoa: null } satisfies Anexo);
+    if ((await this.ctx.storage.getAlarm()) === null) {
+      await this.ctx.storage.setAlarm(Date.now() + limitesDe(this.env).semEntrar);
+    }
     this.sql.exec(
       "INSERT INTO contagem (nome, total) VALUES ('aberturas', 1) ON CONFLICT (nome) DO UPDATE SET total = total + 1",
     );

@@ -37,7 +37,7 @@ export async function portaLivre() {
   }
 }
 
-export async function subir({ pasta, porta, estado, registro = '.wrangler/registro' }) {
+export async function subir({ pasta, porta, estado, registro = '.wrangler/registro', variaveis = {} }) {
   const site = resolve(raiz, pasta);
   if (!existsSync(site)) throw new Error(`não achei ${site}: rode npm run build antes`);
   // Sem isto, a espera abaixo poderia falar com um servidor que já estava no ar.
@@ -74,7 +74,8 @@ export async function subir({ pasta, porta, estado, registro = '.wrangler/regist
     }
     filhos.add(filho);
   };
-  await iniciar(['dev', '-c', 'wrangler.sala.jsonc', '--port', String(porta + 1)]);
+  const vars = Object.entries(variaveis).flatMap(([nome, valor]) => ['--var', `${nome}:${valor}`]);
+  await iniciar(['dev', '-c', 'wrangler.sala.jsonc', '--port', String(porta + 1), ...vars]);
   await iniciar(['pages', 'dev', site, '--port', String(porta)]);
 
   const endereco = `http://127.0.0.1:${porta}`;
