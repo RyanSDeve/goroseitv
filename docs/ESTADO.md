@@ -1,10 +1,10 @@
-STATUS: ESPERANDO_DONO
+STATUS: PRONTO_PARA_CONTINUAR
 
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 3 (Preparação). Design aprovado pelo dono em 31/12/2026.
-- **Próximo passo:** o dono responde o que vai para o `gosto.md`; depois arrumar a organização das telas na skill (pedido dele: uma aba por tela, cada rodada dentro da sua tela) e então começar a fase 3. Telas em `design/telas.md`, visual em `design/DESIGN.md`, protótipo em `design/prototipo.html` (https://claude.ai/artifact/Atz9uyf4mGSsKy7EQ7xgPn). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** começar a fase 3 (Preparação), em conversa nova. Telas em `design/telas.md`, visual em `design/DESIGN.md`, protótipo em `design/prototipo.html` (https://claude.ai/artifact/Atz9uyf4mGSsKy7EQ7xgPn). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
@@ -31,6 +31,5 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- Dizer o que gravar no gosto
 - Testar o som com a janela de um jogo
 - 10 min com um amigo a 12 Mbps, quando der
