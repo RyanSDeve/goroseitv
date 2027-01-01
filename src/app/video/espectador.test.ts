@@ -141,6 +141,23 @@ describe('quem assiste', () => {
   });
 });
 
+describe('a sala voltou', () => {
+  test('o pedido vai de novo, mesmo igual, e nenhuma conexão é trocada', () => {
+    const { espectador, conexoes, pedidos } = montar();
+    espectador.pedir(['ana']);
+    espectador.reanunciar();
+    expect(pedidos()).toEqual([['ana c1'], ['ana c1']]);
+    expect(conexoes).toHaveLength(1);
+    expect(conexoes[0]?.connectionState).toBe('new');
+  });
+
+  test('sem nada na tela, a sala também fica sabendo', () => {
+    const { espectador, pedidos } = montar();
+    espectador.reanunciar();
+    expect(pedidos()).toEqual([[]]);
+  });
+});
+
 describe('a aba escondida', () => {
   function documento(visibilityState = 'visible') {
     const falso = Object.assign(new EventTarget(), { visibilityState });

@@ -56,6 +56,7 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
 
   return {
     foraDaSala,
+    reanunciar: () => espectador.reanunciar(),
     mensagem(mensagem: MensagemDaSala): void {
       if (mensagem.tipo === 'sinal') {
         transmissor.sinal(mensagem.de, mensagem.conexao, mensagem.dados);

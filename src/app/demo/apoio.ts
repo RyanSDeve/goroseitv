@@ -57,6 +57,7 @@ export function abrirApoio(raiz: HTMLElement, endereco: string): boolean {
     },
     aoEstado: () => {},
     transmitindo: video.transmitindo,
+    aoVoltar: video.reanunciar,
   });
 
   const prova = {

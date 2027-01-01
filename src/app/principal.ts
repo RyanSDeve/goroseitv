@@ -62,6 +62,7 @@ function entrarNaSala(apelido: string, { guardar = guardarApelido, fonte }: Jeit
       else tela.cair(QUEBROU);
     },
     transmitindo: video.transmitindo,
+    aoVoltar: video.reanunciar,
   });
 }
 

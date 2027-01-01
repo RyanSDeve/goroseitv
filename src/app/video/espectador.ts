@@ -111,6 +111,11 @@ export function criarEspectador(opcoes: OpcoesDoEspectador) {
       });
       anunciar();
     },
+    // A ligação com a sala caiu e voltou: o que foi mandado nesse meio tempo se perdeu.
+    reanunciar(): void {
+      pedida = '';
+      anunciar();
+    },
     tentarDeNovo(id: string): void {
       const aberta = abertas.find((a) => a.id === id);
       if (aberta?.estado !== 'falhou') return;
