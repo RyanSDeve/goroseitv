@@ -5,13 +5,17 @@ import { defineConfig, type Plugin } from 'vite';
 const daqui = (caminho: string) => fileURLToPath(new URL(caminho, import.meta.url));
 
 // A página dos quatro (só no demo) põe o site em quadros dele mesmo; o site de verdade não entra em quadro nenhum.
+// O demo também fala com o ajudante de prova, noutra porta (a mesma de `src/app/som/ajudante.ts`).
 const quadrosNoDemo: Plugin = {
   name: 'quadros-no-demo',
   closeBundle() {
     // A página dos quatro nasce na pasta de onde vem; o endereço dela é /quatro.html.
     renameSync(daqui('dist/demo/demo/quatro.html'), daqui('dist/demo/quatro.html'));
     const arquivo = daqui('dist/demo/_headers');
-    writeFileSync(arquivo, readFileSync(arquivo, 'utf8').replace("frame-ancestors 'none'", "frame-ancestors 'self'"));
+    const cabecalhos = readFileSync(arquivo, 'utf8')
+      .replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+      .replace('ws://127.0.0.1:47613', 'ws://127.0.0.1:47614');
+    writeFileSync(arquivo, cabecalhos);
   },
 };
 

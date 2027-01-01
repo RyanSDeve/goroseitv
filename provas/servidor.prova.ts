@@ -132,7 +132,7 @@ test('o banco do esquema 1 passa para o 2 sem perder a contagem, e a volta funci
 test('a página sai com os cabeçalhos de proteção e não pede nada de fora', async () => {
   const { headers } = await fetch(endereco);
   expect(headers.get('content-security-policy')).toBe(
-    "default-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'self'; connect-src 'self' ws://127.0.0.1:47613; worker-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
   );
   expect(headers.get('referrer-policy')).toBe('no-referrer');
   expect(headers.get('x-content-type-options')).toBe('nosniff');
