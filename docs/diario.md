@@ -28,3 +28,10 @@
 - **Achado:** o Chrome pede permissão para o site falar com um programa no PC.
 - **Aprendizado:** medir tons em frequência que música não usa; o primeiro teste confundiu outro som do PC com vazamento.
 - **Em aberto:** som da janela de um jogo; 10 minutos com um amigo a 12 Mbps.
+
+## Fase 5, fase 1 do app: sala de verdade (01/01/2027)
+
+- **Feito:** sala com até 10, várias transmissões lado a lado, celular só assistindo, demo com quatro pessoas. Nada publicado.
+- **Achado:** o `cliente` pegou o "Transmitir" sumindo em janela de 640 px e os bonecos cobrindo o texto; quem construiu tinha conferido os prints.
+- **Revisão:** `/security-review` e modelo de outra empresa sem achados.
+- **Em aberto:** itens de `depois.md`; servidor local das provas falhou ao subir duas vezes.
