@@ -22,7 +22,7 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 - `RN-18` O dono entra com chave de acesso do aparelho (Windows Hello ou celular). O código do dono só serve para cadastrar aparelho. Só ele vê a área do dono.
 - `RN-19` O dono vê quem está conectado, quem está inativo e o histórico de entradas, transmissões, senhas erradas e ações dele. Guarda 30 dias. Não guarda IP, imagem nem som.
 - `RN-20` O dono pode remover pessoa, encerrar transmissão, tirar acesso salvo, trancar a sala, derrubar tudo, apagar o histórico e remover aparelho dele. Tudo é conferido no servidor.
-- `RN-06` A voz do Discord nunca vai na transmissão. Com o ajudante de som instalado, vai o som do PC menos o Discord. Sem ele, a transmissão sai sem som. Não existe opção de mandar tudo junto. Transmissão sem som é avisada a todos.
+- `RN-06` O som é sempre o do que está sendo transmitido: numa janela, só o do programa dela; na tela inteira, o do PC menos o Discord. A voz do Discord nunca vai. Quem dá esse som é o ajudante instalado; sem ele, a transmissão sai sem som. Não existe opção de mandar tudo junto. Transmissão sem som é avisada a todos.
 - `RN-07` Senha começa desligada. O dono pode ligar, trocar e desligar.
 - `RN-08` Ligar ou trocar a senha derruba na hora todas as conexões, inclusive o vídeo, e invalida o acesso salvo de quem está fora.
 - `RN-09` Quem acerta a senha entra e não digita de novo naquele navegador, até ela mudar.

@@ -30,7 +30,8 @@
 - Na página, um AudioWorklet vira faixa de áudio e atravessa o WebRTC (Opus estéreo, 128 kbps). Tom do "jogo": -61 dB. Tom da "voz" excluída: -97 dB, igual ao fundo; sem excluir, -61.
 - Fila de 40 ms por 20 s, sem cortes nem buracos. Quando o começo acumula, descartar até 50 ms.
 - **O Chrome pede permissão** ("acessar apps neste dispositivo"), uma vez por site: sem ela a ligação é barrada. A tela de Som precisa avisar. O teste concedeu a permissão por automação; o aviso em si não foi visto.
-- Falta: excluir o Discord de verdade (vários processos: excluir o principal), abrir o ajudante junto com o Windows e testar a permissão no Brave e no Opera.
+- Só a janela (`prova-janela.mjs`, 31/12/2026): o Chrome 159 dá à página o número da janela escolhida (rótulo `window:<número>:0`); o ajudante acha o processo e manda só o som dele. Com duas janelas de prova, a escolhida ficou em -61 dB e a outra em -148. Escolha automática, sem jogo real. O rótulo não é documentado: se mudar, a transmissão sai sem som.
+- Falta: um jogo real, excluir o Discord de verdade (vários processos: excluir o principal), abrir o ajudante junto com o Windows e testar a permissão no Brave e no Opera.
 
 ## Hospedagem em goroseitv.pages.dev: arranjo provado localmente em 31/12/2026
 

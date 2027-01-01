@@ -1,4 +1,4 @@
-// Prova: manda o som do PC, menos o de um processo, por WebSocket em 127.0.0.1. Não grava nada. Uso: ajudante <porta> <pid> <origem>
+// Prova: manda o som do PC, menos o de um processo, por WebSocket em 127.0.0.1. Não grava nada. Com /janela/<número> no endereço, manda só o som do programa dono da janela. Uso: ajudante <porta> <pid> <origem>
 using System; using System.Net; using System.Net.Sockets; using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Text.RegularExpressions; using System.Threading;
 [ComImport, Guid("41D949AB-9862-444A-80F6-C261334DA5EB"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IFim { void ActivateCompleted(IOp op); }
 [ComImport, Guid("72A22D78-CDE4-431D-B8CC-843A71199B6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IOp { void GetActivateResult(out int hr, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
@@ -11,9 +11,10 @@ using System; using System.Net; using System.Net.Sockets; using System.Runtime.I
 class Fim : IFim, IAgil { public ManualResetEvent ok = new ManualResetEvent(false); public void ActivateCompleted(IOp op) { ok.Set(); } }
 class P {
   [DllImport("Mmdevapi.dll", ExactSpelling = true, PreserveSig = false)] static extern void ActivateAudioInterfaceAsync([MarshalAs(UnmanagedType.LPWStr)] string dev, [In, MarshalAs(UnmanagedType.LPStruct)] Guid iid, IntPtr par, IFim h, out IOp op);
+  [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr janela, out int pid);
   static void Ok(int hr) { if (hr != 0) throw new Exception("áudio 0x" + hr.ToString("X")); }
-  static void Manda(NetworkStream s, int pid) {
-    IntPtr par = Marshal.AllocHGlobal(12); Marshal.WriteInt32(par, 0, 1); Marshal.WriteInt32(par, 4, pid); Marshal.WriteInt32(par, 8, 1);
+  static void Manda(NetworkStream s, int pid, int modo) {
+    IntPtr par = Marshal.AllocHGlobal(12); Marshal.WriteInt32(par, 0, 1); Marshal.WriteInt32(par, 4, pid); Marshal.WriteInt32(par, 8, modo);
     IntPtr pv = Marshal.AllocHGlobal(24); for (int i = 0; i < 24; i++) Marshal.WriteByte(pv, i, 0); Marshal.WriteInt16(pv, 0, 65); Marshal.WriteInt32(pv, 8, 12); Marshal.WriteIntPtr(pv, 16, par);
     var h = new Fim(); IOp op; ActivateAudioInterfaceAsync("VAD\\Process_Loopback", typeof(ICliente).GUID, pv, h, out op); if (!h.ok.WaitOne(4000)) throw new Exception("áudio sem resposta");
     int hr; object o; op.GetActivateResult(out hr, out o); Ok(hr); var c = (ICliente)o;
@@ -38,7 +39,9 @@ class P {
           if (!chave.Success || origem.Groups[1].Value != a[2]) { Console.WriteLine("recusado"); continue; }
           var aceite = Convert.ToBase64String(SHA1.Create().ComputeHash(Encoding.ASCII.GetBytes(chave.Groups[1].Value + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
           var r = Encoding.ASCII.GetBytes("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + aceite + "\r\n\r\n"); s.Write(r, 0, r.Length);
-          Console.WriteLine("ligado"); Manda(s, int.Parse(a[1]));
+          var janela = Regex.Match(cab.ToString(), @"^GET /janela/(\d+) "); int pid = int.Parse(a[1]), modo = 1;
+          if (janela.Success) { modo = 0; if (GetWindowThreadProcessId(new IntPtr(long.Parse(janela.Groups[1].Value)), out pid) == 0) { Console.WriteLine("janela não existe"); continue; } }
+          Console.WriteLine("ligado, " + (modo == 0 ? "só o processo " : "tudo menos o processo ") + pid); Manda(s, pid, modo);
         } catch (Exception e) { Console.WriteLine(e.Message); }
       }
     }

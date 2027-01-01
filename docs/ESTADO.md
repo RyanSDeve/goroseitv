@@ -17,13 +17,14 @@ STATUS: PAUSA
 - [x] Design: telas e protótipo aprovados
 - [x] Ponte ajudante → página → WebRTC, com a voz de fora
 - [x] Pages + Durable Object em Worker à parte, local
-- [ ] Som da **janela de um jogo**: vem? Vaza outro programa? Se vier só o do jogo, o ajudante fica só para tela inteira; a MDN diz que não vem separado.
+- [x] Som só da janela escolhida, pelo ajudante, em janela de prova (jogo real: testar no app)
 
 ## Decisões
 
 - Base montada em TypeScript, sem framework, com Vitest, Biome e dependency-cruiser (`npm run check`). Vite entra com a primeira tela.
 - Hospedagem: Pages, com o Durable Object num Worker à parte (`fontes.md`).
-- Fase 4 fechada sem os dois testes do dono abaixo: seguem pendentes e não travam a sala (fase 1 do app). O do som de janela decide o alcance do ajudante antes da fase 2 do app.
+- Fase 4 fechada sem os dois testes do dono abaixo: não travam a sala (fase 1 do app).
+- Dono, 31/12/2026: o som é sempre o do que se transmite (`RN-06`). O ajudante serve também para janela; a tela de Som vale nos dois casos. Os 10 min com o amigo ficam para depois.
 
 - Nome do site final: `goroseitv.pages.dev`, escolha do dono. Parecia livre em 31/12/2026. Registrar só depois da prova com o amigo.
 - Ponto a ponto, escolha final do dono em 31/12/2026: sem cota e sem cobrança. A versão com Cloudflare Realtime está no histórico do git.
@@ -40,5 +41,4 @@ STATUS: PAUSA
 ## Depende do dono
 
 
-- Testar o som com a janela de um jogo
 - 10 min com um amigo a 12 Mbps, quando der
