@@ -4,7 +4,7 @@ STATUS: TRABALHANDO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 1 do app (sala de verdade) fechada em 01/01/2027, usada e aprovada pelo dono.
-- **Próximo passo:** blocos 5, 6 e 7 de `docs/fases/fase-2.md` (um `construtor` por vez); 4 feito. Bloco 1 feito menos duas medições com o PC livre: `node sonda/lol/prova-recorte.mjs` (15 min) e `node sonda/lol/prova-frente.mjs` (1,5 min, repetir em 125%). Blocos 2 e 10 parados (ver "Depende do dono").
+- **Próximo passo:** fechar o bloco 5 de `docs/fases/fase-2.md` com o LoL fechado (`npm run provas` e commitar `provas/volta.prova.ts`, que nunca passou da preparação), depois 6 e 7 (um `construtor` por vez); 4 feito. Bloco 1 feito menos duas medições com o PC livre: `node sonda/lol/prova-recorte.mjs` (15 min) e `node sonda/lol/prova-frente.mjs` (1,5 min, repetir em 125%). Blocos 2 e 10 parados (ver "Depende do dono").
 - **Áreas críticas revisadas até:** c2fc771 (`/security-review` e modelo de outra empresa, sem achados).
 
 ## Blocos
