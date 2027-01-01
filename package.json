@@ -4,10 +4,12 @@
   "type": "module",
   "scripts": {
     "build": "node -e \"const f=require('node:fs');f.rmSync('dist/site',{recursive:true,force:true});f.cpSync('publico','dist/site',{recursive:true})\"",
+    "dev": "npm run build && node scripts/local.mjs",
+    "provas": "npm run build && node scripts/vitest.mjs -c provas/vitest.config.ts --silent=passed-only",
     "tipos": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/sala/tsconfig.json && tsc --noEmit -p functions/tsconfig.json",
     "lint": "biome lint",
     "fronteiras": "depcruise src",
-    "testes": "vitest run --passWithNoTests",
+    "testes": "node scripts/vitest.mjs --passWithNoTests",
     "check": "node scripts/resumo.mjs tipos npm run tipos && node scripts/resumo.mjs lint npm run lint && node scripts/resumo.mjs fronteiras npm run fronteiras && node scripts/resumo.mjs testes npm run testes"
   },
   "devDependencies": {
