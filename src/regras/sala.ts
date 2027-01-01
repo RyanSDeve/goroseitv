@@ -23,3 +23,52 @@ export interface Visao {
   transmissoes: { id: string; apelido: string; desde: number; som: boolean }[]; // sem a própria, da mais antiga à mais nova
   plateia: { id: string; apelido: string; conexao: string }[]; // vazia para quem não transmite
 }
+
+// RN-12: 10 na sala; do 11º ao 20º, fila. Toda entrada passa por aqui (a senha da fase 3 também).
+const MAXIMO_NA_SALA = 10;
+const MAXIMO_NA_FILA = 10;
+
+export interface Chegada {
+  id: string;
+  apelido: string;
+  aparelho: Aparelho;
+  agora: number;
+}
+
+export type Entrada = { sala: Sala; recusa: null } | { sala: Sala; recusa: 'sem-lugar' };
+
+const quantos = (sala: Sala, fase: Pessoa['fase']): number => sala.filter((p) => p.fase === fase).length;
+
+export function entrar(sala: Sala, { id, apelido, aparelho, agora }: Chegada): Entrada {
+  if (sala.some((p) => p.id === id)) return { sala, recusa: null };
+  const temLugar = quantos(sala, 'sala') < MAXIMO_NA_SALA;
+  if (!temLugar && quantos(sala, 'fila') >= MAXIMO_NA_FILA) return { sala, recusa: 'sem-lugar' };
+  const fase = temLugar ? 'sala' : 'fila';
+  return { sala: [...sala, { id, apelido, aparelho, desde: agora, fase, noAr: null, vendo: [] }], recusa: null };
+}
+
+// A ordem de chegada vem de `desde`: o servidor remonta a sala sem ordem garantida.
+function promover(sala: Sala): Sala {
+  const livres = MAXIMO_NA_SALA - quantos(sala, 'sala');
+  if (livres <= 0) return sala;
+  const daVez = new Set(
+    sala
+      .filter((p) => p.fase === 'fila')
+      .sort((a, b) => a.desde - b.desde)
+      .slice(0, livres),
+  );
+  return sala.map((p) => (daVez.has(p) ? { ...p, fase: 'sala' } : p));
+}
+
+// Quem não mudou volta como o mesmo objeto.
+export function sair(sala: Sala, id: string): Sala {
+  if (!sala.some((p) => p.id === id)) return sala;
+  const ficam = sala
+    .filter((p) => p.id !== id)
+    .map((p) => (p.vendo.some((v) => v.id === id) ? { ...p, vendo: p.vendo.filter((v) => v.id !== id) } : p));
+  return promover(ficam);
+}
+
+export function trocarApelido(sala: Sala, id: string, apelido: string): Sala {
+  return sala.map((p) => (p.id === id ? { ...p, apelido } : p));
+}
