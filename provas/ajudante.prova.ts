@@ -3,7 +3,7 @@
 // Com o LoL aberto (cliente ou partida), nada compilado aqui roda.
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { connect, type Socket } from 'node:net';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -503,5 +503,98 @@ describe.skipIf(PARADO)('o som', () => {
     const inicio = Date.now();
     await pausa(10_000);
     expect((gasto() - antes) / (Date.now() - inicio)).toBeLessThan(0.02);
+  });
+});
+
+// Instalar de verdade, mas em pasta temporária e numa chave de registro só da prova.
+describe.skipIf(PARADO)('instalar, atualizar e remover', () => {
+  const base = `${chave}\\instalar`;
+  const destino = join(raiz, 'instalado');
+  const instalado = join(destino, NOME);
+  const pronto = `${destino}.pronto`; // o programa de prova diz aqui o número dele
+  const real = 'Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+  const pids = new Set<number>();
+  let porta: number;
+  let antes: string | null;
+
+  const registro = (caminho: string, nome: string): string | null => {
+    try {
+      return execFileSync('reg', ['query', `HKCU\\${caminho}`, '/v', nome], { encoding: 'utf8', stdio: 'pipe' });
+    } catch {
+      return null;
+    }
+  };
+  const vivo = (pid: number) => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const aberto = async (anterior = 0) => {
+    const ler = () => (existsSync(pronto) ? Number(readFileSync(pronto, 'utf8')) : 0);
+    await expect.poll(() => ler() !== 0 && ler() !== anterior, { timeout: 10_000 }).toBe(true);
+    pids.add(ler());
+    return ler();
+  };
+  const baixar = (nome: string, marca: string) => {
+    const saida = join(raiz, nome, NOME);
+    compilar({ modo: 'prova', saida });
+    appendFileSync(saida, marca); // sobra depois do programa: muda o arquivo sem mudar o que ele faz
+    return saida;
+  };
+  const abrir = (arquivo: string, ...mais: string[]) =>
+    saiu(rodar(arquivo, [...argumentos(porta, destino).slice(0, -1), base, ...mais]));
+  const entra = async () => {
+    const ligacao = await ligar(porta);
+    expect(ligacao.status).toBe(101);
+    ligacao.socket.destroy();
+  };
+
+  beforeAll(async () => {
+    porta = await portaLivre();
+    antes = registro(real, 'goroseitv');
+  });
+  // Só encerra o que esta prova abriu.
+  afterAll(() => {
+    for (const pid of pids) if (vivo(pid)) process.kill(pid);
+  });
+
+  let primeiro = 0;
+
+  it('abrir o arquivo baixado instala e abre a cópia', async () => {
+    const arquivo = baixar('baixado', 'um');
+    expect(await abrir(arquivo)).toBe(0);
+    primeiro = await aberto();
+    expect(readFileSync(instalado).equals(readFileSync(arquivo))).toBe(true);
+    expect(registro(`${base}\\Run`, 'goroseitv')).toContain(instalado);
+    expect(registro(`${base}\\Uninstall`, 'DisplayName')).toContain('goroseitv');
+    expect(registro(`${base}\\Uninstall`, 'UninstallString')).toContain('--remover');
+    await entra();
+  });
+
+  it('abrir outra vez o instalado não duplica', async () => {
+    expect(await abrir(instalado)).toBe(0);
+    expect(vivo(primeiro)).toBe(true);
+    await entra();
+  });
+
+  it('a versão nova pede à antiga que saia, troca e abre', async () => {
+    const arquivo = baixar('novo', 'dois');
+    expect(await abrir(arquivo)).toBe(0);
+    await aberto(primeiro);
+    expect(vivo(primeiro)).toBe(false);
+    expect(readFileSync(instalado).equals(readFileSync(arquivo))).toBe(true);
+    await entra();
+  });
+
+  it('remover não deixa resto, e o registro de verdade não é tocado', async () => {
+    expect(await abrir(instalado, '--remover')).toBe(0);
+    await expect.poll(() => existsSync(destino), { timeout: 15_000 }).toBe(false);
+    for (const pid of pids) expect(vivo(pid)).toBe(false);
+    expect(registro(`${base}\\Run`, 'goroseitv')).toBeNull();
+    expect(registro(`${base}\\Uninstall`, 'DisplayName')).toBeNull();
+    expect(registro(real, 'goroseitv')).toBe(antes);
   });
 });
