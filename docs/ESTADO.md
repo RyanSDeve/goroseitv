@@ -1,4 +1,4 @@
-STATUS: PAUSA
+STATUS: ESPERANDO_DONO
 
 # Estado
 
@@ -14,6 +14,7 @@ STATUS: PAUSA
 
 ## Decisões
 
+- Dono, 01/01/2027: sem teste com amigo na sonda; quer usar logo o goroseitv. Publicar antes da fase 2, esperando o ok dele (custo mostrado). Os 10 min com o amigo passam a ser no goroseitv publicado.
 - **Modo LoL**, escolha do dono em 31/12/2026 (`RN-21`). Provar no começo da fase 2 do app, antes de construir: recorte sem pesar no jogo, janelas e processos reais do cliente e da partida, som dos dois. Desenhar a tela de espera e onde se liga o modo.
 - Hospedagem: Pages, com o Durable Object num Worker à parte (`fontes.md`).
 - Dono, 31/12/2026: o som é sempre o do que se transmite (`RN-06`). O ajudante serve também para janela; a tela de Som vale nos dois casos. Os 10 min com o amigo ficam para depois.
