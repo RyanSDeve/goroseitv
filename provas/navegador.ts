@@ -8,6 +8,8 @@ export const PC = { width: 1280, height: 720 };
 export const CELULAR = { width: 390, height: 844 };
 
 let chrome: Browser | undefined;
+/** Argumentos a mais para o Chrome; valem se postos antes da primeira aba. */
+export const argumentos: string[] = [];
 const contextos = new Set<BrowserContext>();
 
 export interface Aba {
@@ -18,7 +20,7 @@ export interface Aba {
 }
 
 export async function novaAba(tamanho = PC, opcoes: BrowserContextOptions = {}): Promise<Aba> {
-  chrome ??= await chromium.launch({ channel: 'chrome', headless: true });
+  chrome ??= await chromium.launch({ channel: 'chrome', headless: true, args: argumentos });
   const contexto = await chrome.newContext({ viewport: tamanho, ...opcoes });
   contextos.add(contexto);
   const page = await contexto.newPage();
