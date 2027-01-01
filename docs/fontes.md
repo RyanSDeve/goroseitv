@@ -24,6 +24,21 @@
 - O amigo do primeiro teste usa Firefox: assiste em H.264.
 - Não vem: garantia de conexão em toda rede, porque não há servidor de repasse.
 
+## Ajudante de som ligado à página (opcional): ponte provada em 31/12/2026, fica na primeira versão
+
+- `sonda/som/ajudante.cs` manda o som do PC, menos um processo, por WebSocket em `127.0.0.1` (PCM 48 kHz estéreo, cerca de 192 KB/s) e só aceita a origem do site. `sonda/som/prova-ponte.mjs` testa com Chrome 159 sem janela, na página https da sonda, sem alterá-la.
+- Na página, um AudioWorklet vira faixa de áudio e atravessa o WebRTC (Opus estéreo, 128 kbps). Tom do "jogo": -61 dB. Tom da "voz" excluída: -97 dB, igual ao fundo; sem excluir, -61.
+- Fila de 40 ms por 20 s, sem cortes nem buracos. Quando o começo acumula, descartar até 50 ms.
+- **O Chrome pede permissão** ("acessar apps neste dispositivo"), uma vez por site: sem ela a ligação é barrada. A tela de Som precisa avisar. O teste concedeu a permissão por automação; o aviso em si não foi visto.
+- Falta: excluir o Discord de verdade (vários processos: excluir o principal), abrir o ajudante junto com o Windows e testar a permissão no Brave e no Opera.
+
+## Hospedagem em goroseitv.pages.dev: arranjo provado localmente em 31/12/2026
+
+- O Pages não define Durable Object: ele fica num Worker à parte, ligado ao Pages por `script_name` ([documentação](https://developers.cloudflare.com/pages/functions/bindings/)). Com `wrangler dev` e `wrangler pages dev`, um WebSocket foi e voltou pelo Pages. Na Cloudflare, não publicado ainda.
+- A Cloudflare recomenda Workers para projetos novos, mas o Pages segue disponível. Fica o Pages: o endereço `workers.dev` leva o nome da conta.
+- Conta e acesso: os mesmos da sonda, já ligados no wrangler. Nenhuma chave nova. Custo: zero.
+- Sem fonte de dados externa: não há amostra para gravar em `fixtures/`.
+
 ## Cloudflare Realtime SFU: DESCARTADO pelo dono (cartão e cota)
 
 Documentação lida em 31/12/2026: [limites](https://developers.cloudflare.com/realtime/sfu/limits/), [preço](https://developers.cloudflare.com/realtime/sfu/platform/pricing/), [conexão](https://developers.cloudflare.com/realtime/sfu/get-started/connection-patterns/).

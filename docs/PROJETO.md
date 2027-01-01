@@ -47,8 +47,8 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 ## Integrações
 
 - **Essencial:** vídeo ponto a ponto (WebRTC), provado só dentro do PC do dono. Captura de tela no navegador, não provada com jogo.
-- **Hospedagem e sinais:** Cloudflare Worker e Durable Object no plano grátis. Realtime não é usado.
-- **Opcional:** ajudante de som, programa pequeno para Windows. Tirar um programa do som foi provado; entregar esse som à página, não.
+- **Hospedagem e sinais:** Cloudflare Pages, com o Durable Object num Worker à parte, no plano grátis. Realtime não é usado.
+- **Opcional:** ajudante de som, programa pequeno para Windows. Tirar um programa do som e entregá-lo à página foi provado. O Chrome pede, uma vez, permissão para o site acessar o ajudante, e a tela de Som precisa avisar.
 
 ## Áreas críticas
 

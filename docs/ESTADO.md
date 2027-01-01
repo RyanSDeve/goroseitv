@@ -3,8 +3,8 @@ STATUS: PAUSA
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
-- **Fase:** 4 (Viabilidade). Fase 3 fechada em 31/12/2026.
-- **Próximo passo:** começar a fase 4 (Viabilidade), em conversa nova. Telas em `design/telas.md`, visual em `design/DESIGN.md`, protótipo em `design/prototipo.html` (https://claude.ai/artifact/Atz9uyf4mGSsKy7EQ7xgPn). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Fase:** 5 (Construção). Fase 4 fechada em 31/12/2026.
+- **Próximo passo:** começar a fase 5 (Construção), em conversa nova, pela "Fase 1: sala de verdade" do `PROJETO.md`. Telas em `design/telas.md`, visual em `design/DESIGN.md`, protótipo em `design/prototipo.html` (https://claude.ai/artifact/Atz9uyf4mGSsKy7EQ7xgPn). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
@@ -15,12 +15,15 @@ STATUS: PAUSA
 - [x] Celular do dono no 4G, transmitindo uma aba
 - [x] Tirar só o Discord do som: provado com dois tons
 - [x] Design: telas e protótipo aprovados
+- [x] Ponte ajudante → página → WebRTC, com a voz de fora
+- [x] Pages + Durable Object em Worker à parte, local
 - [ ] Som da **janela de um jogo**: vem? Vaza outro programa? Se vier só o do jogo, o ajudante fica só para tela inteira; a MDN diz que não vem separado.
 
 ## Decisões
 
 - Base montada em TypeScript, sem framework, com Vitest, Biome e dependency-cruiser (`npm run check`). Vite entra com a primeira tela.
-- Para a fase 4 conferir: endereço `pages.dev` pede Cloudflare Pages, e o Durable Object teria de ficar num Worker à parte, ligado ao Pages. Não verificado.
+- Hospedagem: Pages, com o Durable Object num Worker à parte (`fontes.md`).
+- Fase 4 fechada sem os dois testes do dono abaixo: seguem pendentes e não travam a sala (fase 1 do app). O do som de janela decide o alcance do ajudante antes da fase 2 do app.
 
 - Nome do site final: `goroseitv.pages.dev`, escolha do dono. Parecia livre em 31/12/2026. Registrar só depois da prova com o amigo.
 - Ponto a ponto, escolha final do dono em 31/12/2026: sem cota e sem cobrança. A versão com Cloudflare Realtime está no histórico do git.

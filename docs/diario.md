@@ -21,3 +21,10 @@
 
 - **Feito:** `CLAUDE.md`, agentes, loop testado em cada status, `npm run check` e critérios por fase.
 - **Achado:** o endereço `pages.dev` não casa direto com o Worker da prova; conferir na fase 4.
+
+## Fase 4: viabilidade (31/12/2026)
+
+- **Feito:** som do ajudante chegando à página e ao WebRTC sem a voz; Pages ligado a um Durable Object, local.
+- **Achado:** o Chrome pede permissão para o site falar com um programa no PC.
+- **Aprendizado:** medir tons em frequência que música não usa; o primeiro teste confundiu outro som do PC com vazamento.
+- **Em aberto:** som da janela de um jogo; 10 minutos com um amigo a 12 Mbps.

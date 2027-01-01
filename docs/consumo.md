@@ -43,3 +43,18 @@ Subagentes que mais leram:
 
 | Agente | Respostas | Saída | Gravação em cache | Leitura de cache |
 | --- | --- | --- | --- | --- |
+
+## 31/12/2026: Viabilidade
+
+Acumulado desde o início do projeto.
+
+| Onde, modelo | Respostas | Saída | Gravação em cache | Leitura de cache |
+| --- | --- | --- | --- | --- |
+| conversa principal, claude-opus-5-6 | 105 | 188.134 | 509.740 | 20.491.960 |
+| conversa principal, claude-sonnet-5-6 | 129 | 224.880 | 683.440 | 19.226.117 |
+| **Total** | 234 | 413.014 | 1.193.180 | 39.718.077 |
+
+Subagentes que mais leram:
+
+| Agente | Respostas | Saída | Gravação em cache | Leitura de cache |
+| --- | --- | --- | --- | --- |
