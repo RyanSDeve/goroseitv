@@ -19,7 +19,7 @@ export function marcarVisto(): void {
   }
 }
 
-export function antes(raiz: HTMLElement, acoes: { aoEscolher: () => void; aoCancelar: () => void }): HTMLElement {
+export function antes(raiz: HTMLElement, acoes: { aoEscolher: () => void; aoCancelar: () => void }) {
   const tela = montar(
     raiz,
     'T AN1',
@@ -29,5 +29,10 @@ export function antes(raiz: HTMLElement, acoes: { aoEscolher: () => void; aoCanc
   );
   achar(tela, '.claro').addEventListener('click', acoes.aoEscolher);
   achar(tela, '.vazado').addEventListener('click', acoes.aoCancelar);
-  return tela;
+  // No documento: o botão que abriu esta tela já saiu, e o foco não está em nada dela.
+  const tecla = (evento: KeyboardEvent) => {
+    if (evento.key === 'Escape') acoes.aoCancelar();
+  };
+  document.addEventListener('keydown', tecla);
+  return { tela, soltar: () => document.removeEventListener('keydown', tecla) };
 }

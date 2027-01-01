@@ -291,6 +291,16 @@ describe('antes de transmitir', () => {
     expect(kaio.enviadas.map(String).some((m) => m.includes('"transmitir"'))).toBe(false);
     expect(kaio.erros).toEqual([]);
   });
+
+  test('Esc vale Cancelar', async () => {
+    const kaio = await pessoa('Kaio', await comTelaDeMentira('moba'));
+    await botao(kaio, 'Transmitir').click();
+    await aparece(kaio, 'Antes de começar').toBe(true);
+    await kaio.page.keyboard.press('Escape');
+    await aparece(kaio, 'Ninguém no ar').toBe(true);
+    expect(await pedidos(kaio)).toEqual([]);
+    expect(kaio.erros).toEqual([]);
+  });
 });
 
 describe('você no ar', () => {

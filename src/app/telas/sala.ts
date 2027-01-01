@@ -26,6 +26,7 @@ export function telaDaSala(
   let nome: Nome | null = null;
   let tela: HTMLElement;
   let noAr: ReturnType<typeof assistir> | null = null;
+  let soltar: (() => void) | undefined; // o que a tela atual deixou ligado fora dela
 
   let cobrindo: 'antes' | 'saiu' | null = null; // uma tela por cima da sala
   let estavaNoAr = false;
@@ -49,22 +50,24 @@ export function telaDaSala(
     aparelhoDoNavegador() === 'pc' ? () => (jaViu() ? capturar() : cobrir('antes')) : undefined;
 
   function montarTela(qual: Nome): void {
-    noAr?.soltar();
+    soltar?.();
+    soltar = undefined;
     noAr = null;
     if (qual === 'assistir') {
       const { ver, junto, tirar, tentarDeNovo, parar, maior } = video;
       noAr = assistir(raiz, eu, { ver, junto, tirar, tentarDeNovo, parar, maior, transmitir: pedirTransmissao });
       tela = noAr.tela;
+      soltar = noAr.soltar;
     } else if (qual === 'vazia') tela = vazia(raiz, eu, pedirTransmissao);
     else if (qual === 'saiu') tela = saiu(raiz, eu, { aoVoltar: () => cobrir(null), aoTransmitir: capturar });
     else if (qual === 'antes') {
-      tela = antes(raiz, {
+      ({ tela, soltar } = antes(raiz, {
         aoCancelar: () => cobrir(null),
         aoEscolher: () => {
           marcarVisto();
           capturar();
         },
-      });
+      }));
     }
     else if (qual === 'abrindo') tela = abrindo(raiz);
     else tela = cheia(raiz, qual === 'sem-fila');
