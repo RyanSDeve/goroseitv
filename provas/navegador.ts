@@ -1,6 +1,6 @@
 // O Chrome instalado, sem janela, com um contexto (perfil temporário e vazio) para cada pessoa.
 import { mkdirSync } from 'node:fs';
-import { type Browser, type BrowserContext, chromium, type Page } from 'playwright-core';
+import { type Browser, type BrowserContext, type BrowserContextOptions, chromium, type Page } from 'playwright-core';
 import { expect } from 'vitest';
 import { CORES } from '../src/app/demo/fonte-falsa';
 
@@ -17,9 +17,9 @@ export interface Aba {
   erros: string[]; // erros da página, inclusive o que a política de conteúdo recusar
 }
 
-export async function novaAba(tamanho = PC): Promise<Aba> {
+export async function novaAba(tamanho = PC, opcoes: BrowserContextOptions = {}): Promise<Aba> {
   chrome ??= await chromium.launch({ channel: 'chrome', headless: true });
-  const contexto = await chrome.newContext({ viewport: tamanho });
+  const contexto = await chrome.newContext({ viewport: tamanho, ...opcoes });
   contextos.add(contexto);
   const page = await contexto.newPage();
   const recebidas: string[] = [];

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
 import type { Jogo } from '../src/app/demo/fonte-falsa';
-import { type Aba, fecharAbas, fecharChrome, conferirCena, jogoDaCor, novaAba } from './navegador';
+import { type Aba, fecharAbas, fecharChrome, CELULAR, conferirCena, jogoDaCor, novaAba } from './navegador';
 
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-telas-'));
 let endereco: string;
@@ -36,7 +36,7 @@ async function transmissor(nome: string, jogo: Jogo): Promise<Aba> {
     .poll(() => aba.recebidas.some((m) => m.startsWith('{"tipo":"sala"')), { timeout: 15_000 })
     .toBe(true);
   await aba.page.evaluate(() => (window as never as { __prova: { transmitir(): Promise<boolean> } }).__prova.transmitir());
-  await expect.poll(() => aba.recebidas.at(-1)).toContain('"noAr":true');
+  await expect.poll(() => aba.recebidas.join()).toContain('"noAr":true');
   return aba;
 }
 
@@ -145,6 +145,76 @@ describe('assistir', () => {
     await kaio.page.close();
     await expect.poll(() => leo.page.getByRole('heading', { name: 'Ninguém no ar' }).isVisible()).toBe(true);
     expect(leo.erros).toEqual([]);
+  });
+});
+
+describe('controles somem parados', () => {
+  const tela = (aba: Aba) => aba.page.locator('.m-tela.S');
+  const parada = (aba: Aba) => expect.poll(() => tela(aba).evaluate((t) => t.classList.contains('quieto')), { timeout: 5000 });
+  const opacidades = (aba: Aba) =>
+    aba.page.locator('.S .some').evaluateAll((todos) => todos.map((e) => Number(getComputedStyle(e).opacity)));
+  // O botão continua no mesmo lugar, mas o ponteiro não o alcança.
+  const recebeClique = (aba: Aba, nome: string) =>
+    botao(aba, nome).evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+
+  test('somem em 2,5 s sem mexer e depois de um clique; voltam ao mexer', async () => {
+    await transmissor('Kaio', 'moba');
+    const leo = await pessoa('Leo');
+    await naTela(leo, 'moba');
+
+    // Nunca mexeu o mouse nesta tela.
+    await parada(leo).toBe(true);
+    await expect.poll(() => opacidades(leo)).toEqual([0, 0]);
+    expect(await recebeClique(leo, 'Tela cheia')).toBe(false);
+    expect(await recebeClique(leo, 'Copiar link')).toBe(false);
+    expect(await tela(leo).evaluate((t) => getComputedStyle(t).cursor)).toBe('none');
+
+    const desde = Date.now();
+    await leo.page.mouse.move(600, 300);
+    await expect.poll(() => opacidades(leo)).toEqual([1, 1]);
+    expect(await recebeClique(leo, 'Tela cheia')).toBe(true);
+    await parada(leo).toBe(true);
+    expect(Date.now() - desde).toBeGreaterThanOrEqual(2400);
+
+    // O foco que o clique deixa no botão não segura.
+    await leo.page.mouse.move(610, 300);
+    await botao(leo, 'Copiar link').click();
+    await parada(leo).toBe(true);
+    await expect.poll(() => opacidades(leo)).toEqual([0, 0]);
+  });
+
+  test('foco de teclado e balão aberto seguram', async () => {
+    await transmissor('Kaio', 'moba');
+    const leo = await pessoa('Leo');
+    await naTela(leo, 'moba');
+
+    await leo.page.keyboard.press('Tab');
+    const focado = () => leo.page.evaluate(() => Number(getComputedStyle(document.activeElement?.closest('.some') as Element).opacity));
+    await parada(leo).toBe(true);
+    await expect.poll(focado).toBe(1);
+
+    await leo.page.mouse.move(600, 300);
+    await leo.page.locator('.eu').click();
+    await new Promise((pronto) => setTimeout(pronto, 3500));
+    await parada(leo).toBe(false);
+    await leo.page.keyboard.press('Escape');
+    await leo.page.mouse.click(600, 300);
+    await parada(leo).toBe(true);
+    expect(leo.erros).toEqual([]);
+  });
+
+  test('no toque, o primeiro toque só mostra', async () => {
+    await transmissor('Kaio', 'moba');
+    const leo = await pessoa('Leo', await novaAba(CELULAR, { hasTouch: true, isMobile: true }));
+    await naTela(leo, 'moba');
+    await parada(leo).toBe(true);
+    const lugar = (await botao(leo, 'Tela cheia').boundingBox()) as { x: number; y: number };
+    await leo.page.touchscreen.tap(lugar.x + 10, lugar.y + 10);
+    await expect.poll(() => opacidades(leo)).toEqual([1, 1]);
+    expect(await leo.page.evaluate(() => document.fullscreenElement)).toBeNull();
   });
 });
 

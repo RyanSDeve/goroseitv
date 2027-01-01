@@ -32,6 +32,10 @@ export interface Acoes {
 const MAXIMO_DE_VISTAS = 4;
 const LARGURA_DO_QUADRO = 344; // o dobro da miniatura
 const GUARDAR_MS = 2000;
+const PARADO_MS = 2500;
+// Com um balão aberto, os controles ficam.
+const BALAO_ABERTO = '.balao, .ancora:hover > [role=tooltip]';
+const MEXEU = ['pointermove', 'pointerdown', 'keydown'] as const;
 
 const COPIAR = `<button type="button" class="bt" data-a="copiar" aria-label="Copiar link" title="Copiar link">${ic('link')}</button>`;
 const TRANSMITIR = `<button type="button" class="bt forte" data-a="transmitir">${ic('tela')}Transmitir</button>`;
@@ -187,6 +191,32 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
       if (figura) telaCheia(figura);
     }
   });
+  // Os controles somem parados, mesmo sem o mouse nunca ter se mexido; o foco de teclado é o CSS que segura.
+  let parado: ReturnType<typeof setTimeout>;
+  const dormir = () => {
+    if (tela.querySelector(BALAO_ABERTO)) parado = setTimeout(dormir, PARADO_MS);
+    else tela.classList.add('quieto');
+  };
+  let soMostra = false; // o toque que acorda não aperta o que estava escondido
+  const acordar = (evento?: Event) => {
+    if (evento?.type === 'pointerdown') {
+      soMostra = (evento as PointerEvent).pointerType === 'touch' && tela.classList.contains('quieto');
+    }
+    clearTimeout(parado);
+    tela.classList.remove('quieto');
+    parado = setTimeout(dormir, PARADO_MS);
+  };
+  for (const evento of MEXEU) addEventListener(evento, acordar);
+  acordar();
+  tela.addEventListener(
+    'click',
+    (evento) => {
+      if (soMostra) evento.stopPropagation();
+      soMostra = false;
+    },
+    true,
+  );
+
   const aoRedimensionar = () => ajustar();
   addEventListener('resize', aoRedimensionar);
   document.fonts.ready.then(ajustar);
@@ -220,6 +250,8 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     },
     soltar(): void {
       clearInterval(relogio);
+      clearTimeout(parado);
+      for (const evento of MEXEU) removeEventListener(evento, acordar);
       removeEventListener('resize', aoRedimensionar);
     },
   };
