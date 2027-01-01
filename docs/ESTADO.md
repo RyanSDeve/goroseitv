@@ -4,7 +4,7 @@ STATUS: TRABALHANDO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 4 fechada em 31/12/2026.
-- **Próximo passo:** fase 5, "Fase 1: sala de verdade". Executar os blocos de `docs/fases/fase-1.md`, um `construtor` por vez; blocos 1 a 6 commitados, agora o bloco 7. A sonda segue no ar (endereço fora do git, chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** fase 5, "Fase 1: sala de verdade". Executar os blocos de `docs/fases/fase-1.md`, um `construtor` por vez; blocos 1 a 7 commitados, agora o bloco 8. A sonda segue no ar (endereço fora do git, chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
