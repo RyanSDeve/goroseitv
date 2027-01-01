@@ -125,8 +125,10 @@
   }
   for (const x of ['pointermove', 'pointerdown', 'keydown']) addEventListener(x, acorda);
 
+  // Nomes inventados: no site, quem lista as janelas e dá o nome é o navegador.
+  const JANELAS = ['League of Legends (TM) Client', 'Counter-Strike 2', 'Forza Horizon 5 - Direct3D 12 - Modo multijogador', 'Tela inteira'];
   const janelas = () => {
-    sobre.innerHTML = `<div class="janelas"><strong>Aqui o navegador mostra a lista de janelas (não é parte do site)</strong><div>${GENTE.slice(0, 3).map((g, i) => `<button type="button" data-p="janela">${jogo(g)}<span>${['Meu jogo', 'Outro jogo', 'Tela inteira'][i]}</span></button>`).join('')}</div><button type="button" data-p="fecha">Cancelar</button></div>`;
+    sobre.innerHTML = `<div class="janelas"><strong>Aqui o navegador mostra a lista de janelas (não é parte do site)</strong><div>${JANELAS.map((n, i) => `<button type="button" data-p="janela" title="${n}">${jogo(GENTE[i])}<span>${n}</span></button>`).join('')}</div><button type="button" data-p="fecha">Cancelar</button></div>`;
   };
   const noAr = (som) => { semSom = !som; vai('noar'); };
 
