@@ -1,10 +1,11 @@
-STATUS: ESPERANDO_DONO
+STATUS: TRABALHANDO
 
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 4 fechada em 31/12/2026.
-- **Próximo passo:** 9.2: esperar a resposta do modelo de outra empresa sobre `.revisao.md` (fora do git; diff em c2fc771). Conferir cada apontamento, corrigir, apagar o arquivo e anotar aqui o commit revisado. `/security-review` já feito, sem achados. Depois: 9.3 (roteiro do dono) e o fechamento da fase (passo 11 da fase 5). A sonda segue no ar (endereço fora do git, chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** 9.3: o dono usa a sala e devolve a lista (errado, sobrando, faltando). Depois, fechar a fase (passo 11 da fase 5). A sonda segue no ar (endereço fora do git, chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Áreas críticas revisadas até:** c2fc771 (`/security-review` e modelo de outra empresa, sem achados).
 
 ## Blocos
 
