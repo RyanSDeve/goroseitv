@@ -114,7 +114,8 @@ describe('o site', () => {
     const estreita = await entrarNaSala('Nina', await novaAba(CELULAR));
     await aparece(estreita, 'Ninguém no ar').toBe(true);
     expect(await botao(estreita, 'Chamar os amigos').isVisible()).toBe(true);
-    expect(await botao(estreita, 'Transmitir').count()).toBe(0);
+    // É um PC de janela estreita: Transmitir continua (o celular de verdade está em telas.prova.ts).
+    expect(await botao(estreita, 'Transmitir').isVisible()).toBe(true);
 
     await pc.page.setViewportSize(CELULAR);
     await expect.poll(() => botao(pc, 'Chamar os amigos').isVisible()).toBe(true);
