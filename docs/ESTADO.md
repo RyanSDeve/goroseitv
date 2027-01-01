@@ -1,4 +1,4 @@
-STATUS: PAUSA
+STATUS: ESPERANDO_DONO
 
 # Estado
 
@@ -40,5 +40,5 @@ STATUS: PAUSA
 
 ## Depende do dono
 
-
+- **Pedido do dono (31/12/2026): LoL é o jogo mais transmitido; alternar sozinho entre o cliente (menu, fila, seleção) e a partida.** Falta escolher o jeito. Recomendado: "modo LoL" (escolhe a tela inteira uma vez; o ajudante diz onde está a janela do LoL, a página recorta só ela e cobre o resto). Alternativa: tela inteira simples, sem recorte. Escolhido o modo LoL, provar antes de construir: recorte sem pesar no jogo, janelas e processos reais do LoL, som dos dois.
 - 10 min com um amigo a 12 Mbps, quando der
