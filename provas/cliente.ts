@@ -87,7 +87,7 @@ export async function ligar(endereco: string) {
 
 export async function entrar(endereco: string, apelido: string, aparelho = 'pc', volta?: { id: string; chave: string }) {
   const cliente = await ligar(endereco);
-  cliente.enviar({ tipo: 'entrar', versao: 1, apelido, aparelho, volta });
+  cliente.enviar({ tipo: 'entrar', versao: 2, apelido, aparelho, volta });
   const resposta = await cliente.ate((m) => m.tipo === 'sala' || m.tipo === 'cheia');
   const id: string = resposta.visao?.voce.id ?? '';
   return Object.assign(cliente, { id });

@@ -5,13 +5,15 @@ export interface Vendo {
   conexao: string; // sorteada por quem assiste, nova a cada tentativa
 }
 
+export type EstadoNoAr = 'normal' | 'parada' | 'espera'; // RN-14 e RN-21
+
 export interface Pessoa {
   id: string;
   apelido: string;
   aparelho: Aparelho;
   desde: number;
   fase: 'sala' | 'fila';
-  noAr: null | { desde: number; som: boolean }; // som é sempre false nesta fase (RN-06)
+  noAr: null | { desde: number; som: boolean; estado: EstadoNoAr };
   vendo: readonly Vendo[];
 }
 
@@ -20,7 +22,8 @@ export type Sala = readonly Pessoa[];
 // Tudo que UMA pessoa pode saber.
 export interface Visao {
   voce: { id: string; apelido: string; noAr: boolean };
-  transmissoes: { id: string; apelido: string; desde: number; som: boolean }[]; // sem a própria, da mais antiga à mais nova
+  // Sem a própria, da mais antiga à mais nova.
+  transmissoes: { id: string; apelido: string; desde: number; som: boolean; estado: EstadoNoAr }[];
   plateia: { id: string; apelido: string; conexao: string }[]; // vazia para quem não transmite
 }
 

@@ -12,7 +12,7 @@ const candidato = {
 const sinal = { tipo: 'sinal', para: 'p1', conexao: 'c1', dados: oferta };
 const visao = {
   voce: { id: 'eu', apelido: 'Jô', noAr: false },
-  transmissoes: [{ id: 'p1', apelido: 'Nina', desde: 10, som: false }],
+  transmissoes: [{ id: 'p1', apelido: 'Nina', desde: 10, som: true, estado: 'parada' }],
   plateia: [{ id: 'p2', apelido: 'Leo', conexao: 'c1' }],
 };
 
@@ -23,6 +23,10 @@ describe('lerDoNavegador', () => {
     { tipo: 'entrar', versao: VERSAO, apelido: 'Jô', aparelho: 'pc', volta: { id: 'p1', chave: id36 } },
     { tipo: 'apelido', apelido: 'Nina' },
     { tipo: 'transmitir', som: false },
+    { tipo: 'transmitir', som: true },
+    { tipo: 'estado', estado: 'normal' },
+    { tipo: 'estado', estado: 'parada' },
+    { tipo: 'estado', estado: 'espera' },
     { tipo: 'parar' },
     { tipo: 'assistir', vendo: [] },
     { tipo: 'assistir', vendo: [{ id: 'p1', conexao: 'c1' }] },
@@ -32,6 +36,10 @@ describe('lerDoNavegador', () => {
     { ...sinal, dados: { candidato: { candidate: '', sdpMid: null, sdpMLineIndex: null } } },
   ])('aceita $tipo válido', (mensagem) => {
     expect(ler(mensagem)).toEqual(mensagem);
+  });
+
+  it('está na versão 2', () => {
+    expect(VERSAO).toBe(2);
   });
 
   it('entrega a versão antiga para a sala poder fechar com 4001', () => {
@@ -61,7 +69,10 @@ describe('lerDoNavegador', () => {
     ['número no apelido', { tipo: 'apelido', apelido: 7 }],
     ['número na versão como texto', { tipo: 'entrar', versao: '1', apelido: 'Jô', aparelho: 'pc' }],
     ['aparelho desconhecido', { tipo: 'entrar', versao: 1, apelido: 'Jô', aparelho: 'tv' }],
-    ['som ligado nesta fase', { tipo: 'transmitir', som: true }],
+    ['som que não é booleano', { tipo: 'transmitir', som: 1 }],
+    ['som faltando', { tipo: 'transmitir' }],
+    ['estado desconhecido', { tipo: 'estado', estado: 'pausada' }],
+    ['estado faltando', { tipo: 'estado' }],
     ['número no id de quem é visto', { tipo: 'assistir', vendo: [{ id: 1, conexao: 'c1' }] }],
     ['vendo que não é lista', { tipo: 'assistir', vendo: { id: 'p1', conexao: 'c1' } }],
     ['item de vendo nulo', { tipo: 'assistir', vendo: [null] }],
@@ -131,6 +142,10 @@ describe('lerDaSala', () => {
     ['número no apelido de você', { tipo: 'sala', visao: { ...visao, voce: { ...visao.voce, apelido: 1 } } }],
     ['transmissões que não são lista', { tipo: 'sala', visao: { ...visao, transmissoes: {} } }],
     ['transmissão sem desde', { tipo: 'sala', visao: { ...visao, transmissoes: [{ id: 'p1', apelido: 'N' }] } }],
+    [
+      'transmissão com estado desconhecido',
+      { tipo: 'sala', visao: { ...visao, transmissoes: [{ id: 'p1', apelido: 'N', desde: 1, som: false, estado: 'x' }] } },
+    ],
     ['plateia sem conexão', { tipo: 'sala', visao: { ...visao, plateia: [{ id: 'p2', apelido: 'L' }] } }],
     ['texto no lugar do número', { tipo: 'cheia', max: '10' }],
     ['sinal sem origem', { tipo: 'sinal', conexao: 'c1', dados: oferta }],

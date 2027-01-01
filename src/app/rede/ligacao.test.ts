@@ -65,7 +65,7 @@ function montar(opcoes: { transmitindo?: () => boolean; aoVoltar?: () => void } 
 const mostrar = (janela: EventTarget, persisted: boolean) =>
   janela.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }));
 
-const entrada = { tipo: 'entrar', versao: 1, apelido: 'Kaio', aparelho: 'pc' };
+const entrada = { tipo: 'entrar', versao: 2, apelido: 'Kaio', aparelho: 'pc' };
 
 beforeEach(() => {
   Falso.todos = [];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entrar, type Sala, type Vendo } from './sala';
-import { assistir, parar, transmitir, visaoPara } from './transmissao';
+import { assistir, mudarEstado, parar, transmitir, visaoPara } from './transmissao';
 
 // p1, p2, ... entram nessa ordem.
 const cheia = (quantas: number): Sala =>
@@ -17,7 +17,7 @@ describe('transmitir', () => {
   it('põe no ar quem está na sala', () => {
     const { sala, recusa } = transmitir(cheia(2), 'p1', { som: false, agora: 40 });
     expect(recusa).toBeNull();
-    expect(achar(sala, 'p1')?.noAr).toEqual({ desde: 40, som: false });
+    expect(achar(sala, 'p1')?.noAr).toEqual({ desde: 40, som: false, estado: 'normal' });
     expect(achar(sala, 'p2')?.noAr).toBeNull();
   });
 
@@ -45,6 +45,36 @@ describe('transmitir', () => {
   it('não muda o desde ao repetir', () => {
     const sala = noAr(cheia(2), 'p1', 40);
     expect(noAr(sala, 'p1', 90)).toBe(sala);
+  });
+});
+
+describe('som', () => {
+  it('liga e desliga sem mudar o desde nem o estado', () => {
+    const sala = mudarEstado(noAr(cheia(2), 'p1', 40), 'p1', 'espera');
+    const com = transmitir(sala, 'p1', { som: true, agora: 90 }).sala;
+    expect(achar(com, 'p1')?.noAr).toEqual({ desde: 40, som: true, estado: 'espera' });
+    expect(visaoPara(com, 'p2').transmissoes).toMatchObject([{ som: true, estado: 'espera' }]);
+    expect(achar(transmitir(com, 'p1', { som: false, agora: 95 }).sala, 'p1')?.noAr?.som).toBe(false);
+  });
+});
+
+describe('mudarEstado', () => {
+  it('muda o estado de quem está no ar, e todos veem', () => {
+    const sala = mudarEstado(noAr(cheia(2), 'p1', 10), 'p1', 'parada');
+    expect(visaoPara(sala, 'p2').transmissoes).toMatchObject([{ id: 'p1', estado: 'parada' }]);
+  });
+
+  it('não muda nada para quem não está no ar, não existe ou repete o estado', () => {
+    const sala = noAr(cheia(11), 'p1', 10);
+    expect(mudarEstado(sala, 'p2', 'espera')).toBe(sala);
+    expect(mudarEstado(sala, 'p11', 'espera')).toBe(sala);
+    expect(mudarEstado(sala, 'outro', 'espera')).toBe(sala);
+    expect(mudarEstado(sala, 'p1', 'normal')).toBe(sala);
+  });
+
+  it('volta a normal ao parar e transmitir de novo', () => {
+    const sala = parar(mudarEstado(noAr(cheia(2), 'p1', 10), 'p1', 'espera'), 'p1');
+    expect(achar(noAr(sala, 'p1', 50), 'p1')?.noAr?.estado).toBe('normal');
   });
 });
 
@@ -124,8 +154,8 @@ describe('visaoPara', () => {
     expect(visaoPara(montada(), 'p4')).toEqual({
       voce: { id: 'p4', apelido: 'Nome p4', noAr: false },
       transmissoes: [
-        { id: 'p2', apelido: 'Nome p2', desde: 10, som: false },
-        { id: 'p1', apelido: 'Nome p1', desde: 20, som: false },
+        { id: 'p2', apelido: 'Nome p2', desde: 10, som: false, estado: 'normal' },
+        { id: 'p1', apelido: 'Nome p1', desde: 20, som: false, estado: 'normal' },
       ],
       plateia: [],
     });
@@ -134,7 +164,7 @@ describe('visaoPara', () => {
   it('mostra a quem transmite só a própria plateia e as outras transmissões', () => {
     expect(visaoPara(montada(), 'p1')).toEqual({
       voce: { id: 'p1', apelido: 'Nome p1', noAr: true },
-      transmissoes: [{ id: 'p2', apelido: 'Nome p2', desde: 10, som: false }],
+      transmissoes: [{ id: 'p2', apelido: 'Nome p2', desde: 10, som: false, estado: 'normal' }],
       plateia: [{ id: 'p3', apelido: 'Nome p3', conexao: 'c31' }],
     });
   });

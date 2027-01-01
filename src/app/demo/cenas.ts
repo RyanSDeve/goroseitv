@@ -34,7 +34,7 @@ const NADA = () => {};
 
 function cenaNoAr(raiz: HTMLElement, cena: string, eu: { apelido: string; aoTrocar: () => void }, nome: string): void {
   const [noAr, vendo] = NO_AR[cena] as [number, number];
-  const transmissoes = GENTE.slice(0, noAr).map((g, i) => ({ id: `${i}`, apelido: i === 0 && nome ? nome : g, som: false }));
+  const transmissoes = GENTE.slice(0, noAr).map((g, i) => ({ id: `${i}`, apelido: i === 0 && nome ? nome : g, som: false, estado: 'normal' as const }));
   const vistas: Vista[] = transmissoes
     .slice(0, vendo)
     .map(({ id }) => ({ id, estado: cena === 'falhou' ? 'falhou' : 'vendo', midia: null }));

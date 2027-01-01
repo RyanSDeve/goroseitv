@@ -1,7 +1,7 @@
 // As mensagens entre o navegador e a sala. Quem lê só devolve os campos conhecidos.
-import type { Aparelho, Vendo, Visao } from './sala';
+import type { Aparelho, EstadoNoAr, Vendo, Visao } from './sala';
 
-export const VERSAO = 1;
+export const VERSAO = 2;
 
 // Fechamentos do WebSocket. 4003 (removido), 4004 (senha mudou) e 4005 (trancada) ficam para a fase 3.
 export const FECHAMENTO = { invalida: 4000, versaoAntiga: 4001, sumiu: 4002, semLugar: 4009 } as const;
@@ -29,7 +29,8 @@ export interface Volta {
 export type Mensagem =
   | { tipo: 'entrar'; versao: number; apelido: string; aparelho: Aparelho; volta?: Volta }
   | { tipo: 'apelido'; apelido: string }
-  | { tipo: 'transmitir'; som: false }
+  | { tipo: 'transmitir'; som: boolean }
+  | { tipo: 'estado'; estado: EstadoNoAr }
   | { tipo: 'parar' }
   | { tipo: 'assistir'; vendo: Vendo[] }
   | { tipo: 'sinal'; para: string; conexao: string; dados: Dados };
@@ -48,6 +49,7 @@ const objeto = (v: unknown): Campos | null =>
 const texto = (v: unknown): v is string => typeof v === 'string';
 const numero = (v: unknown): v is number => Number.isFinite(v);
 const id = (v: unknown): v is string => texto(v) && ID.test(v);
+const estadoNoAr = (v: unknown): v is EstadoNoAr => v === 'normal' || v === 'parada' || v === 'espera';
 
 function abrir(recebido: string): Campos | null {
   if (recebido.length > MAXIMO_DE_TEXTO) return null;
@@ -121,7 +123,9 @@ export function lerDoNavegador(recebido: string): Mensagem | null {
     case 'apelido':
       return texto(m.apelido) ? { tipo: 'apelido', apelido: m.apelido } : null;
     case 'transmitir':
-      return m.som === false ? { tipo: 'transmitir', som: false } : null;
+      return typeof m.som === 'boolean' ? { tipo: 'transmitir', som: m.som } : null;
+    case 'estado':
+      return estadoNoAr(m.estado) ? { tipo: 'estado', estado: m.estado } : null;
     case 'parar':
       return { tipo: 'parar' };
     case 'assistir': {
@@ -143,8 +147,8 @@ function lerVisao(v: unknown): Visao | null {
   const voce = objeto(visao?.voce);
   if (!visao || !voce || !id(voce.id) || !texto(voce.apelido) || typeof voce.noAr !== 'boolean') return null;
   const transmissoes = lista(visao.transmissoes, MAXIMO_NA_SALA, (t) =>
-    id(t.id) && texto(t.apelido) && numero(t.desde) && typeof t.som === 'boolean'
-      ? { id: t.id, apelido: t.apelido, desde: t.desde, som: t.som }
+    id(t.id) && texto(t.apelido) && numero(t.desde) && typeof t.som === 'boolean' && estadoNoAr(t.estado)
+      ? { id: t.id, apelido: t.apelido, desde: t.desde, som: t.som, estado: t.estado }
       : null,
   );
   const plateia = lista(visao.plateia, MAXIMO_NA_SALA, (p) =>

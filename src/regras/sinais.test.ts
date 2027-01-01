@@ -62,7 +62,7 @@ describe('podeSinalizar', () => {
 
   it('não deixa quem está na fila nem com uma transmissão forjada', () => {
     const sala = cheia(11).map((p) => {
-      if (p.id === 'p11') return { ...p, noAr: { desde: 30, som: false } };
+      if (p.id === 'p11') return { ...p, noAr: { desde: 30, som: false, estado: 'normal' as const } };
       return p.id === 'p1' ? { ...p, vendo: [{ id: 'p11', conexao: 'c' }] } : p;
     });
     expect(pode(sala, 'p1', 'p11', 'c')).toBe(false);

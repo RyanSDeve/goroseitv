@@ -31,7 +31,7 @@ const sala = (noArIds: string[], { eu = 'eu', noAr = false, plateia = [] as Visa
   tipo: 'sala' as const,
   visao: {
     voce: { id: eu, apelido: 'Kaio', noAr },
-    transmissoes: noArIds.map((id, i) => ({ id, apelido: id, desde: i, som: false })),
+    transmissoes: noArIds.map((id, i) => ({ id, apelido: id, desde: i, som: false, estado: 'normal' as const })),
     plateia,
   },
 });

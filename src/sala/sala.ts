@@ -5,7 +5,7 @@ import { FECHAMENTO, lerDoNavegador, type Mensagem, type MensagemDaSala, VERSAO 
 import { PRAZO_DE_VOLTA_MS, podeVoltar, type Registro } from '../regras/retorno';
 import { entrar, MAXIMO_NA_SALA, retomar, type Sala as Retrato, sair, trocarApelido } from '../regras/sala';
 import { podeSinalizar } from '../regras/sinais';
-import { assistir, parar, transmitir, visaoPara } from '../regras/transmissao';
+import { assistir, mudarEstado, parar, transmitir, visaoPara } from '../regras/transmissao';
 import { type Anexo, lerAnexo, ligacoes, limitesDe, paradas, salaDe } from './presenca';
 
 const ESQUEMA = 2; // 2: a tabela `retorno`
@@ -78,6 +78,9 @@ export class Sala extends DurableObject<Ambiente> {
         this.publicar(antes, sala);
         break;
       }
+      case 'estado':
+        this.publicar(antes, mudarEstado(antes, id, mensagem.estado));
+        break;
       case 'parar':
         this.publicar(antes, parar(antes, id));
         break;

@@ -58,7 +58,8 @@ describe('com os tempos de verdade', () => {
     kaio.enviar({ tipo: 'transmitir', som: false });
     expect((await kaio.visao((v) => v.voce.noAr)).transmissoes).toEqual([]);
     const vista = await nina.visao((v) => v.transmissoes.length === 1);
-    expect(vista.transmissoes).toEqual([{ id: kaio.id, apelido: 'Kaio', desde: expect.any(Number), som: false }]);
+    const noAr = { desde: expect.any(Number), som: false, estado: 'normal' };
+    expect(vista.transmissoes).toEqual([{ id: kaio.id, apelido: 'Kaio', ...noAr }]);
 
     nina.enviar({ tipo: 'transmitir', som: false });
     expect(await nina.ate((m) => m.tipo === 'recusa')).toEqual({ tipo: 'recusa', motivo: 'celular' });
@@ -112,12 +113,12 @@ describe('com os tempos de verdade', () => {
     expect(fila[0]?.mensagens).toEqual([{ tipo: 'cheia', max: 10 }]);
 
     const sobra = await ligar(endereco);
-    sobra.enviar({ tipo: 'entrar', versao: 1, apelido: 'p21', aparelho: 'pc' });
+    sobra.enviar({ tipo: 'entrar', versao: 2, apelido: 'p21', aparelho: 'pc' });
     expect(await sobra.fechamento).toBe(4009);
   });
 
   test('mensagem inválida fecha com 4000 e versão antiga com 4001', async () => {
-    const entrada = { tipo: 'entrar', versao: 1, apelido: 'x', aparelho: 'pc' };
+    const entrada = { tipo: 'entrar', versao: 2, apelido: 'x', aparelho: 'pc' };
     const invalidas = [
       'isto não é JSON',
       new Uint8Array([1, 2, 3]),
@@ -376,7 +377,7 @@ describe('quem cai volta como a mesma pessoa', () => {
   test('o que o socket velho ainda manda, e o fechamento dele, não derrubam o novo', async () => {
     const nina = await comChave('Nina');
     const velho = await ligarCru(endereco);
-    velho.mandar({ tipo: 'entrar', versao: 1, apelido: 'Kaio', aparelho: 'pc' });
+    velho.mandar({ tipo: 'entrar', versao: 2, apelido: 'Kaio', aparelho: 'pc' });
     await velho.ate('"chave":"');
     velho.mandar({ tipo: 'transmitir', som: false });
     const [transmissao] = (await nina.visao((v) => v.transmissoes.length === 1)).transmissoes;
@@ -445,7 +446,7 @@ describe('quem cai volta como a mesma pessoa', () => {
   test('quem já entrou não troca de identidade, nem com a chave certa de outro', async () => {
     const { kaio, nina } = await cena();
     const leo = await comChave('Léo');
-    leo.enviar({ tipo: 'entrar', versao: 1, apelido: 'Léo', aparelho: 'pc', volta: { id: kaio.id, chave: kaio.chave } });
+    leo.enviar({ tipo: 'entrar', versao: 2, apelido: 'Léo', aparelho: 'pc', volta: { id: kaio.id, chave: kaio.chave } });
     leo.enviar({ tipo: 'apelido', apelido: 'Leozinho' });
     await leo.visao((v) => v.voce.apelido === 'Leozinho');
     expect((await leo.visao()).voce.id).toBe(leo.id);
@@ -455,7 +456,7 @@ describe('quem cai volta como a mesma pessoa', () => {
 
   test('volta mal formada fecha com 4000', async () => {
     const cliente = await ligar(endereco);
-    cliente.enviar({ tipo: 'entrar', versao: 1, apelido: 'x', aparelho: 'pc', volta: { id: 'a' } });
+    cliente.enviar({ tipo: 'entrar', versao: 2, apelido: 'x', aparelho: 'pc', volta: { id: 'a' } });
     expect(await cliente.fechamento).toBe(4000);
   });
 

@@ -83,7 +83,8 @@ describe('sair', () => {
 describe('retomar', () => {
   it('conserva lugar, transmissão e o que se via; só o apelido acompanha', () => {
     const vendo = [{ id: 'p1', conexao: 'c1' }];
-    const sala = cheia(11).map((p) => (p.id === 'p2' ? { ...p, noAr: { desde: 7, som: false }, vendo } : p));
+    const noAr = { desde: 7, som: true, estado: 'espera' as const };
+    const sala = cheia(11).map((p) => (p.id === 'p2' ? { ...p, noAr, vendo } : p));
     const depois = retomar(sala, 'p2', 'Nina');
     expect(achar(depois, 'p2')).toEqual({ ...achar(sala, 'p2'), apelido: 'Nina' });
     expect(achar(depois, 'p1')).toBe(achar(sala, 'p1'));

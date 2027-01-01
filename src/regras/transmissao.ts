@@ -1,5 +1,5 @@
 // Quem transmite, quem vê e o que cada pessoa pode saber. Quem não mudou volta como o mesmo objeto.
-import type { Sala, Vendo, Visao } from './sala';
+import type { EstadoNoAr, Sala, Vendo, Visao } from './sala';
 
 const MAXIMO_DE_VENDO = 4; // o mesmo limite que o protocolo aceita
 
@@ -11,8 +11,16 @@ export function transmitir(sala: Sala, id: string, { som, agora }: { som: boolea
   if (pessoa?.fase !== 'sala') return { sala, recusa: 'fora-da-sala' };
   if (pessoa.aparelho === 'celular') return { sala, recusa: 'celular' };
   if (pessoa.noAr?.som === som) return { sala, recusa: null };
-  const noAr = { desde: pessoa.noAr?.desde ?? agora, som };
+  const noAr = { desde: pessoa.noAr?.desde ?? agora, som, estado: pessoa.noAr?.estado ?? 'normal' };
   return { sala: sala.map((p) => (p === pessoa ? { ...p, noAr } : p)), recusa: null };
+}
+
+// RN-14 e RN-21: só quem está no ar tem imagem para parar.
+export function mudarEstado(sala: Sala, id: string, estado: EstadoNoAr): Sala {
+  const pessoa = sala.find((p) => p.id === id);
+  const noAr = pessoa?.noAr;
+  if (!noAr || noAr.estado === estado) return sala;
+  return sala.map((p) => (p === pessoa ? { ...p, noAr: { ...noAr, estado } } : p));
 }
 
 // RN-13: quem para sai da tela de todos.
@@ -55,7 +63,7 @@ export function visaoPara(sala: Sala, id: string): Visao {
   const transmissoes = sala
     .flatMap((p) =>
       p.fase === 'sala' && p.noAr && p.id !== id
-        ? [{ id: p.id, apelido: p.apelido, desde: p.noAr.desde, som: p.noAr.som }]
+        ? [{ id: p.id, apelido: p.apelido, desde: p.noAr.desde, som: p.noAr.som, estado: p.noAr.estado }]
         : [],
     )
     .sort(porTempo);

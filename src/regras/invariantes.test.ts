@@ -2,11 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { entrar, type Pessoa, type Sala, sair, type Vendo } from './sala';
 import { podeSinalizar } from './sinais';
-import { assistir, parar, transmitir, visaoPara } from './transmissao';
+import { assistir, mudarEstado, parar, transmitir, visaoPara } from './transmissao';
 
 const SEMENTE = 20261231;
 const SEQUENCIAS = 2000;
 const CONEXOES = ['c1', 'c2', 'c3'];
+const ESTADOS = ['normal', 'parada', 'espera'] as const;
 const IDS = Array.from({ length: 23 }, (_, i) => `p${i}`); // 20 cabem; os outros batem na porta
 
 // mulberry32: a mesma semente dá as mesmas sequências.
@@ -34,7 +35,11 @@ function quebras(sala: Sala): string[] {
     for (const v of p.vendo) {
       if (v.id === p.id || !pessoas.get(v.id)?.noAr) achadas.push(`${p.id} assiste a quem não pode: ${v.id}`);
     }
-    const { plateia } = visaoPara(sala, p.id);
+    const { plateia, transmissoes } = visaoPara(sala, p.id);
+    for (const t of transmissoes) {
+      const noAr = pessoas.get(t.id)?.noAr;
+      if (t.som !== noAr?.som || t.estado !== noAr.estado) achadas.push(`${p.id} vê errado o som ou o estado de ${t.id}`);
+    }
     if (!p.noAr && plateia.length) achadas.push(`${p.id} não transmite e recebeu plateia`);
   }
   const conhecidos = [...pessoas.keys(), 'nada'];
@@ -64,7 +69,7 @@ describe('invariantes', () => {
       entrar(sala, { id, apelido: id, aparelho: ate(5) ? 'pc' : 'celular', agora: ++relogio }).sala;
 
     // Quantas vezes cada situação apareceu: sem isso o teste poderia passar sem exercitar nada.
-    const vistos = { fila: 0, plateia: 0, mutuo: 0 };
+    const vistos = { fila: 0, plateia: 0, mutuo: 0, espera: 0 };
 
     for (let n = 0; n < SEQUENCIAS; n++) {
       let sala: Sala = IDS.slice(0, ate(IDS.length + 1)).reduce(chegar, [] as Sala);
@@ -73,10 +78,11 @@ describe('invariantes', () => {
         const alguem = () => (sala.length && ate(8) ? um(sala).id : um(IDS));
         const noAr = () => sala.filter((p) => p.noAr).map((p) => p.id);
         const id = alguem();
-        const acao = ate(10);
+        const acao = ate(11);
         if (acao === 0) sala = chegar(sala, um(IDS));
         else if (acao === 1) sala = sair(sala, id);
-        else if (acao <= 4) sala = transmitir(sala, id, { som: false, agora: ++relogio }).sala;
+        else if (acao <= 4) sala = transmitir(sala, id, { som: ate(2) === 0, agora: ++relogio }).sala;
+        else if (acao === 10) sala = mudarEstado(sala, noAr().length && ate(4) ? um(noAr()) : id, um(ESTADOS));
         else if (acao === 5) sala = parar(sala, id);
         else {
           const pedido: Vendo[] = Array.from({ length: ate(7) }, () => ({
@@ -89,6 +95,7 @@ describe('invariantes', () => {
         if (achadas.length) expect(achadas, `sequência ${n}, passo ${passo}`).toEqual([]);
       }
       if (sala.some((p) => p.fase === 'fila')) vistos.fila++;
+      if (sala.some((p) => p.noAr && p.noAr.estado !== 'normal')) vistos.espera++;
       if (sala.some((p) => p.noAr && visaoPara(sala, p.id).plateia.length)) vistos.plateia++;
       if (sala.some((p) => p.noAr && p.vendo.some((v) => sala.find((o) => o.id === v.id)?.vendo.some((w) => w.id === p.id))))
         vistos.mutuo++;
@@ -97,5 +104,6 @@ describe('invariantes', () => {
     expect(vistos.fila).toBeGreaterThan(100);
     expect(vistos.plateia).toBeGreaterThan(100);
     expect(vistos.mutuo).toBeGreaterThan(10);
+    expect(vistos.espera).toBeGreaterThan(100);
   }, 60_000);
 });
