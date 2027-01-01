@@ -95,6 +95,29 @@ describe('o vídeo da sala', () => {
     expect(vendo()).toEqual(['ana']);
   });
 
+  test('a própria tela grande não pede nada; clicar no que já via volta como estava', () => {
+    const { video, vendo } = montar();
+    video.mensagem(sala(['ana', 'bia'], { noAr: true }));
+    video.junto('bia');
+    expect(video.grande()).toBe(false);
+    video.maior();
+    expect(video.grande()).toBe(true);
+    expect(vendo()).toEqual([]);
+    video.ver('bia');
+    expect(vendo()).toEqual(['ana', 'bia']);
+    video.maior();
+    video.menor();
+    expect(vendo()).toEqual(['ana', 'bia']);
+  });
+
+  test('sozinho no ar já fica grande; fora do ar, nunca', () => {
+    const { video } = montar();
+    video.mensagem(sala([], { noAr: true }));
+    expect(video.grande()).toBe(true);
+    video.mensagem(sala([]));
+    expect(video.grande()).toBe(false);
+  });
+
   test('voltou à sala com id novo: as conexões são refeitas e pedidas de novo', () => {
     const { video, enviadas, conexoes, abertas } = montar();
     video.mensagem(sala(['ana']));

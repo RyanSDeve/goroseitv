@@ -1,5 +1,18 @@
 // O vídeo da sala: junta os dois lados com a escolha do que ver. Só uma visão nova abre ou fecha conexões.
-import { atualizar, type Escolha, esconder, INICIAL, junto, mostrar, pedido, tirar, ver } from '../../regras/escolha';
+import {
+  atualizar,
+  type Escolha,
+  esconder,
+  INICIAL,
+  junto,
+  maior,
+  menor,
+  mostrar,
+  pedido,
+  propriaGrande,
+  tirar,
+  ver,
+} from '../../regras/escolha';
 import type { MensagemDaSala } from '../../regras/protocolo';
 import type { Visao } from '../../regras/sala';
 import { aoEsconder, criarEspectador, type OpcoesDoEspectador } from './espectador';
@@ -61,7 +74,12 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
       conferir();
     },
     transmitindo: () => transmissor.ativo(),
-    ver: (id: string) => escolher(ver(escolha, id)),
+    // Com a própria tela grande, clicar no que já via volta como estava (RN-16).
+    ver: (id: string) => escolher(propriaGrande(escolha) && escolha.vistas.includes(id) ? menor(escolha) : ver(escolha, id)),
+    maior: () => escolher(maior(escolha)),
+    menor: () => escolher(menor(escolha)),
+    grande: () => propriaGrande(escolha),
+    minha: () => transmissor.midia(),
     junto: (id: string) => escolher(junto(escolha, id)),
     tirar: (id: string) => escolher(tirar(escolha, id)),
     tentarDeNovo: (id: string) => espectador.tentarDeNovo(id),

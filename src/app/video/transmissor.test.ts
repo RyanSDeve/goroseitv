@@ -20,6 +20,7 @@ function fonteDeTeste() {
 }
 
 function montar(teto?: number) {
+  const aoMudar = vi.fn();
   const enviadas: Mensagem[] = [];
   const conexoes: ConexaoDeTeste[] = [];
   const transmissor = criarTransmissor({
@@ -31,8 +32,9 @@ function montar(teto?: number) {
     },
     codecs: () => CODECS as never,
     teto,
+    aoMudar,
   });
-  return { transmissor, enviadas, conexoes };
+  return { transmissor, enviadas, conexoes, aoMudar };
 }
 
 const ana = { id: 'ana', conexao: 'c1' };
@@ -163,5 +165,15 @@ describe('quem transmite', () => {
     expect(fonte.parar).toHaveBeenCalled();
     expect(transmissor.ativo()).toBe(false);
     expect(enviadas).toEqual([]);
+  });
+
+  test('a própria imagem existe só no ar, e parar avisa a tela, também pelo fim da faixa', async () => {
+    const { transmissor, trilha, aoMudar } = await noAr();
+    expect(transmissor.midia()?.getVideoTracks()).toEqual([trilha]);
+    trilha.dispatchEvent(new Event('ended'));
+    expect(transmissor.midia()).toBeNull();
+    expect(aoMudar).toHaveBeenCalledOnce();
+    transmissor.parar();
+    expect(aoMudar).toHaveBeenCalledOnce(); // já estava fora
   });
 });

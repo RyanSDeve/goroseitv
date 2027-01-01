@@ -305,6 +305,97 @@ describe('antes de transmitir', () => {
   });
 });
 
+describe('você no ar', () => {
+  // Já viu o aviso: o botão da sala pede a janela direto.
+  async function noAr(apelido: string, jogo: Jogo): Promise<Aba> {
+    const aba = await comTelaDeMentira(jogo);
+    await aba.page.addInitScript(() => localStorage.setItem('goroseitv.visto', '1'));
+    await pessoa(apelido, aba);
+    await botao(aba, 'Transmitir').click();
+    await expect.poll(() => botao(aba, 'Parar').count()).toBe(1);
+    return aba;
+  }
+  const abertas = (aba: Aba) =>
+    aba.enviadas.map(String).filter((m) => m.startsWith('{"tipo":"assistir"')).at(-1) ?? '{"vendo":[]}';
+
+  test('sozinho, a própria tela fica grande; a plateia só aparece para quem transmite, no ponteiro', async () => {
+    const kaio = await noAr('Kaio', 'moba');
+    await naTela(kaio, 'moba');
+    expect(await titulos(kaio)).toEqual(['Sua tela']);
+    expect(await kaio.page.getByText('Você está no ar').isVisible()).toBe(true);
+    expect(await botao(kaio, 'Transmitir').count()).toBe(0);
+    expect(await botao(kaio, '0 assistindo').count()).toBe(1);
+    // "Sem som" informa; não é botão.
+    expect(await kaio.page.locator('.baloes').getByText('Sem som').count()).toBe(1);
+    expect(await botao(kaio, 'Sem som').count()).toBe(0);
+
+    const leo = await pessoa('Leo');
+    const bia = await pessoa('Bia');
+    await naTela(leo, 'moba');
+    await expect.poll(() => botao(kaio, '2 assistindo').count()).toBe(1);
+    const lista = kaio.page.getByRole('tooltip');
+    await kaio.page.mouse.move(100, 200);
+    await expect.poll(() => lista.isVisible()).toBe(false);
+    await botao(kaio, '2 assistindo').hover();
+    await expect.poll(() => lista.isVisible()).toBe(true);
+    expect(await lista.locator('.pessoa').allTextContents()).toEqual(['Leo', 'Bia']);
+    // Com o balão aberto, os controles não somem.
+    await new Promise((pronto) => setTimeout(pronto, 3500));
+    expect(await kaio.page.locator('.m-tela.quieto').count()).toBe(0);
+    await kaio.page.mouse.move(100, 200);
+    await expect.poll(() => kaio.page.locator('.m-tela.quieto').count(), { timeout: 5000 }).toBe(1);
+
+    // Quem assiste não tem balão nem vê quem mais está ali.
+    for (const aba of [leo, bia]) {
+      expect(await aba.page.locator('.baloes, [role=tooltip]').count()).toBe(0);
+      expect(await aba.page.getByText(/assistindo/i).count()).toBe(0);
+      expect(await botao(aba, 'Parar').count()).toBe(0);
+    }
+    expect(await leo.page.getByText('Bia').count()).toBe(0);
+    for (const aba of [kaio, leo, bia]) expect(aba.erros).toEqual([]);
+  });
+
+  test('vendo um amigo, a própria tela é miniatura; um clique a deixa grande e outro volta', async () => {
+    await transmissor('Nina', 'tiro');
+    const kaio = await noAr('Kaio', 'moba');
+    await naTela(kaio, 'tiro');
+    expect(await titulos(kaio)).toEqual(['Nina']);
+    const mini = kaio.page.locator('.mini video');
+    await expect.poll(async () => jogoDaCor(await mini.evaluate(cor))).toBe('moba'); // a própria, ao vivo
+
+    await botao(kaio, 'Sua tela').click();
+    await naTela(kaio, 'moba');
+    expect(await titulos(kaio)).toEqual(['Sua tela']);
+    // A outra vira miniatura parada, e nada dela é pedido (RN-04).
+    expect(abertas(kaio)).toContain('"vendo":[]');
+    expect(jogoDaCor(await kaio.page.locator('.mini canvas').evaluate(cor))).toBe('tiro');
+
+    await botao(kaio, 'Ver Nina').click();
+    await naTela(kaio, 'tiro');
+    expect(kaio.erros).toEqual([]);
+  });
+
+  test('parar, ou o "Parar de compartilhar" do navegador, mostra que saiu e deixa voltar', async () => {
+    const kaio = await noAr('Kaio', 'moba');
+    const leo = await pessoa('Leo');
+    await naTela(leo, 'moba');
+
+    await botao(kaio, 'Parar').click();
+    await aparece(kaio, 'Você saiu do ar').toBe(true);
+    await aparece(leo, 'Ninguém no ar').toBe(true);
+    await botao(kaio, 'Transmitir de novo').click();
+    await naTela(leo, 'moba');
+    await expect.poll(() => botao(kaio, 'Parar').count()).toBe(1);
+
+    await kaio.page.evaluate(() => (window as never as { __faixa: EventTarget }).__faixa.dispatchEvent(new Event('ended')));
+    await aparece(kaio, 'Você saiu do ar').toBe(true);
+    await aparece(leo, 'Ninguém no ar').toBe(true);
+    await botao(kaio, 'Voltar à sala').click();
+    await aparece(kaio, 'Ninguém no ar').toBe(true);
+    expect(kaio.erros).toEqual([]);
+  });
+});
+
 // As cenas do demo, com os cinco nomes, no PC e na tela estreita.
 describe('cenas de quem assiste', () => {
   // Nenhuma imagem é cortada: cada vídeo com quadro, contido, e dentro da janela.
@@ -330,6 +421,39 @@ describe('cenas de quem assiste', () => {
       await expect.poll(() => inteiros(aba)).toEqual(Array(quantos).fill(true));
       expect((await titulos(aba))[0]).toBe(nome);
       expect(await aba.page.locator('.palco .nome, h2.nome').first().getAttribute('title')).toBe(nome);
+    });
+  });
+});
+
+describe('cenas de quem está no ar', () => {
+  test.each([
+    ['noar', 'Nome'],
+    ['noar-so', 'Sua tela'],
+  ])('%s: balões, e a lista de quem assiste cabe na janela', async (cena) => {
+    await conferirCena(endereco, cena, async (aba, nome) => {
+      await expect.poll(() => videos(aba).evaluateAll((v) => (v as HTMLVideoElement[]).map((x) => x.videoWidth > 0))).toEqual([true]);
+      expect((await titulos(aba))[0]).toBe(cena === 'noar' ? nome : 'Sua tela');
+      const quantos = cena === 'noar' ? '2 assistindo' : '0 assistindo';
+      await botao(aba, quantos).hover();
+      const lista = aba.page.getByRole('tooltip');
+      await expect.poll(() => lista.isVisible()).toBe(true);
+      await expect
+        .poll(() =>
+          lista.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left >= 0 && r.right <= innerWidth && r.top >= 0;
+          }),
+        )
+        .toBe(true);
+      await aba.page.screenshot({ path: `${PRINTS}/${cena}-quem-${aba.page.viewportSize()?.width}.png` });
+      await aba.page.mouse.move(2, 2);
+      await expect.poll(() => lista.isVisible(), nome).toBe(false);
+    });
+  });
+
+  test('saiu', async () => {
+    await conferirCena(endereco, 'saiu', async (aba) => {
+      await aparece(aba, 'Você saiu do ar').toBe(true);
     });
   });
 });

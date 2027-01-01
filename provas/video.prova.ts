@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
-import { CORES, FAIXA, type Jogo } from '../src/app/demo/fonte-falsa';
+import { FAIXA, type Jogo } from '../src/app/demo/fonte-falsa';
 import { type Aba, fecharAbas, fecharChrome, jogoDaCor, novaAba } from './navegador';
 
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-video-'));

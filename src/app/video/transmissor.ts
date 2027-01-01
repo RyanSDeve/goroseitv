@@ -14,6 +14,7 @@ export interface OpcoesDoTransmissor {
   criarConexao: () => RTCPeerConnection;
   codecs?: () => RTCRtpCodec[];
   teto?: number; // bits por segundo, por espectador
+  aoMudar?: () => void; // saiu do ar
 }
 
 interface Envio extends Vendo {
@@ -39,6 +40,7 @@ function manterTamanho(sender: RTCRtpSender): void {
 export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
   const { teto = TETO_BPS, codecs = () => RTCRtpSender.getCapabilities('video')?.codecs ?? [] } = opcoes;
   let fonte: Fonte | null = null;
+  let propria: MediaStream | null = null;
   let trilha: MediaStreamTrack | null = null;
   let envios: Envio[] = [];
 
@@ -77,8 +79,11 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
     fonte?.parar();
     fonte = null;
     trilha = null;
+    propria = null;
     fechar(envios);
-    if (estava) opcoes.enviar({ tipo: 'parar' });
+    if (!estava) return;
+    opcoes.enviar({ tipo: 'parar' });
+    opcoes.aoMudar?.();
   }
 
   return {
@@ -101,6 +106,7 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
         return false;
       }
       trilha = video;
+      propria = midia;
       video.contentHint = 'motion';
       // O "Parar de compartilhar" do navegador vale o mesmo que Parar.
       video.addEventListener('ended', () => {
@@ -127,6 +133,7 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
       }
     },
     ativo: (): boolean => trilha !== null,
+    midia: (): MediaStream | null => propria,
     envios: () => envios.map(({ id, conexao, par }) => ({ id, conexao, pc: par.pc })),
   };
 }

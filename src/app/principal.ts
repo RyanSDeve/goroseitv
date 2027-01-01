@@ -35,10 +35,12 @@ function entrarNaSala(apelido: string): void {
       ligacao.trocarApelido(novo);
     },
   };
-  const tela = telaDaSala(raiz, eu, video);
+  let plateia: readonly string[] = []; // quem assiste a esta pessoa
+  const tela = telaDaSala(raiz, eu, video, () => plateia);
   const ligacao = conectar({
     apelido,
     aoMensagem: (mensagem) => {
+      if (mensagem.tipo === 'sala') plateia = mensagem.visao.plateia.map((p) => p.apelido);
       video.mensagem(mensagem);
       if (mensagem.tipo === 'cheia') tela.mostrar('cheia');
       else if (mensagem.tipo === 'sala') tela.mostrar('dentro');

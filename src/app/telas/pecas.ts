@@ -11,6 +11,9 @@ const DESENHOS = {
   cheia: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   mais: '<path d="M12 5v14M5 12h14"/>',
+  mudo: '<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
+  gente: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18.5 14.5c2 .8 3 2.7 3.3 5.5"/>',
+  parar: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
 };
 
 export const ic = (nome: keyof typeof DESENHOS): string =>

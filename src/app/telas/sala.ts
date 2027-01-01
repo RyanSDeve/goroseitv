@@ -3,6 +3,7 @@ import type { Video } from '../video/video';
 import type { Eu } from './apelido';
 import { assistir } from './assistir';
 import { cheia } from './cheia';
+import { saiu } from './noar';
 import { avisar, celular, toast } from './pecas';
 import { abrindo, vazia } from './vazia';
 import { antes, jaViu, marcarVisto } from './antes';
@@ -10,16 +11,17 @@ import { telaDoNavegador } from '../video/fonte';
 
 // `dentro`: a sala respondeu e há lugar.
 export type Lugar = 'abrindo' | 'dentro' | 'cheia' | 'sem-fila';
-type Nome = Exclude<Lugar, 'dentro'> | 'vazia' | 'assistir' | 'antes';
+type Nome = Exclude<Lugar, 'dentro'> | 'vazia' | 'assistir' | 'antes' | 'saiu';
 
-export function telaDaSala(raiz: HTMLElement, eu: Eu, video: Video) {
+export function telaDaSala(raiz: HTMLElement, eu: Eu, video: Video, plateia: () => readonly string[]) {
   let lugar: Lugar = 'abrindo';
   let aviso: string | null = null;
   let nome: Nome | null = null;
   let tela: HTMLElement;
   let noAr: ReturnType<typeof assistir> | null = null;
 
-  let cobrindo: 'antes' | null = null; // uma tela por cima da sala
+  let cobrindo: 'antes' | 'saiu' | null = null; // uma tela por cima da sala
+  let estavaNoAr = false;
 
   function cobrir(com: typeof cobrindo): void {
     cobrindo = com;
@@ -41,10 +43,11 @@ export function telaDaSala(raiz: HTMLElement, eu: Eu, video: Video) {
     noAr?.soltar();
     noAr = null;
     if (qual === 'assistir') {
-      const { ver, junto, tirar, tentarDeNovo } = video;
-      noAr = assistir(raiz, eu, { ver, junto, tirar, tentarDeNovo, transmitir: pedirTransmissao });
+      const { ver, junto, tirar, tentarDeNovo, parar, maior } = video;
+      noAr = assistir(raiz, eu, { ver, junto, tirar, tentarDeNovo, parar, maior, transmitir: pedirTransmissao });
       tela = noAr.tela;
     } else if (qual === 'vazia') tela = vazia(raiz, eu, pedirTransmissao);
+    else if (qual === 'saiu') tela = saiu(raiz, eu, { aoVoltar: () => cobrir(null), aoTransmitir: capturar });
     else if (qual === 'antes') {
       tela = antes(raiz, {
         aoCancelar: () => cobrir(null),
@@ -59,10 +62,28 @@ export function telaDaSala(raiz: HTMLElement, eu: Eu, video: Video) {
   }
 
   function desenhar(refazer = false): void {
-    const qual = lugar !== 'dentro' ? lugar : (cobrindo ?? (video.transmissoes().length ? 'assistir' : 'vazia'));
+    const transmitindo = video.transmitindo();
+    // Saiu do ar, pelo Parar ou pelo navegador.
+    if (estavaNoAr && !transmitindo) {
+      estavaNoAr = false;
+      if (lugar === 'dentro') {
+        cobrir('saiu');
+        return;
+      }
+    }
+    estavaNoAr = transmitindo;
+    const temImagem = transmitindo || video.transmissoes().length > 0;
+    const qual = lugar !== 'dentro' ? lugar : (cobrindo ?? (temImagem ? 'assistir' : 'vazia'));
     if (qual !== nome || (refazer && !noAr)) montarTela(qual);
     nome = qual;
-    noAr?.desenhar({ transmissoes: video.transmissoes(), vistas: video.vistas() });
+    noAr?.desenhar({
+      transmissoes: video.transmissoes(),
+      vistas: video.vistas(),
+      // Sem nenhum outro vídeo, a própria tela é o que há para ver.
+      noAr: transmitindo
+        ? { midia: video.minha(), plateia: plateia(), grande: video.grande() || video.vistas().length === 0 }
+        : null,
+    });
     avisar(tela, aviso);
   }
 

@@ -2,6 +2,7 @@
 // A tela fica de pé enquanto durar: o <video> de cada pessoa nunca é recriado, senão a imagem pisca.
 import type { EstadoDaVista } from '../video/espectador';
 import { botaoDeApelido, type Eu } from './apelido';
+import { baloes, MARCA_NO_AR } from './noar';
 import { achar, celular, copiarLink, encolher, ic, MARCA, montar } from './pecas';
 
 export interface Transmissao {
@@ -19,6 +20,13 @@ export interface Vista {
 export interface Quadro {
   transmissoes: readonly Transmissao[]; // dos outros, da mais antiga à mais nova
   vistas: readonly Vista[];
+  noAr?: NoAr | null;
+}
+
+export interface NoAr {
+  midia: MediaStream | null;
+  plateia: readonly string[]; // os apelidos de quem assiste
+  grande: boolean; // a própria tela ocupa tudo
 }
 
 export interface Acoes {
@@ -27,9 +35,13 @@ export interface Acoes {
   tirar: (id: string) => void;
   tentarDeNovo: (id: string) => void;
   transmitir?: () => void; // sem isto, esta pessoa só assiste
+  parar?: () => void;
+  maior?: () => void; // a própria tela grande
 }
 
 const MAXIMO_DE_VISTAS = 4;
+const EU = 'eu'; // a própria tela; os ids da sala são sorteados
+const SUA_TELA = 'Sua tela';
 const LARGURA_DO_QUADRO = 344; // o dobro da miniatura
 const GUARDAR_MS = 2000;
 const PARADO_MS = 2500;
@@ -114,6 +126,37 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
   const minis = achar(tela, '.minis');
   const figuras = new Map<string, Figura>();
   const miniaturas = new Map<string, HTMLElement>();
+  const transmitir = tela.querySelector('[data-a=transmitir]');
+  const copiar = achar(tela, '[data-a=copiar]');
+  // O que é de quem transmite só entra no documento enquanto está no ar.
+  let meu: { marca: Element; controles: ReturnType<typeof baloes>; figura: Figura; mini: HTMLElement } | null = null;
+
+  function noAr() {
+    if (meu) return meu;
+    const marca = document.createElement('div');
+    marca.innerHTML = MARCA_NO_AR;
+    const figura = novaFigura(EU);
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+    mini.innerHTML = `<button type="button" class="ver" data-a="maior" aria-label="${SUA_TELA}"><video autoplay playsinline></video><span>${SUA_TELA}</span></button>`;
+    achar<HTMLVideoElement>(mini, 'video').muted = true;
+    meu = { marca: marca.firstElementChild as Element, controles: baloes(), figura, mini };
+    copiar.before(meu.marca);
+    transmitir?.remove();
+    tela.append(meu.controles.no);
+    return meu;
+  }
+
+  function foraDoAr(): void {
+    meu?.marca.remove();
+    meu?.controles.no.remove();
+    meu = null;
+    if (transmitir && !transmitir.isConnected) copiar.after(transmitir);
+  }
+
+  const ligarVideo = (video: HTMLVideoElement, midia: MediaStream | null) => {
+    if (video.srcObject !== midia) video.srcObject = midia;
+  };
 
   const guardarTodos = () => {
     for (const [id, { video }] of figuras) guardar(id, video);
@@ -124,7 +167,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     const item = figuras.get(vista.id) ?? novaFigura(vista.id);
     figuras.set(vista.id, item);
     const { figura, video, sobre } = item;
-    if (video.srcObject !== vista.midia) video.srcObject = vista.midia;
+    ligarVideo(video, vista.midia);
     const falhou = vista.estado === 'falhou';
     figura.classList.toggle('falha', falhou);
     if (mudou(sobre, JSON.stringify([varios, falhou, dele.apelido, dele.som]))) {
@@ -139,11 +182,12 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
   }
 
   // Com um vídeo só, o nome de quem transmite é o título do filme.
-  function tituloDe(dele: Transmissao | undefined): void {
-    if (!mudou(titulo, JSON.stringify(dele ? [dele.id, dele.apelido, dele.som] : null))) return;
-    titulo.innerHTML = dele
-      ? `<div class="ctl">${acao('cheia', 'cheia', 'Tela cheia')}</div><div class="linha"><h2 class="nome"></h2>${dele.som ? '' : SEM_SOM}</div>`
-      : '';
+  function tituloDe(dele: Transmissao | undefined, eNoAr: boolean): void {
+    if (!mudou(titulo, JSON.stringify(dele ? [dele.id, dele.apelido, dele.som, eNoAr] : null))) return;
+    // No ar, os controles de baixo são os balões; o título fica só com o nome.
+    const ctl = eNoAr ? '' : `<div class="ctl">${acao('cheia', 'cheia', 'Tela cheia')}</div>`;
+    const aviso = !dele || dele.som || dele.id === EU ? '' : SEM_SOM;
+    titulo.innerHTML = dele ? `${ctl}<div class="linha"><h2 class="nome"></h2>${aviso}</div>` : '';
     titulo.dataset.id = dele?.id ?? '';
     if (dele) escrever(achar(titulo, '.nome'), dele.apelido);
   }
@@ -186,6 +230,8 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     else if (a === 'junto') acoes.junto(id);
     else if (a === 'tirar') acoes.tirar(id);
     else if (a === 'denovo') acoes.tentarDeNovo(id);
+    else if (a === 'parar') acoes.parar?.();
+    else if (a === 'maior') acoes.maior?.();
     else if (a === 'cheia') {
       const figura = figuras.get(id);
       if (figura) telaCheia(figura);
@@ -223,29 +269,43 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
 
   return {
     tela,
-    desenhar({ transmissoes, vistas }: Quadro): void {
+    desenhar({ transmissoes, vistas, noAr: estado = null }: Quadro): void {
       tela.classList.toggle('cel', celular.matches);
+      tela.classList.toggle('V', estado !== null);
+      tela.classList.toggle('V1', estado !== null);
+      if (!estado) foraDoAr();
       const deQuem = (id: string) => transmissoes.find((t) => t.id === id);
-      const noPalco = vistas.flatMap((v) => {
-        const dele = deQuem(v.id);
-        return dele ? [{ vista: v, dele }] : [];
-      });
+      const noPalco = estado?.grande
+        ? []
+        : vistas.flatMap((v) => {
+            const dele = deQuem(v.id);
+            return dele ? [{ vista: v, dele }] : [];
+          });
       const varios = noPalco.length > 1;
+      const naPalco = noPalco.map(({ vista, dele }) => figuraDe(vista, dele, varios));
 
-      ordenar(
-        palco,
-        noPalco.map(({ vista, dele }) => figuraDe(vista, dele, varios)),
-      );
-      palco.className = `palco n${noPalco.length}`;
+      let sozinho = varios ? undefined : noPalco[0]?.dele;
+      let propria: HTMLElement | null = null;
+      if (estado) {
+        const { controles, figura, mini } = noAr();
+        controles.desenhar(estado.plateia);
+        ligarVideo(figura.video, estado.grande ? estado.midia : null);
+        ligarVideo(achar(mini, 'video'), estado.grande ? null : estado.midia);
+        if (estado.grande) {
+          naPalco.push(figura.figura);
+          sozinho = { id: EU, apelido: SUA_TELA, som: false };
+        } else propria = mini;
+      }
+
+      ordenar(palco, naPalco);
+      palco.className = `palco n${naPalco.length}`;
       for (const id of figuras.keys()) if (!noPalco.some((p) => p.vista.id === id)) figuras.delete(id);
-      tituloDe(varios ? undefined : noPalco[0]?.dele);
+      tituloDe(sozinho, estado !== null);
 
       for (const id of ultimos.keys()) if (!deQuem(id)) ultimos.delete(id);
       const fora = transmissoes.filter((t) => !noPalco.some((p) => p.vista.id === t.id));
-      ordenar(
-        minis,
-        fora.map((t) => miniDe(t, noPalco.length < MAXIMO_DE_VISTAS)),
-      );
+      const dosOutros = fora.map((t) => miniDe(t, noPalco.length < MAXIMO_DE_VISTAS));
+      ordenar(minis, propria ? [propria, ...dosOutros] : dosOutros);
       ajustar();
     },
     soltar(): void {
