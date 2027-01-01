@@ -8,6 +8,9 @@ export const MARCA = '<div class="marca"><i class="figs"></i><b>goroseitv</b></d
 const DESENHOS = {
   link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
   tela: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 13V7.5M9.5 9.5 12 7l2.5 2.5"/>',
+  cheia: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
 };
 
 export const ic = (nome: keyof typeof DESENHOS): string =>

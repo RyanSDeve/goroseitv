@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
 import { CORES, FAIXA, type Jogo } from '../src/app/demo/fonte-falsa';
-import { type Aba, fecharAbas, fecharChrome, novaAba } from './navegador';
+import { type Aba, fecharAbas, fecharChrome, jogoDaCor, novaAba } from './navegador';
 
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-video-'));
 let endereco: string;
@@ -90,17 +90,6 @@ const olhar = (aba: Aba) =>
       }),
     FAIXA,
   );
-
-// O jogo cuja cor mais se parece com a lida; a compressão muda um pouco os valores.
-function jogoDaCor(cor: number[]): string {
-  const [nome, distancia] = Object.entries(CORES)
-    .map(([jogo, hex]) => {
-      const alvo = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-      return [jogo, Math.hypot(...alvo.map((v, i) => v - (cor[i] ?? 0)))] as const;
-    })
-    .sort((a, b) => a[1] - b[1])[0] as readonly [string, number];
-  return distancia < 60 ? nome : `nenhum (${cor.join(',')})`;
-}
 
 const pausa = (ms: number) => new Promise((pronto) => setTimeout(pronto, ms));
 

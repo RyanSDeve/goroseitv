@@ -13,6 +13,8 @@ import { guardarApelido, lerApelido } from './apelido-salvo';
 import { conectar } from './rede/conectar';
 import { entrada } from './telas/entrada';
 import { telaDaSala } from './telas/sala';
+import { criarConexao } from './video/comum';
+import { criarVideo } from './video/video';
 
 const raiz = document.getElementById('palco') as HTMLElement;
 
@@ -20,18 +22,26 @@ const SEM_CONEXAO = 'Sem conexão. Tentando voltar…';
 const QUEBROU = 'Algo deu errado. Recarregue a página.';
 
 function entrarNaSala(apelido: string): void {
-  const tela = telaDaSala(raiz, {
+  const video = criarVideo({
+    enviar: (mensagem) => ligacao.enviar(mensagem),
+    criarConexao,
+    documento: document,
+    aoMudar: () => tela.atualizar(),
+  });
+  const eu = {
     apelido,
-    aoTrocar: (novo) => {
+    aoTrocar: (novo: string) => {
       guardarApelido(novo);
       ligacao.trocarApelido(novo);
     },
-  });
+  };
+  const tela = telaDaSala(raiz, eu, video);
   const ligacao = conectar({
     apelido,
     aoMensagem: (mensagem) => {
+      video.mensagem(mensagem);
       if (mensagem.tipo === 'cheia') tela.mostrar('cheia');
-      else if (mensagem.tipo === 'sala') tela.mostrar('vazia'); // os vídeos chegam no bloco 7
+      else if (mensagem.tipo === 'sala') tela.mostrar('dentro');
     },
     aoEstado: (estado, codigo) => {
       if (estado === 'ligada') tela.aviso(null);
@@ -39,6 +49,7 @@ function entrarNaSala(apelido: string): void {
       else if (codigo === FECHAMENTO.semLugar) tela.mostrar('sem-fila');
       else tela.cair(QUEBROU);
     },
+    transmitindo: video.transmitindo,
   });
 }
 

@@ -1,5 +1,8 @@
 // O Chrome instalado, sem janela, com um contexto (perfil temporário e vazio) para cada pessoa.
+import { mkdirSync } from 'node:fs';
 import { type Browser, type BrowserContext, chromium, type Page } from 'playwright-core';
+import { expect } from 'vitest';
+import { CORES } from '../src/app/demo/fonte-falsa';
 
 export const PC = { width: 1280, height: 720 };
 export const CELULAR = { width: 390, height: 844 };
@@ -44,11 +47,22 @@ export async function fecharChrome() {
   chrome = undefined;
 }
 
+// O jogo inventado cuja cor mais se parece com a lida; a compressão muda um pouco os valores.
+export function jogoDaCor(cor: number[]): string {
+  const [nome, distancia] = Object.entries(CORES)
+    .map(([jogo, hex]) => {
+      const alvo = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+      return [jogo, Math.hypot(...alvo.map((v, i) => v - (cor[i] ?? 0)))] as const;
+    })
+    .sort((a, b) => a[1] - b[1])[0] as readonly [string, number];
+  return distancia < 60 ? nome : `nenhum (${cor.join(',')})`;
+}
+
 // Nada rola, nada sai da janela e nenhum texto ou controle cobre outro. O desenho de fundo não conta.
 export async function conferirDesenho(page: Page): Promise<string[]> {
   await page.evaluate(() => document.fonts.ready);
   return page.evaluate(() => {
-    const seletor = '.marca, button, input, h1, p, .campo > span, .placar, .faixa-aviso, .balao';
+    const seletor = '.marca, button, input, h1, h2, p, .campo > span, .placar, .faixa-aviso, .balao, .semsom, .noar, .msg b';
     const itens = [...document.querySelectorAll<HTMLElement>(seletor)]
       .filter((el) => el.checkVisibility())
       .map((el) => ({ el, r: el.getBoundingClientRect(), nome: `${el.tagName}.${el.className}` }));
@@ -60,9 +74,16 @@ export async function conferirDesenho(page: Page): Promise<string[]> {
         falhas.push(`${nome} sai da janela`);
       }
     }
+    // Espremida, a marca vaza da própria caixa e some por baixo dos botões.
+    for (const marca of document.querySelectorAll('.marca')) {
+      if (marca.scrollWidth > marca.clientWidth + 1) falhas.push('a marca está espremida');
+    }
     for (const [i, a] of itens.entries()) {
       for (const b of itens.slice(i + 1)) {
         if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        // O + fica de propósito em cima da própria miniatura.
+        const mini = a.el.closest('.mini');
+        if (mini && mini === b.el.closest('.mini')) continue;
         const largura = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
         const altura = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
         if (largura > 0.5 && altura > 0.5) falhas.push(`${a.nome} cobre ${b.nome}`);
@@ -70,4 +91,31 @@ export async function conferirDesenho(page: Page): Promise<string[]> {
     }
     return falhas;
   });
+}
+
+// Os prints das cenas, para olhar com os olhos. Fora do git.
+export const PRINTS = 'logs/cenas';
+
+export const NOMES = {
+  w: 'W'.repeat(20),
+  jo: 'Jô',
+  emoji: '🎮🔥 Téo 🌽',
+  leo: 'LEOAAAAAAAAAAAO',
+  nina: 'xX_NinaGamer_Xx',
+};
+export const TAMANHOS = { pc: PC, cel: CELULAR };
+
+// Abre a cena com cada nome, nos dois tamanhos, guarda o print e confere o desenho.
+export async function conferirCena(endereco: string, cena: string, olhar: (aba: Aba, nome: string) => Promise<void>) {
+  mkdirSync(PRINTS, { recursive: true });
+  for (const [tamanho, medidas] of Object.entries(TAMANHOS)) {
+    const aba = await novaAba(medidas);
+    for (const [chave, nome] of Object.entries(NOMES)) {
+      await aba.page.goto(`${endereco}/?cena=${cena}&nome=${chave}`);
+      await olhar(aba, nome);
+      expect(await conferirDesenho(aba.page), `${cena} ${chave} ${tamanho}`).toEqual([]);
+      await aba.page.screenshot({ path: `${PRINTS}/${cena}-${chave}-${tamanho}.png`, animations: 'disabled' });
+    }
+    expect(aba.erros).toEqual([]);
+  }
 }

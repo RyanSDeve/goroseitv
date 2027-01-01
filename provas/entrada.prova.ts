@@ -5,11 +5,9 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
 import { entrar, fecharTodos } from './cliente';
-import { type Aba, CELULAR, conferirDesenho, fecharAbas, fecharChrome, novaAba, PC } from './navegador';
+import { type Aba, CELULAR, conferirCena, conferirDesenho, fecharAbas, fecharChrome, novaAba, PC, PRINTS, TAMANHOS } from './navegador';
 
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-entrada-'));
-// Os prints das cenas, para olhar com os olhos. Fora do git.
-const PRINTS = 'logs/cenas';
 let endereco: string;
 let servidor: { pasta: string; porta: number; estado: string; registro: string };
 
@@ -221,37 +219,13 @@ describe('o site', () => {
   });
 });
 
-const NOMES = {
-  w: 'W'.repeat(20),
-  jo: 'Jô',
-  emoji: '🎮🔥 Téo 🌽',
-  leo: 'LEOAAAAAAAAAAAO',
-  nina: 'xX_NinaGamer_Xx',
-};
-const TAMANHOS = { pc: PC, cel: CELULAR };
-
-// Abre a cena com cada nome, nos dois tamanhos, guarda o print e confere o desenho.
-async function conferirCena(cena: string, olhar: (aba: Aba, nome: string) => Promise<void>) {
-  mkdirSync(PRINTS, { recursive: true });
-  for (const [tamanho, medidas] of Object.entries(TAMANHOS)) {
-    const aba = await novaAba(medidas);
-    for (const [chave, nome] of Object.entries(NOMES)) {
-      await aba.page.goto(`${endereco}/?cena=${cena}&nome=${chave}`);
-      await olhar(aba, nome);
-      expect(await conferirDesenho(aba.page), `${cena} ${chave} ${tamanho}`).toEqual([]);
-      await aba.page.screenshot({ path: `${PRINTS}/${cena}-${chave}-${tamanho}.png`, animations: 'disabled' });
-    }
-    expect(aba.erros).toEqual([]);
-  }
-}
-
 describe('o demo, com dados falsos e sem servidor', () => {
   beforeAll(() => levantar('dist/demo'));
   afterAll(parar);
   afterEach(fecharAbas);
 
   test('cena da entrada: o apelido encolhe para caber, sem passar de 28 px', async () => {
-    await conferirCena('entrada', async (aba, nome) => {
+    await conferirCena(endereco, 'entrada', async (aba, nome) => {
       expect(await campo(aba).inputValue()).toBe(nome);
       expect(await campo(aba).getAttribute('title')).toBe(nome);
       await expect
@@ -266,7 +240,7 @@ describe('o demo, com dados falsos e sem servidor', () => {
   });
 
   test('cena de ninguém no ar', async () => {
-    await conferirCena('vazia', async (aba, nome) => {
+    await conferirCena(endereco, 'vazia', async (aba, nome) => {
       await aparece(aba, 'Ninguém no ar').toBe(true);
       expect(await aba.page.locator('.eu span').getAttribute('title')).toBe(nome);
       expect(await aba.page.getByRole('alert').count()).toBe(0);
@@ -287,14 +261,14 @@ describe('o demo, com dados falsos e sem servidor', () => {
   });
 
   test('cena sem conexão', async () => {
-    await conferirCena('queda', async (aba) => {
+    await conferirCena(endereco, 'queda', async (aba) => {
       await aparece(aba, 'Ninguém no ar').toBe(true);
       expect(await aba.page.getByRole('alert').textContent()).toBe(semSala);
     });
   });
 
   test('cena da sala cheia', async () => {
-    await conferirCena('cheia', async (aba) => {
+    await conferirCena(endereco, 'cheia', async (aba) => {
       await aparece(aba, 'Sala cheia').toBe(true);
     });
   });

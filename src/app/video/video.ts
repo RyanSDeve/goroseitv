@@ -8,6 +8,8 @@ import { criarTransmissor, type OpcoesDoTransmissor } from './transmissor';
 
 export type OpcoesDoVideo = OpcoesDoEspectador & OpcoesDoTransmissor & { documento: Document };
 
+export type Video = ReturnType<typeof criarVideo>;
+
 export function criarVideo(opcoes: OpcoesDoVideo) {
   const { aoMudar = () => {} } = opcoes;
   const transmissor = criarTransmissor(opcoes);
