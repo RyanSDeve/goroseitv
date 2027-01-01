@@ -212,7 +212,15 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     figuras.set(vista.id, item);
     const { figura, video, sobre } = item;
     ligarVideo(video, vista.midia);
-    soar(video, vista.midia !== null && vista.id === ultimo.ouvido);
+    // Pausado, o vídeo guarda o último quadro mesmo com a conexão fechada.
+    if (vista.estado === 'voltando') {
+      video.pause();
+      figura.classList.add('voltando');
+    } else {
+      if (figura.classList.contains('voltando')) video.play().catch(() => {});
+      figura.classList.remove('voltando');
+      soar(video, vista.midia !== null && vista.id === ultimo.ouvido);
+    }
     const falhou = vista.estado === 'falhou';
     figura.classList.toggle('falha', falhou);
     if (mudou(sobre, JSON.stringify([varios, falhou, dele.apelido, dele.som, botaoDeSom]))) {

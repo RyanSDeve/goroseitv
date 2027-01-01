@@ -134,8 +134,8 @@ export function criarEspectador(opcoes: OpcoesDoEspectador) {
       anunciar();
       aoMudar();
     }, DESISTIR_DA_VOLTA_MS);
+    aoMudar(); // antes de fechar: a tela segura o último quadro
     esperar(aberta);
-    aoMudar();
   }
 
   function esperar(aberta: Aberta): void {

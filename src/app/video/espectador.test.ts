@@ -247,6 +247,22 @@ describe('quem já viu e perdeu', () => {
     expect(imagem(espectador)).toEqual({ trilha: 'faixa0' });
   });
 
+  // Fechada a conexão, o Chrome pinta o vídeo de preto: a tela precisa segurar o quadro antes.
+  test('a tela é avisada da volta com a conexão ainda aberta', async () => {
+    const pc = new ConexaoDeTeste();
+    const avisos: string[] = [];
+    const espectador = criarEspectador({
+      enviar: () => {},
+      criarConexao: () => pc as unknown as RTCPeerConnection,
+      criarMidia: () => ({}) as MediaStream,
+      aoMudar: () => avisos.push(`${espectador.vistas()[0]?.estado} ${pc.connectionState}`),
+    });
+    espectador.pedir(['ana']);
+    await mostrarQuadro([pc], 0);
+    pc.mudar('failed');
+    expect(avisos.at(-1)).toBe('voltando failed');
+  });
+
   test('tentativa sem quadro em 8 s é trocada por outra', async () => {
     const { conexoes } = await vendo();
     conexoes[0]?.mudar('failed');
