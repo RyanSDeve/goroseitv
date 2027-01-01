@@ -16,3 +16,5 @@
 @media (prefers-reduced-motion: reduce) { .N .telao { animation: none; } }
 .N2:not(.cel) .telao { top: 15vh; height: 55vh; }
 .N2:not(.cel) .plateia { width: min(640px, 84vh); margin-left: calc(min(640px, 84vh) / -2); bottom: calc(min(640px, 84vh) * -.19); }
+/* Celular deitado: o telão e a plateia encolhem para o texto não ficar por baixo. */
+@media (max-height: 500px) { .N2:not(.cel) .telao { top: 70px; height: 200px; left: 40px; right: 40px; } .N2:not(.cel) h1 { font-size: 40px; } .N2:not(.cel) .plateia { width: 144px; margin-left: -72px; bottom: 74px; } }

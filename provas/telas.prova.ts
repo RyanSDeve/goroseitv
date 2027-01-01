@@ -396,6 +396,45 @@ describe('você no ar', () => {
   });
 });
 
+describe('celular só assiste', () => {
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/141.0 Mobile Safari/537.36';
+  const DEITADO = { width: 844, height: 390 };
+  const nadaDeTransmitir = async (aba: Aba) =>
+    expect(await aba.page.evaluate(() => document.body.innerHTML)).not.toMatch(/Transmitir|assistindo|Parar/);
+
+  const telefone = (tamanho: { width: number; height: number }) =>
+    novaAba(tamanho, { userAgent: ANDROID, isMobile: true, hasTouch: true });
+  // Um navegador de mesa sem captura de tela também só assiste.
+  const semCaptura = async (tamanho: { width: number; height: number }) => {
+    const aba = await novaAba(tamanho);
+    await aba.page.addInitScript(() => {
+      delete (MediaDevices.prototype as { getDisplayMedia?: unknown }).getDisplayMedia;
+    });
+    return aba;
+  };
+
+  test.each([
+    ['em pé', telefone, CELULAR],
+    ['deitado', telefone, DEITADO],
+    ['sem captura de tela, no tamanho de PC', semCaptura, PC],
+  ])('%s: nenhum Transmitir, e a sala vazia chama os amigos', async (_como, abrir, tamanho) => {
+    const leo = await pessoa('Leo', await abrir(tamanho));
+    await aparece(leo, 'Ninguém no ar').toBe(true);
+    expect(await botao(leo, 'Chamar os amigos').isVisible()).toBe(true);
+    await nadaDeTransmitir(leo);
+    expect(await conferirDesenho(leo.page)).toEqual([]);
+    await leo.page.screenshot({ path: `${PRINTS}/celular-vazia-${tamanho.width}.png`, animations: 'disabled' });
+    expect(leo.enviadas.map(String).find((m) => m.includes('"entrar"'))).toContain('"aparelho":"celular"');
+
+    await transmissor('Kaio', 'moba');
+    await naTela(leo, 'moba');
+    await nadaDeTransmitir(leo);
+    expect(await conferirDesenho(leo.page)).toEqual([]);
+    await leo.page.screenshot({ path: `${PRINTS}/celular-um-${tamanho.width}.png`, animations: 'disabled' });
+    expect(leo.erros).toEqual([]);
+  });
+});
+
 // As cenas do demo, com os cinco nomes, no PC e na tela estreita.
 describe('cenas de quem assiste', () => {
   // Nenhuma imagem é cortada: cada vídeo com quadro, contido, e dentro da janela.

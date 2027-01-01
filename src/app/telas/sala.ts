@@ -1,4 +1,5 @@
 // Qual tela a sala mostra agora. A de quem está no ar fica de pé e se atualiza; as outras são redesenhadas.
+import { aparelhoDoNavegador } from '../rede/aparelho';
 import type { Video } from '../video/video';
 import type { Eu } from './apelido';
 import { assistir } from './assistir';
@@ -37,7 +38,9 @@ export function telaDaSala(raiz: HTMLElement, eu: Eu, video: Video, plateia: () 
       .finally(() => cobrir(null));
   }
 
-  const pedirTransmissao = () => (jaViu() ? capturar() : cobrir('antes'));
+  // No celular não há como transmitir: nem o botão existe (RN-17).
+  const pedirTransmissao =
+    aparelhoDoNavegador() === 'pc' ? () => (jaViu() ? capturar() : cobrir('antes')) : undefined;
 
   function montarTela(qual: Nome): void {
     noAr?.soltar();

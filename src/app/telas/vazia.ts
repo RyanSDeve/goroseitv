@@ -9,13 +9,14 @@ const CHAMAR = `<div class="base"><button type="button" class="bt forte" data-co
 export const abrindo = (raiz: HTMLElement): HTMLElement => montar(raiz, 'N N2', `<div class="topo">${MARCA}</div>`);
 
 export function vazia(raiz: HTMLElement, eu: Eu, transmitir?: () => void): HTMLElement {
-  const pc = !celular.matches;
+  // Na largura de celular, ou em quem não transmite, o botão grande de baixo chama os amigos.
+  const topo = !celular.matches && transmitir !== undefined;
   const tela = montar(
     raiz,
     'N N2 NV',
-    `<div class="topo">${MARCA}<div class="dir">${pc ? COPIAR + TRANSMITIR : ''}</div></div>
+    `<div class="topo">${MARCA}<div class="dir">${topo ? COPIAR + TRANSMITIR : ''}</div></div>
     <div class="telao"><h1>Ninguém no ar</h1><p>Deixe aberto: o vídeo aparece sozinho.</p></div>
-    <i class="figs plateia"></i>${pc ? '' : CHAMAR}`,
+    <i class="figs plateia"></i>${topo ? '' : CHAMAR}`,
   );
   achar(tela, '[data-copiar]').addEventListener('click', copiarLink);
   if (transmitir) tela.querySelector('[data-transmitir]')?.addEventListener('click', transmitir);

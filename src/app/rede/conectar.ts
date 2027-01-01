@@ -1,4 +1,5 @@
 // A ligação com o que o navegador tem: o endereço do site, a janela e o relógio do Worker.
+import { aparelhoDoNavegador } from './aparelho';
 import { ligar, type Opcoes, type Soquete } from './ligacao';
 
 const RECARREGOU = 'goroseitv.recarregou';
@@ -23,8 +24,7 @@ export function conectar(opcoes: DoSite) {
     // O WebSocket serve de Soquete; só os tipos dos eventos são mais largos.
     abrir: () => new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`) as unknown as Soquete,
     janela: window,
-    // Quem não captura tela só assiste (RN-17).
-    aparelho: navigator.mediaDevices && 'getDisplayMedia' in navigator.mediaDevices ? 'pc' : 'celular',
+    aparelho: aparelhoDoNavegador(),
     aoEstado: (estado, codigo) => {
       if (estado === 'ligada') {
         try {
