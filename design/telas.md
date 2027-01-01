@@ -18,6 +18,6 @@ Regras para todas: a imagem do jogo nunca é cortada, e o desenho usa e aguenta 
 | Você no ar (pequena, grande, só eu, avisos) | **A · Balões** | "Tudo A"; a lista de quem assiste em cima do botão, só com o mouse em cima | só PC |
 | Dono: entrar | **A · Cartaz** | "A nas duas" | |
 | Dono: Agora | **A · Créditos** | "A nas duas"; define Histórico e Segurança | |
-| Dono: Histórico | | | |
-| Dono: Segurança e confirmações | | | |
+| Dono: Histórico | **A · Créditos** | "A em todas" | |
+| Dono: Segurança e confirmações | **A · Caixa no centro** | "A em todas" | |
 | Navegação entre elas | | | |

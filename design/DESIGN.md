@@ -51,3 +51,4 @@ Figuras em `design/visualizador/figuras.png` (transparente, recebe cor por másc
 - 31/12/2026, antes de transmitir: A (no telão), sem dica de janela sem bordas. Ajudante de som: A (aviso grande, os cinco apagados atrás).
 - 31/12/2026, você no ar: A (balões). Nada abre no meio da tela: cada caixinha fica em cima do seu botão. Quem assiste aparece só com o mouse (ou foco) no botão; qualidade abre no clique.
 - 31/12/2026, área do dono: entrar é A (Cartaz, como a entrada); Agora é A (Créditos: lista única, nomes grandes, abas em cima). Histórico e Segurança seguem essa organização.
+- 31/12/2026, histórico e segurança: A. Histórico é a lista por dia; toda confirmação é uma caixa no centro, com a tela escurecida atrás.

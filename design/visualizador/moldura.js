@@ -17,12 +17,13 @@
     ['noar', 'Você no ar', [[window.R11, 'A']]],
     ['dono-entrar', 'Dono: entrar', [[window.R12, 'A']]],
     ['dono-agora', 'Dono: Agora', [[window.R13, 'A']]],
-    ['dono-historico', 'Dono: Histórico', [[window.R14, '']]],
-    ['dono-seguranca', 'Dono: Segurança', [[window.R15, '']]],
+    ['dono-historico', 'Dono: Histórico', [[window.R14, 'A']]],
+    ['dono-seguranca', 'Dono: Segurança', [[window.R15, 'A']]],
+    ['navegacao', 'Navegação', [[window.R16, '']]],
     ['identidade', 'Identidade', [[R1, 'B']]],
   ].map(([id, nome, rodadas]) => ({ id, nome, rodadas: rodadas.map(([r, escolhida]) => Object.assign(r, { escolhida })) }));
   const rodadaDe = (id) => TELAS.find((t) => t.rodadas.some((r) => r.id === id));
-  const inicio = { t: 'entrada', rodada: {}, v: {}, a: 'pc', r1: { e: 'um' }, r2: { e: 'prim', n: 'vazio' }, r3: { e: 'um', n: 'vazio' }, r4: { e: 'sozinho' }, r5: { e: 'cheia' }, r6: { e: 'so' }, r7: { e: 'so' }, r8: { e: 'so' }, r9: { e: 'so' }, r10: { e: 'oferta' }, r11: { e: 'pequena' }, r12: { e: 'entrar' }, r13: { e: 'normal' }, r14: { e: 'cheio' }, r15: { e: 'desligada' } };
+  const inicio = { t: 'entrada', rodada: {}, v: {}, a: 'pc', r1: { e: 'um' }, r2: { e: 'prim', n: 'vazio' }, r3: { e: 'um', n: 'vazio' }, r4: { e: 'sozinho' }, r5: { e: 'cheia' }, r6: { e: 'so' }, r7: { e: 'so' }, r8: { e: 'so' }, r9: { e: 'so' }, r10: { e: 'oferta' }, r11: { e: 'pequena' }, r12: { e: 'entrar' }, r13: { e: 'normal' }, r14: { e: 'cheio' }, r15: { e: 'desligada' }, r16: { e: 'dono', n: 'ryan' } };
   let op = structuredClone(inicio);
   try { op = { ...op, ...JSON.parse(localStorage.getItem('gorosei-telas') ?? '{}') }; } catch {}
   // Endereço com #r=r2&v=A&a=cel&e=errada&n=w abre direto numa combinação.
@@ -69,7 +70,7 @@
     const b = ev.target.closest('button');
     if (!b) return;
     const { k, x } = b.dataset, { T, R } = agora();
-    if (['e', 'n'].includes(k)) { window.R3.zera(); window.R11.zera(); }
+    if (['e', 'n'].includes(k)) { window.R3.zera(); window.R11.zera(); window.R16.zera(); }
     if (k === 't' || k === 'a') op[k] = x;
     else if (k === 'rodada') op.rodada[T.id] = x;
     else if (k === 'v') op.v[R.id] = x;

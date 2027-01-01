@@ -1,0 +1,21 @@
+.NV .bt { display: inline-flex; align-items: center; gap: 8px; }
+.NV .topo { gap: 12px; } .NV .dir { flex: none; margin-left: auto; }
+.NV .eu span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .NV.cel .eu span { max-width: 92px; }
+.NV .ancora { position: relative; }
+.NV .balao { position: absolute; right: 0; top: calc(100% + 8px); width: 280px; background: var(--sup); border-radius: 16px; padding: 10px; display: grid; gap: 4px; z-index: 8; }
+.NV .balao .item { background: none; justify-content: flex-start; width: 100%; } .NV .balao .item:hover { background: #0d0506; }
+.NV .troca { display: flex; gap: 8px; align-items: flex-end; } .NV .troca label { flex: 1; min-width: 0; display: grid; gap: 4px; font-size: 14px; color: var(--mut); }
+.NV .troca input { width: 100%; min-width: 0; height: var(--alto); box-sizing: border-box; border-radius: 10px; border: 2px solid #fff4f133; background: #0d0506; color: var(--txt); font: inherit; font-size: 16px; padding: 0 12px; }
+
+.NV2 .esq { display: flex; align-items: center; gap: 12px; min-width: 0; } .NV2 .esq .troca { width: 320px; }
+.NV2.cel .topo { flex-wrap: wrap; } .NV2.cel .esq { width: 100%; justify-content: space-between; } .NV2.cel .esq:has(.troca) { flex-wrap: wrap; } .NV2.cel .esq .troca { width: 100%; }
+
+.NV3 .logo { background: none; padding: 0 8px 0 0; color: var(--txt); } .NV3 .bt.logo { background: none; }
+.NV3 .bastidores { position: absolute; inset: 0; z-index: 9; background: #0d0506; display: grid; place-items: center; padding: 24px; overflow: hidden; }
+.NV3 .bastidores > .figs { position: absolute; width: min(900px, 96%); aspect-ratio: 1.5; bottom: -30px; left: 50%; transform: translateX(-50%); color: #2a0d11; }
+.NV3 .dentro { position: relative; width: min(560px, 100%); display: grid; gap: 20px; justify-items: center; text-align: center; }
+.NV3 ul { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 8px; }
+.NV3 .bt.linha { width: 100%; display: grid; gap: 2px; justify-items: center; background: none; padding: 10px; } .NV3 .bt.linha:hover { background: #2a0d11cc; }
+.NV3 .linha strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 44px; font-weight: 800; letter-spacing: -.04em; line-height: 1.15; } .NV3.cel .linha strong { font-size: 30px; }
+.NV3 .linha small { font-size: 14px; color: var(--mut); }
+.NV3 .dentro .troca { width: 100%; text-align: left; }
