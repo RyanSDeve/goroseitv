@@ -14,3 +14,5 @@ Do teste de cliente de 01/01/2027. Não travam o uso.
 - Tela cheia não tem nome nem botão para sair; só Esc (no celular, o voltar do aparelho, não testado).
 - O campo de apelido não ganha foco ao abrir o site.
 - `quatro.html` (só o demo) vaza para o lado em 390 px e "Reabrir" fica fora do quadro.
+- Quem está transmitindo e, numa reconexão, acha a sala e a fila lotadas (mais de 20 pessoas) vê "sala cheia" sem botão Parar, e a tela continua indo para quem já assistia; só a barra do navegador encerra. Achado lendo o código (`principal.ts`), não reproduzido.
+- O servidor local das provas falhou ao subir duas vezes em muitas rodadas (45 s sem responder; `SQLITE_BUSY`). Passou ao repetir.
