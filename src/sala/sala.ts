@@ -1,6 +1,21 @@
+// A sala de verdade: guarda, chama a regra e envia. Nada é registrado em log (SDP, IP e apelido ficam fora).
 import { DurableObject } from 'cloudflare:workers';
+import { limparApelido } from '../regras/apelido';
+import { FECHAMENTO, lerDoNavegador, type Mensagem, type MensagemDaSala, VERSAO } from '../regras/protocolo';
+import { entrar, MAXIMO_NA_SALA, type Sala as Retrato, sair, trocarApelido } from '../regras/sala';
+import { assistir, parar, transmitir, visaoPara } from '../regras/transmissao';
+import { type Anexo, lerAnexo, ligacoes, salaDe } from './presenca';
 
 const ESQUEMA = 1;
+const MAXIMO_DE_SOCKETS = 40;
+
+function enviar(socket: WebSocket, mensagem: MensagemDaSala): void {
+  try {
+    socket.send(JSON.stringify(mensagem));
+  } catch {
+    // Já está fechando: a saída dele chega pelo evento.
+  }
+}
 
 export interface Ambiente {
   SALA: DurableObjectNamespace<Sala>;
@@ -24,12 +39,95 @@ export class Sala extends DurableObject<Ambiente> {
     if (pathname !== '/api/ws') return new Response(null, { status: 404 });
     if (pedido.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response(null, { status: 426 });
     if (pedido.headers.get('Origin') !== origin) return new Response(null, { status: 403 });
+    if (this.ctx.getWebSockets().length >= MAXIMO_DE_SOCKETS) return new Response(null, { status: 503 });
     return this.abrir();
+  }
+
+  webSocketMessage(socket: WebSocket, recebido: string | ArrayBuffer): void {
+    const anexo = lerAnexo(socket);
+    if (!anexo) return; // já saiu: o que ainda chegar é ignorado
+    const mensagem = typeof recebido === 'string' ? lerDoNavegador(recebido) : null;
+    if (!mensagem) this.tirar(socket, FECHAMENTO.invalida);
+    else if (mensagem.tipo === 'entrar') this.entrar(socket, anexo, mensagem);
+    else if (!anexo.pessoa) this.tirar(socket, FECHAMENTO.invalida);
+    else this.agir(socket, anexo.id, mensagem);
+  }
+
+  // O que só faz quem já entrou.
+  private agir(socket: WebSocket, id: string, mensagem: Exclude<Mensagem, { tipo: 'entrar' }>): void {
+    const antes = salaDe(ligacoes(this.ctx));
+    switch (mensagem.tipo) {
+      case 'apelido': {
+        const apelido = limparApelido(mensagem.apelido);
+        if (!apelido) enviar(socket, { tipo: 'recusa', motivo: 'apelido' });
+        else this.publicar(antes, trocarApelido(antes, id, apelido));
+        break;
+      }
+      case 'transmitir': {
+        const { sala, recusa } = transmitir(antes, id, { som: mensagem.som, agora: Date.now() });
+        if (recusa) enviar(socket, { tipo: 'recusa', motivo: recusa });
+        this.publicar(antes, sala);
+        break;
+      }
+      case 'parar':
+        this.publicar(antes, parar(antes, id));
+        break;
+      case 'assistir':
+        this.publicar(antes, assistir(antes, id, mensagem.vendo));
+        break;
+    }
+  }
+
+  private entrar(socket: WebSocket, anexo: Anexo, mensagem: Extract<Mensagem, { tipo: 'entrar' }>): void {
+    const apelido = limparApelido(mensagem.apelido);
+    if (mensagem.versao !== VERSAO) this.tirar(socket, FECHAMENTO.versaoAntiga);
+    else if (!apelido) this.tirar(socket, FECHAMENTO.invalida);
+    else {
+      const antes = salaDe(ligacoes(this.ctx));
+      const chegada = { id: anexo.id, apelido, aparelho: mensagem.aparelho, agora: Date.now() };
+      const { sala, recusa } = entrar(antes, chegada);
+      if (recusa) this.tirar(socket, FECHAMENTO.semLugar);
+      else this.publicar(antes, sala);
+    }
+  }
+
+  // Tira da sala na hora, sem esperar o evento de fechamento.
+  private tirar(socket: WebSocket, codigo: number): void {
+    this.remover(socket);
+    socket.close(codigo);
+  }
+
+  // O anexo é limpo antes de montar a sala nova: o socket que sai ainda aparece em getWebSockets().
+  private remover(socket: WebSocket): void {
+    const anexo = lerAnexo(socket);
+    if (!anexo) return;
+    const antes = salaDe(ligacoes(this.ctx));
+    socket.serializeAttachment(null);
+    this.publicar(antes, sair(antes, anexo.id));
+  }
+
+  // Grava os anexos que mudaram e manda a cada um o seu retrato, só se mudou.
+  private publicar(antes: Retrato, depois: Retrato): void {
+    for (const { socket, anexo } of ligacoes(this.ctx)) {
+      const pessoa = depois.find((p) => p.id === anexo.id);
+      if (!pessoa) continue;
+      const era = antes.find((p) => p.id === anexo.id);
+      if (pessoa !== era) socket.serializeAttachment({ ...anexo, pessoa } satisfies Anexo);
+      if (pessoa.fase === 'fila') {
+        if (!era) enviar(socket, { tipo: 'cheia', max: MAXIMO_NA_SALA });
+        continue;
+      }
+      const visao = visaoPara(depois, pessoa.id);
+      // Quem acabou de sair da fila recebe o retrato mesmo que esteja vazio como antes.
+      if (era?.fase === 'sala' && JSON.stringify(visao) === JSON.stringify(visaoPara(antes, pessoa.id))) continue;
+      enviar(socket, { tipo: 'sala', visao });
+    }
   }
 
   private abrir(): Response {
     const [cliente, servidor] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(servidor);
+    servidor.serializeAttachment({ id: crypto.randomUUID(), pessoa: null } satisfies Anexo);
     this.sql.exec(
       "INSERT INTO contagem (nome, total) VALUES ('aberturas', 1) ON CONFLICT (nome) DO UPDATE SET total = total + 1",
     );

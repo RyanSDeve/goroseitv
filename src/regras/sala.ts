@@ -25,7 +25,7 @@ export interface Visao {
 }
 
 // RN-12: 10 na sala; do 11º ao 20º, fila. Toda entrada passa por aqui (a senha da fase 3 também).
-const MAXIMO_NA_SALA = 10;
+export const MAXIMO_NA_SALA = 10;
 const MAXIMO_NA_FILA = 10;
 
 export interface Chegada {
