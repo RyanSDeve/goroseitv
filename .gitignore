@@ -32,3 +32,6 @@ coverage/
 test-results/
 playwright-report/
 *.exe
+
+# Capturas de sites de terceiros: ficam só no PC
+design/referencias/

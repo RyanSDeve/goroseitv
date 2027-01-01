@@ -30,3 +30,4 @@ O processo é o da skill `projeto-do-zero`: ao retomar, leia em `~/.claude/skill
 
 - Commit: uma linha curta de resumo, sem descrição e sem `Co-Authored-By`.
 - Sem cobrança: nada que peça cartão.
+- GitHub público: push no fim de cada fase, nunca forçado. Antes de cada push, rodar `segredos.mjs` e conferir que não há dado pessoal, endereço da sonda nem captura de terceiros.
