@@ -49,3 +49,4 @@ Figuras em `design/visualizador/figuras.png` (transparente, recebe cor por másc
 - 31/12/2026, ninguém no ar: B (Telão aceso). O dono adorou a arte e as cores: telão vermelho aceso, os cinco em silhueta na primeira fila e os botões no mesmo canto da sala.
 - 31/12/2026, avisos: sala cheia é A (10/10 enorme, os cinco apagados atrás); trancada é o cadeado com o motivo e os cinco apagados; removido é C (carimbo "Removido" sobre os cinco no telão, "Por ordem dos Gorosei").
 - 31/12/2026, antes de transmitir: A (no telão), sem dica de janela sem bordas. Ajudante de som: A (aviso grande, os cinco apagados atrás).
+- 31/12/2026, você no ar: A (balões). Nada abre no meio da tela: cada caixinha fica em cima do seu botão. Quem assiste aparece só com o mouse (ou foco) no botão; qualidade abre no clique.

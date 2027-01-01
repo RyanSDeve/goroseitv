@@ -7,7 +7,7 @@
     minimizado: 'O jogo parece minimizado: a imagem parou para quem assiste.',
     fraco: 'Sua internet está fraca. A imagem baixou sozinha e volta quando melhorar.',
   };
-  const estado = (v, e) => (mexido[v + e] ??= { grande: e === 'grande' || e === 'so', aberto: e === 'quem' ? 'quem' : e === 'qualidade' ? 'qualidade' : null, som: e !== 'semsom', res: '1080p', fps: '60', parou: false });
+  const estado = (v, e) => (mexido[v + e] ??= { grande: e === 'grande' || e === 'so', aberto: e === 'quem' && v !== 'A' ? 'quem' : e === 'qualidade' ? 'qualidade' : null, som: e !== 'semsom', res: '1080p', fps: '60', parou: false });
   const b = (a, x, html, cls = '', extra = '') => `<button type="button" class="bt ${cls}" data-a="${a}" data-x="${x}" ${extra}>${html}</button>`;
   const vendo = (e) => (e === 'so' ? [] : GENTE.slice(0, 2));
   const seg = (s, chave, ops) => `<div class="seg" role="group">${ops.map((o) => b(chave, o, o === 'Original' || chave === 'res' ? o : `${o} fps`, '', `aria-pressed="${s[chave] === o}"`)).join('')}</div>`;
@@ -15,6 +15,8 @@
   const qualidade = (s) => `<b>Resolução</b>${seg(s, 'res', ['720p', '1080p', 'Original'])}<b>Quadros</b>${seg(s, 'fps', ['30', '60'])}`;
   const balao = (s, chave, icone, texto) => b('abre', chave, `${ic(icone)}<span>${texto}</span>`, s.aberto === chave ? 'aberto' : '', `aria-expanded="${s.aberto === chave}"`);
   const somB = (s) => b('som', '', `${ic(s.som ? 'som' : 'mudo')}<span>${s.som ? 'Sem o Discord' : 'Sem som'}</span>`, '', `aria-pressed="${s.som}"`);
+  // Na A (escolhida), cada caixinha fica em cima do seu botão; a de quem assiste abre só com o mouse em cima.
+  const ancorados = (s, e) => `<div class="ancora ${e === 'quem' ? 'forca' : ''}"><button type="button" class="bt" aria-describedby="quem-assiste">${ic('gente')}<span>${vendo(e).length} assistindo</span></button><div class="pop" id="quem-assiste" role="tooltip">${quem(e)}</div></div>${somB(s)}<div class="ancora">${balao(s, 'qualidade', 'fps', `${s.res} ${s.fps}`)}${s.aberto === 'qualidade' ? `<div class="pop">${qualidade(s)}</div>` : ''}</div>${b('parar', '', `${ic('parar')}<span>Parar</span>`, 'forte')}`;
   const baloes = (s, e) => `${balao(s, 'quem', 'gente', `${vendo(e).length} assistindo`)}${somB(s)}${balao(s, 'qualidade', 'fps', `${s.res} ${s.fps}`)}${b('parar', '', `${ic('parar')}<span>Parar</span>`, 'forte')}`;
   const caixinha = (s, e) => (s.aberto ? `<div class="pop">${s.aberto === 'quem' ? quem(e) : qualidade(s)}</div>` : '');
   const aviso = (s, e) => { const t = e === 'semsom' && s.som ? null : AVISOS[e] ?? (s.som ? null : AVISOS.semsom); return t ? `<div class="alerta" role="status">${t}</div>` : ''; };
@@ -32,9 +34,9 @@
 
   window.R11 = {
     id: 'r11', nome: 'Você no ar', soPc: true,
-    grupos: { e: ['Situação', [['pequena', 'Vendo um amigo'], ['grande', 'Minha tela grande'], ['so', 'Só eu'], ['quem', 'Quem assiste'], ['qualidade', 'Qualidade'], ['semsom', 'Sem som'], ['minimizado', 'Jogo minimizado'], ['fraco', 'Internet fraca']]] },
+    grupos: { e: ['Situação', [['pequena', 'Vendo um amigo'], ['grande', 'Minha tela grande'], ['so', 'Só eu'], ['quem', 'Mouse em quem assiste'], ['qualidade', 'Qualidade'], ['semsom', 'Sem som'], ['minimizado', 'Jogo minimizado'], ['fraco', 'Internet fraca']]] },
     variacoes: [
-      variacao('A', 'Balões', 'Como você descreveu: quatro balões soltos embaixo, no meio. Cada um abre a sua caixinha para cima. A sua tela fica em miniatura no canto, e um clique a deixa grande.', (s, e) => `${palco(s, e)}${topo()}<div class="rodape some">${titulo(s)}${miniaturas(s, e)}</div>${aviso(s, e)}<div class="baloes ${s.aberto ? '' : 'some'}">${caixinha(s, e)}<div class="fileira">${baloes(s, e)}</div></div>`),
+      variacao('A', 'Balões', 'Como você descreveu: quatro balões soltos embaixo, no meio. A lista de quem assiste aparece em cima do botão quando o mouse passa; a qualidade abre no clique, em cima do dela. A sua tela fica em miniatura no canto, e um clique a deixa grande.', (s, e) => `${palco(s, e)}${topo()}<div class="rodape some">${titulo(s)}${miniaturas(s, e)}</div>${aviso(s, e)}<div class="baloes ${s.aberto === 'qualidade' || e === 'quem' ? '' : 'some'}"><div class="fileira">${ancorados(s, e)}</div></div>`),
       variacao('B', 'Controle único', 'Uma barra só, embaixo, com tudo à mostra: quem assiste pelo nome, som, resolução, quadros e Parar. Não abre nada: é um clique para qualquer troca.', (s, e) => `${palco(s, e)}${topo()}<div class="rodape some">${titulo(s)}${miniaturas(s, e)}</div>${aviso(s, e)}<div class="barra some"><div class="quem">${quem(e)}</div>${somB(s)}${seg(s, 'res', ['720p', '1080p', 'Original'])}${seg(s, 'fps', ['30', '60'])}${b('parar', '', `${ic('parar')}<span>Parar</span>`, 'forte')}</div>`),
       variacao('C', 'Cartão no canto', 'Tudo que é seu fica num cartão no canto de baixo: a sua tela e, embaixo dela, os balões. O resto da sala continua igual a quando você só assiste.', (s, e) => `${palco(s, e)}${topo()}<div class="rodape some">${titulo(s)}${s.grande ? miniaturas(s, e) : miniaturas(s, e, true)}</div><div class="cartao ${s.aberto ? '' : 'some'}">${caixinha(s, e)}${aviso(s, e)}${s.grande ? '' : mini(EU_(), 'maior')}<div class="grade">${baloes(s, e)}</div></div>`),
     ],

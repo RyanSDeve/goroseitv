@@ -1,0 +1,35 @@
+.D { --bg: #0d0506; --sup: #2a0d11; --cor: #f23a48; --sobre: #1c0205; --txt: #fff4f1; --mut: #d5b4b6; --alto: 48px; background: #0d0506; }
+.D.cel { --alto: 44px; }
+.D .bt { border-radius: 10px; padding: 0 18px; } .D h1 { margin: 0; font-size: 76px; font-weight: 800; letter-spacing: -.045em; line-height: 1.02; text-wrap: balance; } .D.cel h1 { font-size: 40px; }
+.D h2 { margin: 0; font-size: 14px; font-weight: 500; color: var(--mut); } .D p { margin: 0; font-size: 18px; color: var(--mut); text-wrap: balance; } .D.cel p { font-size: 16px; }
+.D .topo { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 22px 32px 0; z-index: 3; } .D.cel .topo { padding: 18px 16px 0; flex-direction: column; align-items: flex-start; gap: 14px; }
+.D .campo { display: grid; gap: 6px; width: 320px; text-align: left; } .D .campo span { font-size: 14px; font-weight: 500; }
+.D input { height: var(--alto); border: 2px solid #fff4f133; border-radius: 10px; background: var(--sup); color: var(--txt); font: 500 16px Lexend, sans-serif; padding: 0 14px; } .D input[aria-invalid] { border-color: var(--txt); }
+.D .erro { color: var(--txt); font-weight: 700; font-size: 16px; }
+.D .fila { display: flex; gap: 8px; margin-top: 8px; } .D.cel .fila { flex-direction: column; align-items: stretch; align-self: stretch; }
+.D .fundo { position: absolute; width: 940px; left: 50%; margin-left: -470px; bottom: -40px; color: var(--cor); opacity: .15; } .D.cel .fundo { width: 378px; margin-left: -189px; bottom: 50px; opacity: .2; }
+.D .centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 24px; z-index: 2; }
+.D .chave { width: 120px; height: 120px; }
+.DE1 { background: radial-gradient(900px 620px at 78% 30%, #4a1117, #0d0506 70%); } .DE1 .arte { position: absolute; width: 700px; right: -40px; top: 130px; color: var(--cor); opacity: .2; }
+.DE1 .bloco { position: absolute; left: 32px; bottom: 44px; display: grid; gap: 14px; justify-items: start; max-width: 760px; }
+.DE1.cel { background: radial-gradient(520px 420px at 50% 34%, #4a1117, #0d0506 75%); } .DE1.cel .arte { width: 366px; left: 12px; right: auto; top: 140px; } .DE1.cel .bloco { left: 18px; right: 18px; bottom: 26px; } .DE1.cel .campo { width: 100%; } .DE1.cel .fila { justify-self: stretch; }
+.DE3 { background: linear-gradient(#0d0506, #1f080b 70%, #0d0506); }
+.DE3 .telao { position: absolute; left: 190px; right: 190px; top: 96px; height: 500px; border-radius: 6px; background: radial-gradient(#e0303e, #8f1622); box-shadow: 0 0 140px 20px #f23a4866; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; text-align: center; padding-top: 50px; }
+.DE3 .telao p { color: var(--txt); } .DE3 .telao .bt.forte { background: var(--txt); } .DE3 .plateia { position: absolute; width: 520px; left: 50%; margin-left: -260px; bottom: -120px; color: #0a0304; }
+.DE3.cel .telao { left: 14px; right: 14px; height: 540px; padding: 36px 16px 0; } .DE3.cel .campo { width: 100%; } .DE3.cel .plateia { width: 380px; margin-left: -190px; bottom: 0; }
+
+.D ul { list-style: none; margin: 0; padding: 0; } .D li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #fff4f11f; }
+.D .quem { min-width: 0; display: grid; } .D .quem strong { font-size: 28px; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .D .quem small { font-size: 14px; color: var(--mut); }
+.D li.no .quem small { color: var(--txt); font-weight: 700; } .D li.no .quem small::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--cor); margin-right: 6px; }
+.D .acoes { display: flex; gap: 8px; flex: none; } .D .acoes .bt { background: var(--sup); min-height: 40px; font-size: 14px; }
+.D .abas { display: flex; gap: 4px; } .D .abas button { border: 0; background: none; color: var(--mut); min-height: var(--alto); padding: 0 16px; border-radius: 10px; font-weight: 700; } .D .abas button[aria-current] { background: var(--txt); color: var(--sobre); }
+.D .faixa { background: var(--txt); color: var(--sobre); font-weight: 700; border-radius: 10px; padding: 10px 16px; }
+.DA1 main { position: absolute; inset: 92px 0 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 0 max(32px, calc(50% - 420px)) 32px; scrollbar-width: none; } .DA1 main > * { flex: none; } .DA1 main > .bt { align-self: flex-start; background: var(--sup); } .DA1 h2 { margin-top: 10px; }
+.DA2 main { position: absolute; inset: 92px 32px 24px; display: flex; flex-direction: column; gap: 12px; } .DA2 .colunas { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; } .DA2 section { display: flex; flex-direction: column; gap: 8px; min-height: 0; } .DA2 .ar { background: linear-gradient(#8f1622, #4a0b12); border-radius: 16px; padding: 22px; } .DA2 .ar h2, .DA2 .ar small, .DA2 .ar p { color: var(--txt); } .DA2 .ar li { flex-direction: column; align-items: stretch; } .DA2 .ar .acoes .bt { background: #0d0506; }
+.DA3 .atras { position: absolute; inset: 0; } .DA3 .atras img { width: 100%; height: 100%; object-fit: contain; filter: brightness(.5); } .DA3 aside { position: absolute; top: 0; bottom: 0; right: 0; width: 620px; background: #1a080bf2; padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; overflow: auto; scrollbar-width: none; z-index: 4; } .DA3 aside > * { flex: none; } .DA3 .quem strong { font-size: 22px; }
+.D.cel .quem strong { font-size: 22px; } .D.cel li { flex-direction: column; align-items: stretch; gap: 8px; } .D.cel .acoes .bt { flex: 1; }
+.DA1.cel main { inset: 132px 0 0; padding: 0 16px 24px; }
+.DA2.cel main { inset: 132px 16px 0; overflow: auto; scrollbar-width: none; } .DA2.cel .colunas { grid-template-columns: 1fr; flex: none; gap: 18px; } .DA2.cel .ar { padding: 16px; }
+.DA3.cel aside { width: auto; left: 0; top: 70px; border-radius: 16px 16px 0 0; padding: 16px; }
+.DA2 main > .bt { align-self: flex-start; flex: none; background: var(--sup); }
+.DA3 .cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; } .DA3 .cab .bt { background: var(--sup); }

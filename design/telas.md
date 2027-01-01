@@ -15,7 +15,7 @@ Regras para todas: a imagem do jogo nunca é cortada, e o desenho usa e aguenta 
 | Removido da sala | **C · Carimbo** | tem que parecer que os gorosei decidiram; escolheu o carimbo (R8) | |
 | Antes de transmitir | **A · No telão** | sem a frase sobre janela sem bordas | só PC |
 | Ajudante de som | **A · Aviso grande** | escolhida pelo dono | só PC |
-| Você no ar (pequena, grande, só eu, avisos) | | | só PC |
+| Você no ar (pequena, grande, só eu, avisos) | **A · Balões** | "Tudo A"; a lista de quem assiste em cima do botão, só com o mouse em cima | só PC |
 | Dono: entrar | | | |
 | Dono: Agora | | | |
 | Dono: Histórico | | | |
