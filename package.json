@@ -11,7 +11,8 @@
     "fronteiras": "depcruise src",
     "testes": "node scripts/vitest.mjs --passWithNoTests",
     "check": "node scripts/resumo.mjs tipos npm run tipos && node scripts/resumo.mjs lint npm run lint && node scripts/resumo.mjs fronteiras npm run fronteiras && node scripts/resumo.mjs testes npm run testes",
-    "build:demo": "vite build --mode demo"
+    "build:demo": "vite build --mode demo",
+    "demo": "npm run build:demo && node scripts/demo.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

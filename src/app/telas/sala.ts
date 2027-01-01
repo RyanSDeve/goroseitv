@@ -8,13 +8,19 @@ import { saiu } from './noar';
 import { avisar, celular, toast } from './pecas';
 import { abrindo, vazia } from './vazia';
 import { antes, jaViu, marcarVisto } from './antes';
-import { telaDoNavegador } from '../video/fonte';
+import { type Fonte, telaDoNavegador } from '../video/fonte';
 
 // `dentro`: a sala respondeu e há lugar.
 export type Lugar = 'abrindo' | 'dentro' | 'cheia' | 'sem-fila';
 type Nome = Exclude<Lugar, 'dentro'> | 'vazia' | 'assistir' | 'antes' | 'saiu';
 
-export function telaDaSala(raiz: HTMLElement, eu: Eu, video: Video, plateia: () => readonly string[]) {
+export function telaDaSala(
+  raiz: HTMLElement,
+  eu: Eu,
+  video: Video,
+  plateia: () => readonly string[],
+  fonte: () => Fonte = telaDoNavegador,
+) {
   let lugar: Lugar = 'abrindo';
   let aviso: string | null = null;
   let nome: Nome | null = null;
@@ -33,7 +39,7 @@ export function telaDaSala(raiz: HTMLElement, eu: Eu, video: Video, plateia: () 
   // Chamada direto do clique, sem nada antes: fora dele o navegador recusa a janela.
   function capturar(): void {
     video
-      .transmitir(telaDoNavegador())
+      .transmitir(fonte())
       .catch(() => toast('Não consegui capturar a tela'))
       .finally(() => cobrir(null));
   }

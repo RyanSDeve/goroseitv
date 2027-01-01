@@ -14,6 +14,7 @@ import { conectar } from './rede/conectar';
 import { entrada } from './telas/entrada';
 import { telaDaSala } from './telas/sala';
 import { criarConexao } from './video/comum';
+import type { Fonte } from './video/fonte';
 import { criarVideo } from './video/video';
 
 const raiz = document.getElementById('palco') as HTMLElement;
@@ -21,7 +22,13 @@ const raiz = document.getElementById('palco') as HTMLElement;
 const SEM_CONEXAO = 'Sem conexão. Tentando voltar…';
 const QUEBROU = 'Algo deu errado. Recarregue a página.';
 
-function entrarNaSala(apelido: string): void {
+// Só o quadro da página dos quatro (demo) muda estes dois: o apelido não é guardado e a tela é inventada.
+interface Jeito {
+  guardar?: (apelido: string) => void;
+  fonte?: () => Fonte;
+}
+
+function entrarNaSala(apelido: string, { guardar = guardarApelido, fonte }: Jeito = {}): void {
   const video = criarVideo({
     enviar: (mensagem) => ligacao.enviar(mensagem),
     criarConexao,
@@ -31,12 +38,12 @@ function entrarNaSala(apelido: string): void {
   const eu = {
     apelido,
     aoTrocar: (novo: string) => {
-      guardarApelido(novo);
+      guardar(novo);
       ligacao.trocarApelido(novo);
     },
   };
   let plateia: readonly string[] = []; // quem assiste a esta pessoa
-  const tela = telaDaSala(raiz, eu, video, () => plateia);
+  const tela = telaDaSala(raiz, eu, video, () => plateia, fonte);
   const ligacao = conectar({
     apelido,
     aoMensagem: (mensagem) => {
@@ -57,6 +64,9 @@ function entrarNaSala(apelido: string): void {
 
 async function comecar(): Promise<void> {
   if (import.meta.env.MODE === 'demo') {
+    const { pessoaDoQuadro } = await import('./demo/quadro');
+    const pessoa = pessoaDoQuadro(location.search);
+    if (pessoa) return entrarNaSala(pessoa.apelido, { guardar: () => {}, fonte: pessoa.fonte });
     const { abrirApoio } = await import('./demo/apoio');
     if (abrirApoio(raiz, location.search)) return;
     const { abrirCena } = await import('./demo/cenas');
