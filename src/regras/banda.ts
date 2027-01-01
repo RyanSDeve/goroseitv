@@ -86,7 +86,7 @@ export function dividir(estado: Estado, medidas: readonly Medida[], agora: numbe
     }
   }
 
-  const parte = Math.max(MINIMO, Math.min(estado.teto, Math.round((orcamento ?? cheio) / n)));
+  const parte = Math.min(estado.teto, Math.max(MINIMO, Math.round((orcamento ?? cheio) / n)));
   const tetos = Object.fromEntries(medidas.map((m) => [m.id, parte]));
   const menorVolta = Object.fromEntries(
     medidas.flatMap(({ id, volta }) => {

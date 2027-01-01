@@ -181,3 +181,8 @@ describe('dividir', () => {
     expect(m.ler([boa('a')]).tetos).toEqual({ a: 4 * M });
   });
 });
+
+it('o mínimo por pessoa nunca passa do teto', () => {
+  const m = mesa(300_000);
+  expect(m.ler([{ id: 'a' }]).tetos).toEqual({ a: 300_000 });
+});
