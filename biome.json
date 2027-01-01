@@ -1,0 +1,11 @@
+{
+  "files": {
+    "includes": [
+      "src/**",
+      "vitest.config.ts"
+    ]
+  },
+  "linter": {
+    "enabled": true
+  }
+}

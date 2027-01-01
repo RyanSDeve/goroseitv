@@ -16,3 +16,8 @@
 - **Feito:** todas as telas escolhidas entre 3 variações e protótipo navegável aprovado ("adorei tudo").
 - **Erros meus:** o visualizador cresceu por rodada e confundiu o dono; reorganizado por tela. Os controles só sumiam se o mouse mexesse. A lista falsa de janelas com "Meu jogo" pareceu coisa do site.
 - **Aprendizado:** uma aba por tela desde o começo; conferir o desenho em janela baixa (notebook), não só na caixa fixa.
+
+## Fase 3: preparação (31/12/2026)
+
+- **Feito:** `CLAUDE.md`, agentes, loop testado em cada status, `npm run check` e critérios por fase.
+- **Achado:** o endereço `pages.dev` não casa direto com o Worker da prova; conferir na fase 4.

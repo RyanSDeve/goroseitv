@@ -1,1 +1,34 @@
-{ "model": "sonnet" }
+{
+  "model": "sonnet",
+  "effortLevel": "medium",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/loop.mjs"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/loop.mjs"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}
