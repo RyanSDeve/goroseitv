@@ -1,0 +1,59 @@
+// O vídeo da sala: junta os dois lados com a escolha do que ver. Só uma visão nova abre ou fecha conexões.
+import { atualizar, type Escolha, esconder, INICIAL, junto, mostrar, pedido, tirar, ver } from '../../regras/escolha';
+import type { MensagemDaSala } from '../../regras/protocolo';
+import type { Visao } from '../../regras/sala';
+import { aoEsconder, criarEspectador, type OpcoesDoEspectador } from './espectador';
+import type { Fonte } from './fonte';
+import { criarTransmissor, type OpcoesDoTransmissor } from './transmissor';
+
+export type OpcoesDoVideo = OpcoesDoEspectador & OpcoesDoTransmissor & { documento: Document };
+
+export function criarVideo(opcoes: OpcoesDoVideo) {
+  const { aoMudar = () => {} } = opcoes;
+  const transmissor = criarTransmissor(opcoes);
+  const espectador = criarEspectador(opcoes);
+  let escolha: Escolha = INICIAL;
+  let transmissoes: Visao['transmissoes'] = [];
+  let eu: string | null = null;
+
+  function escolher(nova: Escolha): void {
+    escolha = nova;
+    espectador.pedir(pedido(escolha));
+    aoMudar();
+  }
+
+  aoEsconder(opcoes.documento, (escondida) => escolher(escondida ? esconder(escolha) : mostrar(escolha)));
+
+  return {
+    mensagem(mensagem: MensagemDaSala): void {
+      if (mensagem.tipo === 'sinal') {
+        transmissor.sinal(mensagem.de, mensagem.conexao, mensagem.dados);
+        espectador.sinal(mensagem.de, mensagem.conexao, mensagem.dados);
+      } else if (mensagem.tipo === 'sala') {
+        const { voce, plateia } = mensagem.visao;
+        // Com id novo, a sala não sabe mais o que esta pessoa pedia.
+        if (eu !== null && eu !== voce.id) espectador.esquecer();
+        eu = voce.id;
+        transmissoes = mensagem.visao.transmissoes;
+        transmissor.atualizar(plateia);
+        escolher(atualizar(escolha, { transmissoes: transmissoes.map((t) => t.id), noAr: voce.noAr }));
+      } else if (mensagem.tipo === 'cheia') {
+        // Na fila não há o que pedir; a sala recusaria.
+        espectador.esquecer();
+        transmissor.atualizar([]);
+        transmissoes = [];
+        aoMudar();
+      }
+    },
+    transmitir: (fonte: Fonte) => transmissor.iniciar(fonte),
+    parar: () => transmissor.parar(),
+    transmitindo: () => transmissor.ativo(),
+    ver: (id: string) => escolher(ver(escolha, id)),
+    junto: (id: string) => escolher(junto(escolha, id)),
+    tirar: (id: string) => escolher(tirar(escolha, id)),
+    tentarDeNovo: (id: string) => espectador.tentarDeNovo(id),
+    transmissoes: () => transmissoes,
+    vistas: () => espectador.vistas(),
+    envios: () => transmissor.envios(),
+  };
+}
