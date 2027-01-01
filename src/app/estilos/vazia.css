@@ -11,7 +11,10 @@
 .N2 .telao { position: absolute; border-radius: 6px; background: radial-gradient(#e0303e, #8f1622); box-shadow: 0 0 140px 20px #f23a4866; color: var(--txt); animation: acende .9s ease-out; }
 .N2 .telao { left: 190px; right: 190px; top: 110px; height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; } .N2 p { font-size: 18px; }
 .N2 .plateia { width: 640px; margin-left: -320px; bottom: -120px; }
-.N2.cel .telao { left: 20px; right: 20px; top: 110px; height: 300px; padding: 0 16px; } .N2.cel h1 { font-size: 38px; } .N2.cel p { font-size: 16px; } .N2.cel .plateia { width: 366px; margin-left: -183px; bottom: 100px; }
+.N2.cel .telao { left: 20px; right: 20px; top: min(110px, 19vh); height: min(300px, 46vh); padding: 0 16px; } .N2.cel h1 { font-size: 38px; } .N2.cel p { font-size: 16px; }
+/* Na tela baixa os cinco encolhem para caber entre o texto e o botão de baixo. */
+.N2.cel .plateia { --largura: min(366px, 81vh - 218px); width: var(--largura); margin-left: calc(var(--largura) / -2); bottom: min(100px, 14vh); }
+@media (max-height: 500px) { .N2.cel .plateia { --largura: calc(81vh - 156px); bottom: 70px; } }
 .N2 .base { position: absolute; left: 18px; right: 18px; bottom: 26px; display: grid; z-index: 3; }
 @media (prefers-reduced-motion: reduce) { .N .telao { animation: none; } }
 .N2:not(.cel) .telao { top: 15vh; height: 55vh; }

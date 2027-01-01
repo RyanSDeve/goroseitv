@@ -120,6 +120,25 @@ describe('o site', () => {
     await expect.poll(() => botao(pc, 'Chamar os amigos').isVisible()).toBe(true);
   });
 
+  test.each([
+    ['celular pequeno', 320, 568],
+    ['celular deitado', 667, 375],
+    ['PC estreito e baixo', 630, 320],
+    ['PC estreito', 640, 600],
+    ['celular em pé', 390, 844],
+  ])('%s (%ix%i): os cinco ficam abaixo do texto, que não é coberto', async (_qual, width, height) => {
+    const aba = await entrarNaSala('Kaio', await novaAba({ width, height }));
+    await aparece(aba, 'Ninguém no ar').toBe(true);
+    const medidas = await aba.page.evaluate(() => {
+      const caixa = (seletor: string) => (document.querySelector(seletor) as Element).getBoundingClientRect();
+      return { texto: caixa('.telao p').bottom, cinco: caixa('.plateia').top, altura: caixa('.plateia').height };
+    });
+    expect(medidas.cinco).toBeGreaterThanOrEqual(medidas.texto);
+    expect(medidas.altura).toBeGreaterThan(50);
+    expect(await conferirDesenho(aba.page)).toEqual([]);
+    await aba.page.screenshot({ path: `${PRINTS}/vazia-${width}x${height}.png`, animations: 'disabled' });
+  });
+
   test('o 11º vê 10/10 e entra sozinho quando alguém sai', async () => {
     const dez = [];
     for (let i = 1; i <= 10; i++) dez.push(await entrar(endereco, `p${i}`));
