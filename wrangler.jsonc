@@ -1,0 +1,9 @@
+// Pages: o site e a função de /api. A sala em si é o Worker de wrangler.sala.jsonc.
+{
+  "name": "goroseitv",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "dist/site",
+  "durable_objects": {
+    "bindings": [{ "name": "SALA", "class_name": "Sala", "script_name": "goroseitv-sala" }]
+  }
+}

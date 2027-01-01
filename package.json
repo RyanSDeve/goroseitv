@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "tipos": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/sala/tsconfig.json",
+    "build": "node -e \"const f=require('node:fs');f.rmSync('dist/site',{recursive:true,force:true});f.cpSync('publico','dist/site',{recursive:true})\"",
+    "tipos": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/sala/tsconfig.json && tsc --noEmit -p functions/tsconfig.json",
     "lint": "biome lint",
     "fronteiras": "depcruise src",
     "testes": "vitest run --passWithNoTests",
