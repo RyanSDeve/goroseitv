@@ -73,8 +73,7 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
     envio.escala = escala();
     const mudar = { maxFramerate: qualidade.fps, scaleResolutionDownBy: envio.escala };
     ajustarEnvio(envio.sender, maxBitrate === undefined ? mudar : { ...mudar, maxBitrate }).catch(() => {
-      envio.escala = 0; // tenta de novo na próxima leitura
-      if (maxBitrate !== undefined) envio.teto = 0;
+      envio.escala = 0; // tenta tudo de novo na próxima leitura
     });
   }
 
