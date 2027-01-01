@@ -1,10 +1,10 @@
-STATUS: ESPERANDO_DONO
+STATUS: TRABALHANDO
 
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 1 do app (sala de verdade) fechada em 01/01/2027, usada e aprovada pelo dono.
-- **Próximo passo:** fase 2 do app, "Uso sem atrito" (`docs/fases/fase-2.md`), em conversa nova. Começar pelo plano (`planejador`), com a prova do Modo LoL antes de construir. A sonda segue no ar (endereço fora do git, chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** plano da fase 2 do app (`planejador`), em `docs/fases/fase-2.md`, com a prova do Modo LoL antes de construir. A sonda segue no ar (endereço fora do git, chave em `sonda/.dev.vars`); não apagar sem ok do dono.
 - **Áreas críticas revisadas até:** c2fc771 (`/security-review` e modelo de outra empresa, sem achados).
 
 ## Blocos
@@ -14,7 +14,8 @@ STATUS: ESPERANDO_DONO
 
 ## Decisões
 
-- Dono, 01/01/2027: sem teste com amigo na sonda; quer usar logo o goroseitv. Publicar antes da fase 2, esperando o ok dele (custo mostrado). Os 10 min com o amigo passam a ser no goroseitv publicado.
+- Dono, 01/01/2027: **não publicar ainda**; primeiro terminar as fases 2 e 3. Sem teste com amigo na sonda: o dos 10 min passa a ser no goroseitv publicado.
+- Dono, 01/01/2027: ao fim das fases, escrever um `.md` de apresentação do goroseitv (confirmar então para quem).
 - **Modo LoL**, escolha do dono em 31/12/2026 (`RN-21`). Provar no começo da fase 2 do app, antes de construir: recorte sem pesar no jogo, janelas e processos reais do cliente e da partida, som dos dois. Desenhar a tela de espera e onde se liga o modo.
 - Hospedagem: Pages, com o Durable Object num Worker à parte (`fontes.md`).
 - Dono, 31/12/2026: o som é sempre o do que se transmite (`RN-06`). O ajudante serve também para janela; a tela de Som vale nos dois casos. Os 10 min com o amigo ficam para depois.
