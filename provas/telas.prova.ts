@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
-import { CORES, type Jogo } from '../src/app/demo/fonte-falsa';
-import { type Aba, fecharAbas, fecharChrome, CELULAR, conferirCena, conferirDesenho, jogoDaCor, novaAba, PC, PRINTS } from './navegador';
+import type { Jogo } from '../src/app/demo/fonte-falsa';
+import { type Aba, fecharAbas, fecharChrome, CELULAR, comTelaDeMentira, conferirCena, conferirDesenho, jogoDaCor, novaAba, PC, PRINTS } from './navegador';
 
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-telas-'));
 let endereco: string;
@@ -218,34 +218,6 @@ describe('controles somem parados', () => {
     expect(await leo.page.evaluate(() => document.fullscreenElement)).toBeNull();
   });
 });
-
-// No lugar da janela de escolha do navegador, um canvas com a cor do jogo. Guarda como foi chamado.
-async function comTelaDeMentira(jogo: Jogo, tamanho = PC): Promise<Aba> {
-  const aba = await novaAba(tamanho);
-  await aba.page.addInitScript((tinta) => {
-    const pedidos: { evento: string | undefined; audio: unknown }[] = [];
-    Object.assign(window, { __pedidos: pedidos, __desistir: false });
-    navigator.mediaDevices.getDisplayMedia = async (restricoes) => {
-      // `window.event` só existe enquanto o clique está sendo tratado: depois de um `await`, some.
-      pedidos.push({ evento: window.event?.type, audio: restricoes?.audio });
-      if ((window as never as { __desistir: boolean }).__desistir) throw new DOMException('não', 'NotAllowedError');
-      const tela = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 });
-      const pincel = tela.getContext('2d') as CanvasRenderingContext2D;
-      let quadro = 0;
-      setInterval(() => {
-        pincel.fillStyle = '#101418';
-        pincel.fillRect(0, 0, 1280, 720);
-        pincel.fillStyle = tinta;
-        pincel.fillRect(0, 0, 1280, 90);
-        pincel.fillRect((quadro++ * 9) % 1280, 300, 80, 80);
-      }, 33);
-      const midia = tela.captureStream(30);
-      Object.assign(window, { __faixa: midia.getVideoTracks()[0] });
-      return midia;
-    };
-  }, CORES[jogo]);
-  return aba;
-}
 
 const pedidos = (aba: Aba) =>
   aba.page.evaluate(() => (window as never as { __pedidos: { evento: string; audio: boolean }[] }).__pedidos);

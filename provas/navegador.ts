@@ -2,7 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { type Browser, type BrowserContext, type BrowserContextOptions, chromium, type Page } from 'playwright-core';
 import { expect } from 'vitest';
-import { CORES } from '../src/app/demo/fonte-falsa';
+import { CORES, type Jogo } from '../src/app/demo/fonte-falsa';
 
 export const PC = { width: 1280, height: 720 };
 export const CELULAR = { width: 390, height: 844 };
@@ -45,6 +45,38 @@ export async function fecharChrome() {
   await fecharAbas();
   await chrome?.close();
   chrome = undefined;
+}
+
+// No lugar da janela de escolha do navegador, um canvas com a cor do jogo. Guarda como foi chamado.
+export async function telaDeMentira(page: Page, jogo: Jogo): Promise<void> {
+  await page.addInitScript((tinta) => {
+    const pedidos: { evento: string | undefined; audio: unknown }[] = [];
+    Object.assign(window, { __pedidos: pedidos, __desistir: false });
+    navigator.mediaDevices.getDisplayMedia = async (restricoes) => {
+      // `window.event` só existe enquanto o clique está sendo tratado: depois de um `await`, some.
+      pedidos.push({ evento: window.event?.type, audio: restricoes?.audio });
+      if ((window as never as { __desistir: boolean }).__desistir) throw new DOMException('não', 'NotAllowedError');
+      const tela = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 });
+      const pincel = tela.getContext('2d') as CanvasRenderingContext2D;
+      let quadro = 0;
+      setInterval(() => {
+        pincel.fillStyle = '#101418';
+        pincel.fillRect(0, 0, 1280, 720);
+        pincel.fillStyle = tinta;
+        pincel.fillRect(0, 0, 1280, 90);
+        pincel.fillRect((quadro++ * 9) % 1280, 300, 80, 80);
+      }, 33);
+      const midia = tela.captureStream(30);
+      Object.assign(window, { __faixa: midia.getVideoTracks()[0] });
+      return midia;
+    };
+  }, CORES[jogo]);
+}
+
+export async function comTelaDeMentira(jogo: Jogo, tamanho = PC): Promise<Aba> {
+  const aba = await novaAba(tamanho);
+  await telaDeMentira(aba.page, jogo);
+  return aba;
 }
 
 // O jogo inventado cuja cor mais se parece com a lida; a compressão muda um pouco os valores.
