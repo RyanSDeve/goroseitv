@@ -4,6 +4,15 @@ export const celular = matchMedia('(max-width: 699px)'); // a disposição das t
 
 export const MARCA = '<div class="marca"><i class="figs"></i><b>goroseitv</b></div>';
 
+// Ícones de design/visualizador/r1.js e r16.js.
+const DESENHOS = {
+  link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  tela: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 13V7.5M9.5 9.5 12 7l2.5 2.5"/>',
+};
+
+export const ic = (nome: keyof typeof DESENHOS): string =>
+  `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DESENHOS[nome]}</svg>`;
+
 // Troca o que está na tela pela próxima, já com a variação escolhida.
 export function montar(raiz: HTMLElement, variacao: string, desenho: string): HTMLElement {
   const tela = document.createElement('div');
@@ -33,5 +42,30 @@ export function encolher(elemento: HTMLElement): void {
   for (let px = Number.parseFloat(getComputedStyle(elemento).fontSize); px > 28; px -= 2) {
     if (elemento.scrollWidth <= elemento.clientWidth) break;
     elemento.style.fontSize = `${Math.max(28, px - 2)}px`;
+  }
+}
+
+// A faixa no alto da tela; `null` tira.
+export function avisar(tela: Element, texto: string | null): void {
+  let faixa = tela.querySelector('.faixa-aviso');
+  if (!texto) {
+    faixa?.remove();
+    return;
+  }
+  if (!faixa) {
+    faixa = document.createElement('div');
+    faixa.className = 'faixa-aviso';
+    faixa.setAttribute('role', 'alert');
+    tela.append(faixa);
+  }
+  faixa.textContent = texto;
+}
+
+export async function copiarLink(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(`${location.origin}/`);
+    toast('Link copiado');
+  } catch {
+    toast('Copie o endereço da barra do navegador');
   }
 }

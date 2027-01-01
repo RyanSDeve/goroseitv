@@ -1,23 +1,26 @@
 // A entrada, a sala sem ninguém no ar e a sala cheia, num Chrome de verdade contra o servidor local.
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
+import { entrar, fecharTodos } from './cliente';
 import { type Aba, CELULAR, conferirDesenho, fecharAbas, fecharChrome, novaAba, PC } from './navegador';
 
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-entrada-'));
 // Os prints das cenas, para olhar com os olhos. Fora do git.
 const PRINTS = 'logs/cenas';
 let endereco: string;
+let servidor: { pasta: string; porta: number; estado: string; registro: string };
 
 async function levantar(pasta: string) {
-  endereco = await subir({
+  servidor = {
     pasta,
     porta: await portaLivre(),
     estado: join(temporaria, pasta, 'estado'),
     registro: join(temporaria, pasta, 'registro'),
-  });
+  };
+  endereco = await subir(servidor);
 }
 
 afterAll(async () => {
@@ -26,8 +29,9 @@ afterAll(async () => {
 });
 
 const campo = (aba: Aba) => aba.page.getByLabel('Seu apelido');
+// A volta depois de uma queda espera até 10 s.
 const chegou = (aba: Aba) =>
-  expect.poll(() => aba.recebidas.some((m) => m.startsWith('{"tipo":"sala"') || m.startsWith('{"tipo":"cheia"')));
+  expect.poll(() => aba.recebidas.some((m) => m.startsWith('{"tipo":"sala"') || m.startsWith('{"tipo":"cheia"')), { timeout: 15_000 });
 
 async function entrarNaSala(apelido: string, aba?: Aba): Promise<Aba> {
   const nova = aba ?? (await novaAba());
@@ -37,6 +41,11 @@ async function entrarNaSala(apelido: string, aba?: Aba): Promise<Aba> {
   await chegou(nova).toBe(true);
   return nova;
 }
+
+const titulo = (aba: Aba, texto: string) => aba.page.getByRole('heading', { name: texto });
+const aparece = (aba: Aba, texto: string) => expect.poll(() => titulo(aba, texto).isVisible(), { timeout: 15_000 });
+const botao = (aba: Aba, nome: string) => aba.page.getByRole('button', { name: nome, exact: true });
+const semSala = 'Sem conexão. Tentando voltar…';
 
 const salvo = (aba: Aba) => aba.page.evaluate(() => localStorage.getItem('goroseitv.apelido'));
 
@@ -51,7 +60,8 @@ describe('o site', () => {
       expect(aba.page.url()).toBe(`${endereco}/`);
       expect(await salvo(aba)).toBe(apelido);
       await expect.poll(() => aba.recebidas.join()).toContain(`"apelido":"${apelido}"`);
-      expect(await aba.page.locator('input[type=password]').count()).toBe(0);
+      await aparece(aba, 'Ninguém no ar').toBe(true);
+      expect(await aba.page.locator('input').count()).toBe(0);
       expect(aba.erros).toEqual([]);
     }
   });
@@ -92,6 +102,57 @@ describe('o site', () => {
     expect(await campo(aba).count()).toBe(0);
     expect(aba.erros).toEqual([]);
   });
+
+  test('ninguém no ar: Transmitir e Copiar link no PC, Chamar os amigos na tela estreita', async () => {
+    const pc = await entrarNaSala('Kaio');
+    await aparece(pc, 'Ninguém no ar').toBe(true);
+    expect(await botao(pc, 'Transmitir').isVisible()).toBe(true);
+    await pc.page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await botao(pc, 'Copiar link').click();
+    await expect.poll(() => pc.page.locator('#toast').textContent()).toBe('Link copiado');
+    expect(await pc.page.evaluate(() => navigator.clipboard.readText())).toBe(`${endereco}/`);
+
+    const estreita = await entrarNaSala('Nina', await novaAba(CELULAR));
+    await aparece(estreita, 'Ninguém no ar').toBe(true);
+    expect(await botao(estreita, 'Chamar os amigos').isVisible()).toBe(true);
+    expect(await botao(estreita, 'Transmitir').count()).toBe(0);
+
+    await pc.page.setViewportSize(CELULAR);
+    await expect.poll(() => botao(pc, 'Chamar os amigos').isVisible()).toBe(true);
+  });
+
+  test('o 11º vê 10/10 e entra sozinho quando alguém sai', async () => {
+    const dez = [];
+    for (let i = 1; i <= 10; i++) dez.push(await entrar(endereco, `p${i}`));
+    const aba = await entrarNaSala('onze');
+    await aparece(aba, 'Sala cheia').toBe(true);
+    expect(await aba.page.getByText('10/10').isVisible()).toBe(true);
+    expect(await conferirDesenho(aba.page)).toEqual([]);
+
+    await dez[0]?.fechar();
+    await aparece(aba, 'Ninguém no ar').toBe(true);
+    expect(aba.erros).toEqual([]);
+    await fecharTodos();
+  });
+
+  test('o servidor cai: avisa, volta sozinho e o aviso some', async () => {
+    const aba = await entrarNaSala('Kaio');
+    await aparece(aba, 'Ninguém no ar').toBe(true);
+    await parar();
+    await expect.poll(() => aba.page.getByRole('alert').textContent(), { timeout: 15_000 }).toBe(semSala);
+    aba.recebidas.length = 0;
+    await subir(servidor);
+    await chegou(aba).toBe(true);
+    await expect.poll(() => aba.page.getByRole('alert').count()).toBe(0);
+  });
+
+  test('o build do site não leva nada do modo demo', () => {
+    const arquivos = readdirSync('dist/site', { recursive: true, withFileTypes: true }).filter((a) => a.isFile());
+    for (const arquivo of arquivos) {
+      const conteudo = readFileSync(join(arquivo.parentPath, arquivo.name), 'latin1');
+      for (const palavra of ['cenas', 'falso', '__prova']) expect(conteudo, arquivo.name).not.toContain(palavra);
+    }
+  });
 });
 
 const NOMES = {
@@ -112,7 +173,7 @@ async function conferirCena(cena: string, olhar: (aba: Aba, nome: string) => Pro
       await aba.page.goto(`${endereco}/?cena=${cena}&nome=${chave}`);
       await olhar(aba, nome);
       expect(await conferirDesenho(aba.page), `${cena} ${chave} ${tamanho}`).toEqual([]);
-      await aba.page.screenshot({ path: `${PRINTS}/${cena}-${chave}-${tamanho}.png` });
+      await aba.page.screenshot({ path: `${PRINTS}/${cena}-${chave}-${tamanho}.png`, animations: 'disabled' });
     }
     expect(aba.erros).toEqual([]);
   }
@@ -135,6 +196,26 @@ describe('o demo, com dados falsos e sem servidor', () => {
           }),
         )
         .toBe(true);
+    });
+  });
+
+  test('cena de ninguém no ar', async () => {
+    await conferirCena('vazia', async (aba) => {
+      await aparece(aba, 'Ninguém no ar').toBe(true);
+      expect(await aba.page.getByRole('alert').count()).toBe(0);
+    });
+  });
+
+  test('cena sem conexão', async () => {
+    await conferirCena('queda', async (aba) => {
+      await aparece(aba, 'Ninguém no ar').toBe(true);
+      expect(await aba.page.getByRole('alert').textContent()).toBe(semSala);
+    });
+  });
+
+  test('cena da sala cheia', async () => {
+    await conferirCena('cheia', async (aba) => {
+      await aparece(aba, 'Sala cheia').toBe(true);
     });
   });
 });
