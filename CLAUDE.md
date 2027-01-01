@@ -8,6 +8,9 @@ O processo é o da skill `projeto-do-zero`: ao retomar, leia em `~/.claude/skill
 ## Comandos
 
 - `npm run check`: tipos, lint, fronteiras e testes
+- `npm run build`: monta o site em `dist/site`
+- `npm run dev`: site local em http://127.0.0.1:8787
+- `npm run provas`: testes com o servidor local
 
 ## Código
 
