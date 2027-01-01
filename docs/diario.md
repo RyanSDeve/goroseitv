@@ -9,7 +9,10 @@
 - **Aprendizado:** conferir preço e cartão antes de tratar um serviço como escolhido. Testar sozinho com jogo falso achou o defeito da resolução que o teste com o amigo só insinuou.
 - **Em aberto:** som da janela de um jogo; 10 minutos com um amigo a 12 Mbps; ajudante de som ligado à página.
 
-## Fase 2: design (em andamento)
+## Fase 2: design (31/12/2026)
 
 - **Identidade:** o dono escolheu a B de primeira. Eu recomendava a A.
 - **Aprendizado:** desenhar com nomes reais do grupo desde o começo; "Duda" e "Kaio" escondiam o problema.
+- **Feito:** todas as telas escolhidas entre 3 variações e protótipo navegável aprovado ("adorei tudo").
+- **Erros meus:** o visualizador cresceu por rodada e confundiu o dono; reorganizado por tela. Os controles só sumiam se o mouse mexesse. A lista falsa de janelas com "Meu jogo" pareceu coisa do site.
+- **Aprendizado:** uma aba por tela desde o começo; conferir o desenho em janela baixa (notebook), não só na caixa fixa.

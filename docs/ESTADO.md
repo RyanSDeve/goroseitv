@@ -3,8 +3,8 @@ STATUS: ESPERANDO_DONO
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
-- **Fase:** 2 (Design). Fase 1 aprovada pelo dono em 31/12/2026.
-- **Próximo passo:** todas as telas escolhidas; o dono usa o **protótipo** (`design/prototipo.html`, também em https://claude.ai/artifact/Atz9uyf4mGSsKy7EQ7xgPn) e diz o que sobra, falta e incomoda. Depois, "O que aprendi" e a organização das skills. Organização das skills: o dono quer arrumar depois das telas. Cada rodada entra como `rN.js`/`rN.css` e na lista `TELAS` de `moldura.js`, mantendo as anteriores, na mesma página (slug `4aac4541-691e-4540-aacb-06c8561d6540`). Para fotografar sem janela, sirva a pasta por HTTP local (em `file://` as figuras somem) e use `#r=r2&v=A&a=cel&e=errada&n=w`. A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Fase:** 3 (Preparação). Design aprovado pelo dono em 31/12/2026.
+- **Próximo passo:** o dono responde o que vai para o `gosto.md`; depois arrumar a organização das telas na skill (pedido dele: uma aba por tela, cada rodada dentro da sua tela) e então começar a fase 3. Telas em `design/telas.md`, visual em `design/DESIGN.md`, protótipo em `design/prototipo.html` (https://claude.ai/artifact/Atz9uyf4mGSsKy7EQ7xgPn). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
@@ -13,12 +13,8 @@ STATUS: ESPERANDO_DONO
 - [ ] Vídeo passando entre dois PCs em internets diferentes, com jogo, 10 min
 - [x] Teste sozinho com jogo falso: resolução corrigida, minimizar explicado
 - [x] Celular do dono no 4G, transmitindo uma aba
-- [x] Rascunho das telas em `design/rascunho.html`
-- [x] Corte das telas pelo dono, uma a uma
 - [x] Tirar só o Discord do som: provado com dois tons
-- [x] Identidade: B · Sessão da noite
-- [x] 3 variações por tela
-- [ ] Protótipo aprovado
+- [x] Design: telas e protótipo aprovados
 - [ ] Som da **janela de um jogo**: vem? Vaza outro programa? Se vier só o do jogo, o ajudante fica só para tela inteira; a MDN diz que não vem separado.
 
 ## Decisões
@@ -35,6 +31,6 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- Usar o protótipo
+- Dizer o que gravar no gosto
 - Testar o som com a janela de um jogo
 - 10 min com um amigo a 12 Mbps, quando der
