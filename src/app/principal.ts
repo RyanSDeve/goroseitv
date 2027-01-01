@@ -55,7 +55,10 @@ function entrarNaSala(apelido: string, { guardar = guardarApelido, fonte }: Jeit
     aoEstado: (estado, codigo) => {
       if (estado === 'ligada') tela.aviso(null);
       else if (estado === 'caiu') tela.cair(SEM_CONEXAO);
-      else if (codigo === FECHAMENTO.semLugar) tela.mostrar('sem-fila');
+      else if (codigo === FECHAMENTO.semLugar) {
+        video.foraDaSala();
+        tela.mostrar('sem-fila');
+      }
       else tela.cair(QUEBROU);
     },
     transmitindo: video.transmitindo,

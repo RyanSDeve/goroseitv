@@ -30,6 +30,7 @@ export function telaDaSala(
 
   let cobrindo: 'antes' | 'saiu' | null = null; // uma tela por cima da sala
   let estavaNoAr = false;
+  let comParar = false; // a sala cheia de quem ainda captura
 
   function cobrir(com: typeof cobrindo): void {
     cobrindo = com;
@@ -70,7 +71,7 @@ export function telaDaSala(
       }));
     }
     else if (qual === 'abrindo') tela = abrindo(raiz);
-    else tela = cheia(raiz, qual === 'sem-fila');
+    else tela = cheia(raiz, qual === 'sem-fila', comParar ? video.parar : undefined);
   }
 
   function desenhar(refazer = false): void {
@@ -86,7 +87,11 @@ export function telaDaSala(
     estavaNoAr = transmitindo;
     const temImagem = transmitindo || video.transmissoes().length > 0;
     const qual = lugar !== 'dentro' ? lugar : (cobrindo ?? (temImagem ? 'assistir' : 'vazia'));
-    if (qual !== nome || (refazer && !noAr)) montarTela(qual);
+    const parar = transmitindo && (qual === 'cheia' || qual === 'sem-fila');
+    if (qual !== nome || parar !== comParar || (refazer && !noAr)) {
+      comParar = parar;
+      montarTela(qual);
+    }
     nome = qual;
     noAr?.desenhar({
       transmissoes: video.transmissoes(),

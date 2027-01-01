@@ -141,6 +141,19 @@ describe('o vídeo da sala', () => {
     expect(enviadas).toHaveLength(quantas);
   });
 
+  test('fora da sala, os envios fecham e a captura segue até mandarem parar', async () => {
+    const { video, enviadas, abertas } = montar();
+    await video.transmitir(fonte());
+    video.mensagem(sala(['ana'], { noAr: true, plateia: [{ id: 'leo', apelido: 'Léo', conexao: 'c1' }] }));
+    await assentar();
+    const quantas = enviadas.length;
+    video.foraDaSala();
+    expect(abertas()).toBe(0);
+    expect(enviadas).toHaveLength(quantas);
+    expect(video.transmitindo()).toBe(true);
+    expect(video.transmissoes()).toEqual([]);
+  });
+
   test('o sinal vai para o lado certo', async () => {
     const { video, conexoes } = montar();
     await video.transmitir(fonte());

@@ -46,7 +46,16 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
     conferir();
   });
 
+  // Na fila ou sem lugar: nada é pedido nem enviado. A captura segue até a pessoa parar.
+  function foraDaSala(): void {
+    espectador.esquecer();
+    transmissor.atualizar([]);
+    transmissoes = [];
+    aoMudar();
+  }
+
   return {
+    foraDaSala,
     mensagem(mensagem: MensagemDaSala): void {
       if (mensagem.tipo === 'sinal') {
         transmissor.sinal(mensagem.de, mensagem.conexao, mensagem.dados);
@@ -60,11 +69,7 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
         transmissor.atualizar(plateia);
         escolher(atualizar(escolha, { transmissoes: transmissoes.map((t) => t.id), noAr: voce.noAr }));
       } else if (mensagem.tipo === 'cheia') {
-        // Na fila não há o que pedir; a sala recusaria.
-        espectador.esquecer();
-        transmissor.atualizar([]);
-        transmissoes = [];
-        aoMudar();
+        foraDaSala();
       }
     },
     transmitir: (fonte: Fonte) => transmissor.iniciar(fonte),

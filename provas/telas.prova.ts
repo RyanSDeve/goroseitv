@@ -2,6 +2,7 @@
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { WebSocketRoute } from 'playwright-core';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
 import type { Jogo } from '../src/app/demo/fonte-falsa';
@@ -465,6 +466,109 @@ describe('celular só assiste', () => {
     expect(await conferirDesenho(leo.page)).toEqual([]);
     await leo.page.screenshot({ path: `${PRINTS}/celular-um-${tamanho.width}.png`, animations: 'disabled' });
     expect(leo.erros).toEqual([]);
+  });
+});
+
+// A sala falsa: até `cair`, a ligação é a de verdade; a seguinte recebe só o que a prova manda.
+describe('transmitindo, sem lugar na sala', () => {
+  const AINDA = 'Sua tela ainda está sendo capturada';
+  const capturando = (aba: Aba) =>
+    aba.page.evaluate(() => (window as never as { __faixa: MediaStreamTrack }).__faixa.readyState);
+  const abertas = (aba: Aba) =>
+    aba.page.evaluate(
+      () => (window as never as { __pares: RTCPeerConnection[] }).__pares.filter((p) => p.connectionState !== 'closed').length,
+    );
+
+  async function noArComSalaFalsa(responder: (socket: WebSocketRoute) => void) {
+    const kaio = await comTelaDeMentira('moba');
+    await kaio.page.addInitScript(() => {
+      localStorage.setItem('goroseitv.visto', '1');
+      const pares: RTCPeerConnection[] = [];
+      const Original = RTCPeerConnection;
+      Object.assign(window, {
+        __pares: pares,
+        RTCPeerConnection: class extends Original {
+          constructor(opcoes?: RTCConfiguration) {
+            super(opcoes);
+            pares.push(this);
+          }
+        },
+      });
+    });
+    let falsa = false;
+    let real: WebSocketRoute | undefined;
+    await kaio.page.routeWebSocket(/\/api\/ws/, (socket) => {
+      if (falsa) return responder(socket);
+      socket.connectToServer();
+      real = socket;
+    });
+    await pessoa('Kaio', kaio);
+    await botao(kaio, 'Transmitir').click();
+    const leo = await pessoa('Leo');
+    await naTela(leo, 'moba');
+    await expect.poll(() => abertas(kaio)).toBe(1);
+    const cair = async () => {
+      falsa = true;
+      await real?.close({ code: 1001 });
+    };
+    return { kaio, cair };
+  }
+
+  async function conferir(kaio: Aba) {
+    await aparece(kaio, 'Sala cheia').toBe(true);
+    expect(await abertas(kaio)).toBe(0);
+    expect(await kaio.page.getByText(AINDA).isVisible()).toBe(true);
+    expect(await capturando(kaio)).toBe('live');
+    for (const tamanho of [PC, CELULAR]) {
+      await kaio.page.setViewportSize(tamanho);
+      await expect.poll(() => conferirDesenho(kaio.page)).toEqual([]);
+      await kaio.page.screenshot({ path: `${PRINTS}/cheia-capturando-${tamanho.width}.png`, animations: 'disabled' });
+    }
+    await botao(kaio, 'Parar').click();
+    await expect.poll(() => capturando(kaio)).toBe('ended');
+    await expect.poll(() => botao(kaio, 'Parar').count()).toBe(0);
+    expect(await kaio.page.getByText(AINDA).count()).toBe(0);
+    await aparece(kaio, 'Sala cheia').toBe(true);
+    expect(kaio.erros).toEqual([]);
+  }
+
+  test('sala e fila lotadas (4009): os envios fecham e dá para parar', async () => {
+    const { kaio, cair } = await noArComSalaFalsa((socket) => {
+      socket.onMessage(() => socket.close({ code: 4009 }));
+    });
+    await cair();
+    await conferir(kaio);
+  });
+
+  test('na fila: dá para parar', async () => {
+    const { kaio, cair } = await noArComSalaFalsa((socket) => {
+      socket.onMessage((m) => {
+        if (String(m).includes('"entrar"')) socket.send('{"tipo":"cheia","max":10}');
+      });
+    });
+    await cair();
+    await conferir(kaio);
+  });
+});
+
+describe('a página dos quatro (demo)', () => {
+  test('em 390 px nada vaza para o lado, e os botões ficam dentro do quadro', async () => {
+    const aba = await novaAba(CELULAR);
+    await aba.page.goto(`${endereco}/quatro.html`);
+    await expect.poll(() => aba.page.locator('section header').count()).toBe(4);
+    const fora = await aba.page.evaluate(() =>
+      [...document.querySelectorAll('section')].flatMap((quadro) => {
+        const q = quadro.getBoundingClientRect();
+        return [...quadro.querySelectorAll('button')]
+          .filter((b) => {
+            const r = b.getBoundingClientRect();
+            return r.left < q.left || r.right > q.right || q.right > innerWidth;
+          })
+          .map((b) => `${quadro.dataset.pessoa}: ${b.textContent}`);
+      }),
+    );
+    expect(fora).toEqual([]);
+    expect(await aba.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
 
