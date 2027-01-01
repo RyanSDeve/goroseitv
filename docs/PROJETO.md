@@ -11,7 +11,7 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 ## Regras de negócio
 
 - `RN-01` Existe uma sala só e um endereço só. Ninguém cria sala nem conta. O endereço nunca muda nem leva chave.
-- `RN-02` Na primeira vez a pessoa digita um apelido, que fica salvo no navegador. Até 20 caracteres, contando emoji como um. Vale qualquer letra, símbolo e emoji; o site tira quebra de linha, caracteres invisíveis e acentos empilhados. Nome repetido é permitido. É sempre mostrado como texto, nunca como código.
+- `RN-02` Na primeira vez a pessoa digita um apelido, que fica salvo no navegador. Até 20 caracteres, contando emoji como um. Vale qualquer letra, símbolo e emoji; o site tira quebra de linha, caracteres invisíveis e acentos empilhados. Nome repetido é permitido. É sempre mostrado como texto, nunca como código. Dá para trocar depois, no botão com o apelido, no canto da sala.
 - `RN-03` Várias pessoas podem transmitir ao mesmo tempo. Cada um escolhe o que vê, uma ou mais, lado a lado.
 - `RN-04` Só se envia o vídeo que está na tela de alguém. Aba escondida ou vídeo fechado para de receber, para aliviar o PC e o upload de quem transmite.
 - `RN-05` Quando a internet aperta, a imagem perde detalhe mas mantém o tamanho. Reduzir a resolução não: nos testes ela não voltava.

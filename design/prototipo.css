@@ -1,0 +1,30 @@
+/* Só o que o protótipo tem a mais; o desenho das telas vem de visualizador/. */
+html, body { height: 100%; overflow: hidden; background: #0d0506; color: #fff4f1; }
+#palco, #palco > .m-tela { width: 100%; height: 100vh; height: 100dvh; }
+
+#sobre:empty { display: none; }
+#sobre { position: fixed; inset: 0; z-index: 30; background: #060202cc; display: grid; place-items: center; padding: 20px; }
+#sobre .janelas { width: min(680px, 100%); background: #f1f1f3; color: #1d1f21; border-radius: 10px; padding: 20px; display: grid; gap: 14px; font: 14px/1.4 system-ui, sans-serif; }
+#sobre .janelas div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+#sobre .janelas button { border: 1px solid #0002; background: #fff; border-radius: 8px; padding: 8px; display: grid; gap: 6px; color: inherit; }
+#sobre .janelas img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+
+#simular { position: fixed; left: 0; top: 38%; z-index: 40; font: 13px/1.4 system-ui, sans-serif; color: #eceef0; }
+#simular summary { list-style: none; cursor: pointer; background: #2b2d30; border: 1px solid #55585c; border-left: 0; border-radius: 0 8px 8px 0; padding: 8px 10px; width: max-content; opacity: .65; }
+#simular[open] summary { opacity: 1; }
+#simular > div { margin-top: 4px; background: #2b2d30; border: 1px solid #55585c; border-radius: 0 8px 8px 0; padding: 10px; display: grid; gap: 4px; width: 240px; max-height: 55vh; overflow: auto; }
+#simular button { border: 0; border-radius: 6px; background: #3a3d41; color: inherit; font: inherit; min-height: 32px; text-align: left; padding: 0 10px; cursor: pointer; }
+#simular button[aria-pressed=true] { background: #eceef0; color: #1d1f21; font-weight: 600; }
+#simular b { font-size: 11px; color: #8f949a; margin-top: 6px; text-transform: uppercase; letter-spacing: .05em; }
+
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; background: #fff4f1; color: #1c0205; font: 700 14px Lexend, system-ui, sans-serif; border-radius: 10px; padding: 10px 16px; pointer-events: none; }
+#toast:empty { display: none; }
+
+/* O visualizador desenha numa caixa de 760 de altura; aqui a janela pode ser mais baixa. */
+.N2:not(.cel) .telao { top: 15vh; height: 55vh; }
+.N2:not(.cel) .plateia { width: min(640px, 84vh); margin-left: calc(min(640px, 84vh) / -2); bottom: calc(min(640px, 84vh) * -.19); }
+@media (max-width: 699px) { #simular summary { writing-mode: vertical-rl; padding: 6px 1px; font-size: 10px; opacity: .5; } }
+.AN1:not(.cel) .telao { top: 15vh; height: 55vh; padding-bottom: 6vh; }
+.AN1:not(.cel) .plateia { width: min(640px, 66vh); margin-left: calc(min(640px, 66vh) / -2); bottom: calc(min(640px, 66vh) * -.19); }
+.RM3:not(.cel) .telao { top: 11vh; height: calc(89vh - 220px); }
+.RM3:not(.cel) .telao .figs { width: min(580px, 66vh); margin-left: calc(min(580px, 66vh) / -2); }

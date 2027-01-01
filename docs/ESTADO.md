@@ -4,7 +4,7 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 2 (Design). Fase 1 aprovada pelo dono em 31/12/2026.
-- **Próximo passo:** o dono escolhe a **Navegação** (aba no visualizador, https://claude.ai/artifact/ADpDUepqVjmqGh7QWbUzmD), a última tela. Depois, o protótipo. Organização das skills: o dono quer arrumar depois das telas. Cada rodada entra como `rN.js`/`rN.css` e na lista `TELAS` de `moldura.js`, mantendo as anteriores, na mesma página (slug `4aac4541-691e-4540-aacb-06c8561d6540`). Para fotografar sem janela, sirva a pasta por HTTP local (em `file://` as figuras somem) e use `#r=r2&v=A&a=cel&e=errada&n=w`. A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** todas as telas escolhidas; o dono usa o **protótipo** (`design/prototipo.html`) e diz o que sobra, falta e incomoda. Depois, "O que aprendi" e a organização das skills. Organização das skills: o dono quer arrumar depois das telas. Cada rodada entra como `rN.js`/`rN.css` e na lista `TELAS` de `moldura.js`, mantendo as anteriores, na mesma página (slug `4aac4541-691e-4540-aacb-06c8561d6540`). Para fotografar sem janela, sirva a pasta por HTTP local (em `file://` as figuras somem) e use `#r=r2&v=A&a=cel&e=errada&n=w`. A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`; `npm run resumo -- <endereço>` lê as medições); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
@@ -17,7 +17,8 @@ STATUS: ESPERANDO_DONO
 - [x] Corte das telas pelo dono, uma a uma
 - [x] Tirar só o Discord do som: provado com dois tons
 - [x] Identidade: B · Sessão da noite
-- [ ] 3 variações por tela
+- [x] 3 variações por tela
+- [ ] Protótipo aprovado
 - [ ] Som da **janela de um jogo**: vem? Vaza outro programa? Se vier só o do jogo, o ajudante fica só para tela inteira; a MDN diz que não vem separado.
 
 ## Decisões
@@ -34,6 +35,6 @@ STATUS: ESPERANDO_DONO
 
 ## Depende do dono
 
-- Escolher a navegação
+- Usar o protótipo
 - Testar o som com a janela de um jogo
 - 10 min com um amigo a 12 Mbps, quando der

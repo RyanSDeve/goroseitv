@@ -19,7 +19,7 @@
     ['dono-agora', 'Dono: Agora', [[window.R13, 'A']]],
     ['dono-historico', 'Dono: Histórico', [[window.R14, 'A']]],
     ['dono-seguranca', 'Dono: Segurança', [[window.R15, 'A']]],
-    ['navegacao', 'Navegação', [[window.R16, '']]],
+    ['navegacao', 'Navegação', [[window.R16, 'A']]],
     ['identidade', 'Identidade', [[R1, 'B']]],
   ].map(([id, nome, rodadas]) => ({ id, nome, rodadas: rodadas.map(([r, escolhida]) => Object.assign(r, { escolhida })) }));
   const rodadaDe = (id) => TELAS.find((t) => t.rodadas.some((r) => r.id === id));

@@ -20,4 +20,4 @@ Regras para todas: a imagem do jogo nunca é cortada, e o desenho usa e aguenta 
 | Dono: Agora | **A · Créditos** | "A nas duas"; define Histórico e Segurança | |
 | Dono: Histórico | **A · Créditos** | "A em todas" | |
 | Dono: Segurança e confirmações | **A · Caixa no centro** | "A em todas" | |
-| Navegação entre elas | | | |
+| Navegação entre elas | **A · Apelido no canto** | "A"; inclui trocar apelido | |
