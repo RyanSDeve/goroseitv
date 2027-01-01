@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
-    "dev": "npm run build && node scripts/local.mjs",
+    "build": "vite build && node scripts/ajudante.mjs",
+    "dev": "npm run build && node scripts/ajudante.mjs local && node scripts/local.mjs",
     "provas": "npm run build && npm run build:demo && node scripts/vitest.mjs -c provas/vitest.config.ts --silent=passed-only",
     "tipos": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/sala/tsconfig.json && tsc --noEmit -p src/app/tsconfig.json && tsc --noEmit -p functions/tsconfig.json",
     "lint": "biome lint",

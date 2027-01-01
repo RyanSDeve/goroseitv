@@ -53,7 +53,7 @@ No Discord a imagem sai borrada, com fps baixo e atraso, e melhorar exige Nitro.
 
 ## Áreas críticas
 
-Senha da sala e acesso do dono, derrubada de todos, quem pode trocar sinais com quem.
+Senha da sala e acesso do dono, derrubada de todos, quem pode trocar sinais com quem, quem comanda o ajudante de som (`ajudante/`) e quem volta como quem (`src/regras/retorno.ts`, `src/sala/`).
 
 ## Fora do escopo
 
