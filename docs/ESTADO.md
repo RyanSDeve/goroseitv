@@ -1,10 +1,10 @@
-STATUS: PAUSA
+STATUS: TRABALHANDO
 
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 4 fechada em 31/12/2026.
-- **Próximo passo:** começar a fase 5 (Construção), em conversa nova, pela "Fase 1: sala de verdade" do `PROJETO.md`. Telas em `design/telas.md`, visual em `design/DESIGN.md`, protótipo em `design/prototipo.html` (https://claude.ai/artifact/Atz9uyf4mGSsKy7EQ7xgPn). A sonda segue no ar em (endereço fora do git) (chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
+- **Próximo passo:** fase 5, "Fase 1: sala de verdade". Executar os blocos de `docs/fases/fase-1.md`, um `construtor` por vez; agora o bloco 1. A sonda segue no ar (endereço fora do git, chave em `sonda/.dev.vars`); apagar com `npx wrangler delete` no fim da prova, com ok do dono.
 
 ## Blocos
 
