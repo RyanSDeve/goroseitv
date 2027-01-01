@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>jogo falso</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  canvas { width: 100%; height: 100%; }
+  p { position: fixed; top: 0; left: 0; margin: 0; padding: 8px 12px; background: #ff00ff; color: #000; font: bold 24px monospace; }
+</style>
+<canvas></canvas>
+<p></p>
+<script>
+// Carga pesada em WebGL: cada ponto roda `carga` voltas. `teto` limita os quadros por segundo (0: sem limite).
+const canvas = document.querySelector('canvas');
+const gl = canvas.getContext('webgl2', { powerPreference: 'high-performance' });
+canvas.width = screen.width * devicePixelRatio;
+canvas.height = screen.height * devicePixelRatio;
+gl.viewport(0, 0, canvas.width, canvas.height);
+const programa = gl.createProgram();
+for (const [tipo, fonte] of [
+  [gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0-1.0,0,1);}'],
+  [gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float; uniform float t; uniform int carga; out vec4 cor;
+void main(){ vec2 p=gl_FragCoord.xy/300.0; float a=0.0;
+  for(int i=0;i<carga;i++) a+=sin(p.x*float(i%7)+t+a)*cos(p.y*float(i%5)-t);
+  cor=vec4(0.5+0.5*sin(a+vec3(0,2,4)+p.x*20.0),1); }`],
+]) {
+  const s = gl.createShader(tipo);
+  gl.shaderSource(s, fonte);
+  gl.compileShader(s);
+  gl.attachShader(programa, s);
+}
+gl.linkProgram(programa);
+gl.useProgram(programa);
+const uT = gl.getUniformLocation(programa, 't');
+const uCarga = gl.getUniformLocation(programa, 'carga');
+
+let carga = 50;
+let teto = 0;
+let quadros = 0;
+let inicio = performance.now();
+let proximo = 0;
+function desenha(agora) {
+  requestAnimationFrame(desenha);
+  if (teto && agora < proximo) return;
+  proximo = Math.max(proximo + 1000 / teto, agora - 5);
+  gl.uniform1f(uT, agora / 1000);
+  gl.uniform1i(uCarga, carga);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  quadros++;
+}
+requestAnimationFrame(desenha);
+
+function zerar() { quadros = 0; inicio = performance.now(); }
+function fps() { return (quadros * 1000) / (performance.now() - inicio); }
+function ajustar(c, t) { carga = c; teto = t; proximo = 0; }
+const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function calibrar(alvo) {
+  teto = 0;
+  for (let i = 0; i < 6; i++) {
+    await pausa(1000);
+    zerar();
+    await pausa(2000);
+    carga = Math.max(1, Math.round((carga * fps()) / alvo));
+  }
+  return carga;
+}
+setInterval(() => { document.querySelector('p').textContent = `jogo falso ${fps().toFixed(0)} fps`; }, 500);
+</script>
