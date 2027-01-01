@@ -51,11 +51,12 @@ export async function fecharChrome() {
 export async function telaDeMentira(page: Page, jogo: Jogo): Promise<void> {
   await page.addInitScript((tinta) => {
     const pedidos: { evento: string | undefined; audio: unknown }[] = [];
-    Object.assign(window, { __pedidos: pedidos, __desistir: false });
+    Object.assign(window, { __pedidos: pedidos, __desistir: false, __falhar: false });
     navigator.mediaDevices.getDisplayMedia = async (restricoes) => {
       // `window.event` só existe enquanto o clique está sendo tratado: depois de um `await`, some.
       pedidos.push({ evento: window.event?.type, audio: restricoes?.audio });
       if ((window as never as { __desistir: boolean }).__desistir) throw new DOMException('não', 'NotAllowedError');
+      if ((window as never as { __falhar: boolean }).__falhar) throw new DOMException('não', 'NotReadableError');
       const tela = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 });
       const pincel = tela.getContext('2d') as CanvasRenderingContext2D;
       let quadro = 0;

@@ -40,7 +40,7 @@ export function telaDaSala(
   function capturar(): void {
     video
       .transmitir(fonte())
-      .catch(() => toast('Não consegui capturar a tela'))
+      .catch(() => toast('Não consegui capturar a tela', true))
       .finally(() => cobrir(null));
   }
 

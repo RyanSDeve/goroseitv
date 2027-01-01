@@ -275,6 +275,22 @@ describe('antes de transmitir', () => {
     expect(await kaio.page.locator('#toast').textContent()).toBe('');
     expect(kaio.erros).toEqual([]);
   });
+
+  test('a captura que falha volta à sala e avisa, com tempo de ler', async () => {
+    const kaio = await pessoa('Kaio', await comTelaDeMentira('moba'));
+    await botao(kaio, 'Transmitir').click();
+    await kaio.page.evaluate(() => Object.assign(window, { __falhar: true }));
+    await botao(kaio, 'Escolher janela').click();
+    await aparece(kaio, 'Ninguém no ar').toBe(true);
+    const aviso = kaio.page.locator('#toast');
+    await expect.poll(() => aviso.textContent()).toBe('Não consegui capturar a tela');
+    await new Promise((pronto) => setTimeout(pronto, 4000));
+    expect(await aviso.textContent()).toBe('Não consegui capturar a tela');
+    expect(await aviso.locator('svg').count()).toBe(1); // erro é texto e ícone
+    await kaio.page.screenshot({ path: `${PRINTS}/captura-falhou.png` });
+    expect(kaio.enviadas.map(String).some((m) => m.includes('"transmitir"'))).toBe(false);
+    expect(kaio.erros).toEqual([]);
+  });
 });
 
 describe('você no ar', () => {
