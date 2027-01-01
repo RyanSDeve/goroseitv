@@ -20,8 +20,14 @@ export interface Candidato {
 
 export type Dados = { descricao: { type: 'offer' | 'answer'; sdp: string } } | { candidato: Candidato };
 
+// ÁREA CRÍTICA: com isto quem caiu pede o próprio lugar. Quem confere é a sala.
+export interface Volta {
+  id: string;
+  chave: string;
+}
+
 export type Mensagem =
-  | { tipo: 'entrar'; versao: number; apelido: string; aparelho: Aparelho }
+  | { tipo: 'entrar'; versao: number; apelido: string; aparelho: Aparelho; volta?: Volta }
   | { tipo: 'apelido'; apelido: string }
   | { tipo: 'transmitir'; som: false }
   | { tipo: 'parar' }
@@ -31,6 +37,7 @@ export type Mensagem =
 export type MensagemDaSala =
   | { tipo: 'sala'; visao: Visao }
   | { tipo: 'cheia'; max: number }
+  | { tipo: 'chave'; chave: string }
   | { tipo: 'sinal'; de: string; conexao: string; dados: Dados }
   | { tipo: 'recusa'; motivo: string };
 
@@ -106,7 +113,10 @@ export function lerDoNavegador(recebido: string): Mensagem | null {
       // A versão passa como veio: quem compara é a sala, para fechar com 4001 e não com 4000.
       const { versao, apelido, aparelho } = m;
       if (!numero(versao) || !texto(apelido) || (aparelho !== 'pc' && aparelho !== 'celular')) return null;
-      return { tipo: 'entrar', versao, apelido, aparelho };
+      if (m.volta === undefined) return { tipo: 'entrar', versao, apelido, aparelho };
+      const volta = objeto(m.volta);
+      if (!volta || !id(volta.id) || !id(volta.chave)) return null;
+      return { tipo: 'entrar', versao, apelido, aparelho, volta: { id: volta.id, chave: volta.chave } };
     }
     case 'apelido':
       return texto(m.apelido) ? { tipo: 'apelido', apelido: m.apelido } : null;
@@ -152,6 +162,8 @@ export function lerDaSala(recebido: string): MensagemDaSala | null {
       const visao = lerVisao(m.visao);
       return visao && { tipo: 'sala', visao };
     }
+    case 'chave':
+      return id(m.chave) ? { tipo: 'chave', chave: m.chave } : null;
     case 'cheia':
       return numero(m.max) ? { tipo: 'cheia', max: m.max } : null;
     case 'sinal': {

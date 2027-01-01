@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
-import { type Cliente, entrar, fecharTodos, ligar, statusDaLigacao } from './cliente';
+import { chaveDe, type Cliente, entrar, fecharTodos, ligar, ligarCru, statusDaLigacao } from './cliente';
 
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-sala-'));
 let endereco: string;
@@ -83,8 +83,11 @@ describe('com os tempos de verdade', () => {
     await leo?.visao((v) => v.transmissoes[0]?.apelido === 'Kaio');
     expect(leo?.mensagens.slice(antes)).toHaveLength(1);
 
+    // Além do retrato, cada um só recebe a própria chave.
     for (const espectador of [nina, leo]) {
-      for (const m of espectador?.mensagens ?? []) expect(m.visao.plateia).toEqual([]);
+      for (const m of espectador?.mensagens ?? []) {
+        if (m.tipo !== 'chave') expect(m.visao.plateia).toEqual([]);
+      }
     }
   });
 
@@ -301,8 +304,190 @@ describe('com os tempos de verdade', () => {
   });
 });
 
+// ÁREA CRÍTICA: quem volta como quem.
+describe('quem cai volta como a mesma pessoa', () => {
+  beforeAll(() => levantar('volta'));
+  afterAll(parar);
+
+  const pausa = (ms: number) => new Promise((pronto) => setTimeout(pronto, ms));
+  const chaves = (c: Cliente) => c.mensagens.filter((m) => m.tipo === 'chave');
+
+  async function comChave(apelido: string) {
+    const pessoa = await entrar(endereco, apelido);
+    return Object.assign(pessoa, { chave: await chaveDe(pessoa) });
+  }
+  const voltar = (de: { id: string; chave: string }, apelido: string) =>
+    entrar(endereco, apelido, 'pc', { id: de.id, chave: de.chave });
+
+  // Kaio no ar, Nina assistindo pela conexão c1, e Kaio também assistindo Nina.
+  async function cena() {
+    const kaio = await comChave('Kaio');
+    const nina = await comChave('Nina');
+    kaio.enviar({ tipo: 'transmitir', som: false });
+    nina.enviar({ tipo: 'transmitir', som: false });
+    await nina.visao((v) => v.voce.noAr && v.transmissoes.length === 1);
+    nina.enviar({ tipo: 'assistir', vendo: [{ id: kaio.id, conexao: 'c1' }] });
+    kaio.enviar({ tipo: 'assistir', vendo: [{ id: nina.id, conexao: 'c2' }] });
+    await kaio.visao((v) => v.plateia.length === 1);
+    await nina.visao((v) => v.plateia.length === 1);
+    return { kaio, nina };
+  }
+
+  test('a chave vai uma vez, só para a própria pessoa', async () => {
+    const { kaio, nina } = await cena();
+    for (const [dono, outro] of [[kaio, nina], [nina, kaio]] as const) {
+      expect(chaves(dono)).toEqual([{ tipo: 'chave', chave: expect.stringMatching(/^[0-9a-f-]{36}$/) }]);
+      expect(JSON.stringify(outro.mensagens)).not.toContain(dono.chave);
+      expect(JSON.stringify(dono.mensagens.filter((m) => m.tipo !== 'chave'))).not.toContain(dono.chave);
+    }
+    expect(kaio.chave).not.toBe(nina.chave);
+  });
+
+  test('ainda na sala: mesmo id e mesmo lugar, o socket velho fecha com 4002 e ninguém pisca', async () => {
+    const { kaio, nina } = await cena();
+    const desde = (await nina.visao()).transmissoes[0].desde;
+    const antes = nina.mensagens.length;
+
+    const volta = await voltar(kaio, 'Kaio');
+    expect(volta.id).toBe(kaio.id);
+    expect(await kaio.fechamento).toBe(4002);
+    const retrato = await volta.visao();
+    expect(retrato.voce).toEqual({ id: kaio.id, apelido: 'Kaio', noAr: true });
+    expect(retrato.plateia).toEqual([{ id: nina.id, apelido: 'Nina', conexao: 'c1' }]);
+    expect((await nina.visao()).plateia).toEqual([{ id: kaio.id, apelido: 'Kaio', conexao: 'c2' }]);
+    expect(chaves(volta)).toEqual([]);
+
+    // O sinal segue para a ligação nova.
+    nina.enviar({ tipo: 'sinal', para: kaio.id, conexao: 'c1', dados: { candidato: { candidate: 'x' } } });
+    await volta.ate((m) => m.tipo === 'sinal');
+    // Quem assiste não viu a transmissão sair nem voltar.
+    await pausa(300);
+    const depois = nina.mensagens.slice(antes).filter((m) => m.tipo === 'sala');
+    for (const m of depois) expect(m.visao.transmissoes).toMatchObject([{ id: kaio.id, desde }]);
+  });
+
+  test('o apelido novo vale na volta', async () => {
+    const { kaio, nina } = await cena();
+    const volta = await voltar(kaio, 'Kaká');
+    expect(volta.id).toBe(kaio.id);
+    await nina.visao((v) => v.transmissoes[0]?.apelido === 'Kaká');
+  });
+
+  test('o que o socket velho ainda manda, e o fechamento dele, não derrubam o novo', async () => {
+    const nina = await comChave('Nina');
+    const velho = await ligarCru(endereco);
+    velho.mandar({ tipo: 'entrar', versao: 1, apelido: 'Kaio', aparelho: 'pc' });
+    await velho.ate('"chave":"');
+    velho.mandar({ tipo: 'transmitir', som: false });
+    const [transmissao] = (await nina.visao((v) => v.transmissoes.length === 1)).transmissoes;
+    const id: string = transmissao.id;
+    const chave = velho.chave();
+
+    const volta = await voltar({ id, chave }, 'Kaio');
+    expect(volta.id).toBe(id);
+    await velho.ate('\x88\x02\x0f\xa2'); // fechado pela sala com 4002
+    const antes = nina.mensagens.length;
+    velho.mandar({ tipo: 'parar' });
+    velho.mandar({ tipo: 'apelido', apelido: 'intruso' });
+    velho.mandar({ tipo: 'inventada' });
+    velho.fechar();
+    await pausa(500);
+    velho.soltar();
+    await pausa(300);
+    expect(nina.mensagens.slice(antes)).toEqual([]);
+    volta.enviar({ tipo: 'apelido', apelido: 'Kaio 2' });
+    await nina.visao((v) => v.transmissoes[0]?.id === id && v.transmissoes[0]?.apelido === 'Kaio 2');
+  });
+
+  test('depois de sair, volta com o mesmo id e fora do ar', async () => {
+    const { kaio, nina } = await cena();
+    await kaio.fechar();
+    await nina.visao((v) => v.transmissoes.length === 0);
+    const volta = await voltar(kaio, 'Kaio');
+    expect(volta.id).toBe(kaio.id);
+    expect((await volta.visao()).voce.noAr).toBe(false);
+    volta.enviar({ tipo: 'transmitir', som: false });
+    await nina.visao((v) => v.transmissoes[0]?.id === kaio.id);
+  });
+
+  test('volta duas vezes, e a cada vez só a ligação mais nova vale', async () => {
+    const { kaio, nina } = await cena();
+    const primeira = await voltar(kaio, 'Kaio');
+    const segunda = await voltar(kaio, 'Kaio');
+    expect([primeira.id, segunda.id]).toEqual([kaio.id, kaio.id]);
+    expect(await primeira.fechamento).toBe(4002);
+    await segunda.fechar();
+    await nina.visao((v) => v.transmissoes.length === 0);
+    const terceira = await voltar(kaio, 'Kaio');
+    expect(terceira.id).toBe(kaio.id);
+  });
+
+  test.each([
+    ['chave errada', (kaio: { id: string }) => ({ id: kaio.id, chave: crypto.randomUUID() })],
+    ['o id de outro com a minha chave', (_: unknown, nina: { id: string }, minha: string) => ({ id: nina.id, chave: minha })],
+    ['id que nunca existiu', (_: unknown, __: unknown, minha: string) => ({ id: crypto.randomUUID(), chave: minha })],
+  ])('%s: entra como pessoa nova e não mexe em ninguém', async (_, montar) => {
+    const { kaio, nina } = await cena();
+    const leo = await comChave('Léo');
+    const volta = montar(kaio, nina, leo.chave);
+    const novo = await entrar(endereco, 'intruso', 'pc', volta);
+    expect(novo.id).not.toBe(kaio.id);
+    expect(novo.id).not.toBe(nina.id);
+    expect((await novo.visao()).voce.noAr).toBe(false);
+    expect(await chaveDe(novo)).not.toBe(volta.chave);
+    expect(chaves(novo)).toHaveLength(1);
+    // As duas pessoas de antes seguem ligadas e no ar.
+    kaio.enviar({ tipo: 'apelido', apelido: 'Kaio 2' });
+    await nina.visao((v) => v.transmissoes.some((t: any) => t.id === kaio.id && t.apelido === 'Kaio 2'));
+    expect((await kaio.visao()).transmissoes.map((t: any) => t.id)).toEqual([nina.id]);
+  });
+
+  test('quem já entrou não troca de identidade, nem com a chave certa de outro', async () => {
+    const { kaio, nina } = await cena();
+    const leo = await comChave('Léo');
+    leo.enviar({ tipo: 'entrar', versao: 1, apelido: 'Léo', aparelho: 'pc', volta: { id: kaio.id, chave: kaio.chave } });
+    leo.enviar({ tipo: 'apelido', apelido: 'Leozinho' });
+    await leo.visao((v) => v.voce.apelido === 'Leozinho');
+    expect((await leo.visao()).voce.id).toBe(leo.id);
+    kaio.enviar({ tipo: 'apelido', apelido: 'Kaio 2' });
+    await nina.visao((v) => v.transmissoes[0]?.apelido === 'Kaio 2');
+  });
+
+  test('volta mal formada fecha com 4000', async () => {
+    const cliente = await ligar(endereco);
+    cliente.enviar({ tipo: 'entrar', versao: 1, apelido: 'x', aparelho: 'pc', volta: { id: 'a' } });
+    expect(await cliente.fechamento).toBe(4000);
+  });
+
+  test('com a sala cheia, quem volta vai para a fila e entra depois com o mesmo id', async () => {
+    const kaio = await comChave('Kaio');
+    const outros = await entrarVarios(9);
+    await kaio.fechar();
+    await pausa(300);
+    const decimo = await entrar(endereco, 'décimo');
+    expect(decimo.mensagens[0]?.tipo).toBe('sala');
+
+    const volta = await voltar(kaio, 'Kaio');
+    expect(volta.mensagens).toEqual([{ tipo: 'cheia', max: 10 }]);
+    // Da fila, cai e volta: continua na fila, com o mesmo lugar.
+    const outraVez = await voltar(kaio, 'Kaio');
+    expect(outraVez.mensagens).toEqual([{ tipo: 'cheia', max: 10 }]);
+    expect(await volta.fechamento).toBe(4002);
+
+    outros[0]?.fechar();
+    expect((await outraVez.visao()).voce.id).toBe(kaio.id);
+  });
+
+  test('quem só esteve na fila não recebe chave, e volta no fim dela como pessoa nova', async () => {
+    await entrarVarios(10);
+    const espera = await entrar(endereco, 'espera');
+    await pausa(300);
+    expect(espera.mensagens).toEqual([{ tipo: 'cheia', max: 10 }]);
+  });
+});
+
 describe('com os tempos curtos: 3 s sem sinal, 1 s sem entrar', () => {
-  beforeAll(() => levantar('curto', { SEM_SINAL_S: 3, SEM_ENTRAR_S: 1 }));
+  beforeAll(() => levantar('curto', { SEM_SINAL_S: 3, SEM_ENTRAR_S: 1, VOLTA_S: 2 }));
   afterAll(parar);
 
   const pausa = (ms: number) => new Promise((pronto) => setTimeout(pronto, ms));
@@ -335,6 +520,40 @@ describe('com os tempos curtos: 3 s sem sinal, 1 s sem entrar', () => {
     const aberta = Date.now();
     expect(await parada.fechamento).toBe(4002);
     expect(Date.now() - aberta).toBeLessThan(3000);
+  });
+
+  test('passado o prazo, a chave não vale mais; dentro dele, vale', async () => {
+    const kaio = await entrar(endereco, 'Kaio');
+    const chave = await chaveDe(kaio);
+    await kaio.fechar();
+    const cedo = await entrar(endereco, 'Kaio', 'pc', { id: kaio.id, chave });
+    expect(cedo.id).toBe(kaio.id);
+    await cedo.fechar();
+    await pausa(2500);
+    const tarde = await entrar(endereco, 'Kaio', 'pc', { id: kaio.id, chave });
+    expect(tarde.id).not.toBe(kaio.id);
+  });
+
+  test('quem a sala derrubou por falta de sinal também volta com o mesmo id', async () => {
+    const kaio = await entrar(endereco, 'Kaio');
+    const chave = await chaveDe(kaio);
+    expect(await kaio.fechamento).toBe(4002);
+    const volta = await entrar(endereco, 'Kaio', 'pc', { id: kaio.id, chave });
+    expect(volta.id).toBe(kaio.id);
+  });
+
+  // O lugar é antigo, a ligação é nova: o prazo do sinal conta a partir dela.
+  test('quem volta antes do primeiro `p` não cai por causa da hora em que entrou', async () => {
+    const kaio = await entrar(endereco, 'Kaio');
+    const chave = await chaveDe(kaio);
+    const calar = kaio.pingar();
+    await pausa(3500);
+    const volta = await entrar(endereco, 'Kaio', 'pc', { id: kaio.id, chave });
+    calar();
+    expect(volta.id).toBe(kaio.id);
+    await pausa(1800);
+    volta.enviar({ tipo: 'transmitir', som: false });
+    await volta.visao((v) => v.voce.noAr);
   });
 
   test('a sala volta a vigiar depois de ficar vazia', async () => {

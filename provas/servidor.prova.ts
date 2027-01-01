@@ -1,9 +1,11 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { parar, portaLivre, subir } from '../scripts/local.mjs';
+import { chaveDe, entrar, fecharTodos } from './cliente';
 
 // Porta, banco e registro só desta prova, para não se misturar com o `npm run dev`.
 const temporaria = mkdtempSync(join(tmpdir(), 'goroseitv-prova-'));
@@ -58,7 +60,7 @@ test('a página responde 200 pelo Pages e lê o banco', async () => {
   const html = await pagina.text();
   expect(html).toContain('id="palco"');
   expect(html).toMatch(/<script type="module"[^>]* src="\/assets\//);
-  expect(await saude()).toEqual({ ok: true, versao: expect.any(String), esquema: 1, aberturas: 0 });
+  expect(await saude()).toEqual({ ok: true, versao: expect.any(String), esquema: 2, aberturas: 0 });
 });
 
 test('duas aberturas somam 2', async () => {
@@ -97,6 +99,34 @@ test('10 subidas seguidas com o mesmo estado', { timeout: 300_000 }, async () =>
     endereco = await subir(servidor);
     expect((await saude()).aberturas, `subida ${vez}`).toBe(2);
   }
+});
+
+// Deixa o banco da sala como o da versão publicada antes: esquema 1, sem a tabela de volta.
+function voltarAoEsquema1(estado: string): number {
+  let bancos = 0;
+  for (const arquivo of readdirSync(estado, { recursive: true, encoding: 'utf8' })) {
+    if (!arquivo.endsWith('.sqlite') || arquivo.startsWith('pages')) continue;
+    const banco = new DatabaseSync(join(estado, arquivo));
+    if (banco.prepare("SELECT name FROM sqlite_master WHERE name = 'meta'").get()) {
+      banco.exec("UPDATE meta SET valor = '1' WHERE chave = 'esquema'; DROP TABLE IF EXISTS retorno;");
+      bancos++;
+    }
+    banco.close();
+  }
+  return bancos;
+}
+
+test('o banco do esquema 1 passa para o 2 sem perder a contagem, e a volta funciona', async () => {
+  await parar();
+  expect(voltarAoEsquema1(servidor.estado)).toBe(1);
+  endereco = await subir(servidor);
+  expect(await saude()).toMatchObject({ esquema: 2, aberturas: 2 });
+  const kaio = await entrar(endereco, 'Kaio');
+  const chave = await chaveDe(kaio);
+  await kaio.fechar();
+  const volta = await entrar(endereco, 'Kaio', 'pc', { id: kaio.id, chave });
+  expect(volta.id).toBe(kaio.id);
+  await fecharTodos();
 });
 
 test('a página sai com os cabeçalhos de proteção e não pede nada de fora', async () => {

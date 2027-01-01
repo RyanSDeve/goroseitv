@@ -20,6 +20,7 @@ describe('lerDoNavegador', () => {
   it.each([
     { tipo: 'entrar', versao: VERSAO, apelido: 'Jô', aparelho: 'pc' },
     { tipo: 'entrar', versao: VERSAO, apelido: 'Jô', aparelho: 'celular' },
+    { tipo: 'entrar', versao: VERSAO, apelido: 'Jô', aparelho: 'pc', volta: { id: 'p1', chave: id36 } },
     { tipo: 'apelido', apelido: 'Nina' },
     { tipo: 'transmitir', som: false },
     { tipo: 'parar' },
@@ -52,6 +53,11 @@ describe('lerDoNavegador', () => {
   });
 
   it.each([
+    ['volta que não é objeto', { tipo: 'entrar', versao: 1, apelido: 'Jô', aparelho: 'pc', volta: 'p1' }],
+    ['volta nula', { tipo: 'entrar', versao: 1, apelido: 'Jô', aparelho: 'pc', volta: null }],
+    ['volta sem chave', { tipo: 'entrar', versao: 1, apelido: 'Jô', aparelho: 'pc', volta: { id: 'p1' } }],
+    ['volta com id estranho', { tipo: 'entrar', versao: 1, apelido: 'Jô', aparelho: 'pc', volta: { id: "p'1", chave: 'c' } }],
+    ['volta com chave grande', { tipo: 'entrar', versao: 1, apelido: 'Jô', aparelho: 'pc', volta: { id: 'p1', chave: 'c'.repeat(37) } }],
     ['número no apelido', { tipo: 'apelido', apelido: 7 }],
     ['número na versão como texto', { tipo: 'entrar', versao: '1', apelido: 'Jô', aparelho: 'pc' }],
     ['aparelho desconhecido', { tipo: 'entrar', versao: 1, apelido: 'Jô', aparelho: 'tv' }],
@@ -109,6 +115,7 @@ describe('lerDaSala', () => {
   it.each([
     { tipo: 'sala', visao },
     { tipo: 'cheia', max: 10 },
+    { tipo: 'chave', chave: id36 },
     { tipo: 'sinal', de: 'p1', conexao: 'c1', dados: oferta },
     { tipo: 'sinal', de: 'p1', conexao: 'c1', dados: candidato },
     { tipo: 'recusa', motivo: 'sem-lugar' },
@@ -127,6 +134,7 @@ describe('lerDaSala', () => {
     ['plateia sem conexão', { tipo: 'sala', visao: { ...visao, plateia: [{ id: 'p2', apelido: 'L' }] } }],
     ['texto no lugar do número', { tipo: 'cheia', max: '10' }],
     ['sinal sem origem', { tipo: 'sinal', conexao: 'c1', dados: oferta }],
+    ['chave que não é texto', { tipo: 'chave', chave: 7 }],
     ['número no motivo', { tipo: 'recusa', motivo: 1 }],
   ])('recusa %s', (_, mensagem) => {
     expect(lerSala(mensagem)).toBeNull();

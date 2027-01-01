@@ -35,7 +35,9 @@ export function paradas(ctx: DurableObjectState, agora: number, limites: Limites
   const todas = ligacoes(ctx);
   const presencas = todas.map(({ socket, anexo }) => ({
     id: anexo.id,
-    ultimoSinal: ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime() ?? anexo.pessoa?.desde ?? anexo.abriu,
+    // Quem voltou traz o lugar antigo numa ligação nova: sem `p` ainda, vale a mais recente das duas horas.
+    ultimoSinal:
+      ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime() ?? Math.max(anexo.abriu, anexo.pessoa?.desde ?? 0),
     semEntrarDesde: anexo.pessoa ? undefined : anexo.abriu,
   }));
   const ids = new Set(sumidos(presencas, agora, limites));

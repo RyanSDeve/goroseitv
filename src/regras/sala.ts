@@ -69,6 +69,12 @@ export function sair(sala: Sala, id: string): Sala {
   return promover(ficam);
 }
 
+// Voltou depois de cair, ainda na sala: lugar, transmissão e o que via continuam (desde, fase, noAr e vendo).
+export function retomar(sala: Sala, id: string, apelido: string): Sala {
+  if (!sala.some((p) => p.id === id && p.apelido !== apelido)) return sala;
+  return trocarApelido(sala, id, apelido);
+}
+
 export function trocarApelido(sala: Sala, id: string, apelido: string): Sala {
   return sala.map((p) => (p.id === id ? { ...p, apelido } : p));
 }

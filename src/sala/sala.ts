@@ -2,12 +2,13 @@
 import { DurableObject } from 'cloudflare:workers';
 import { limparApelido } from '../regras/apelido';
 import { FECHAMENTO, lerDoNavegador, type Mensagem, type MensagemDaSala, VERSAO } from '../regras/protocolo';
-import { entrar, MAXIMO_NA_SALA, type Sala as Retrato, sair, trocarApelido } from '../regras/sala';
+import { PRAZO_DE_VOLTA_MS, podeVoltar, type Registro } from '../regras/retorno';
+import { entrar, MAXIMO_NA_SALA, retomar, type Sala as Retrato, sair, trocarApelido } from '../regras/sala';
 import { podeSinalizar } from '../regras/sinais';
 import { assistir, parar, transmitir, visaoPara } from '../regras/transmissao';
 import { type Anexo, lerAnexo, ligacoes, limitesDe, paradas, salaDe } from './presenca';
 
-const ESQUEMA = 1;
+const ESQUEMA = 2; // 2: a tabela `retorno`
 const MAXIMO_DE_SOCKETS = 40;
 
 function enviar(socket: WebSocket, mensagem: MensagemDaSala): void {
@@ -23,6 +24,7 @@ export interface Ambiente {
   VERSAO: WorkerVersionMetadata;
   SEM_SINAL_S?: string; // só as provas mudam os prazos
   SEM_ENTRAR_S?: string;
+  VOLTA_S?: string;
 }
 
 export class Sala extends DurableObject<Ambiente> {
@@ -34,7 +36,10 @@ export class Sala extends DurableObject<Ambiente> {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS meta (chave TEXT PRIMARY KEY, valor TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS contagem (nome TEXT PRIMARY KEY, total INTEGER)');
+    // A chave de cada um e até quando ela vale. Fica em disco porque a memória some na hibernação.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS retorno (id TEXT PRIMARY KEY, chave TEXT, ate INTEGER)');
     this.sql.exec("INSERT OR IGNORE INTO meta (chave, valor) VALUES ('esquema', ?)", String(ESQUEMA));
+    this.sql.exec("UPDATE meta SET valor = ? WHERE chave = 'esquema' AND valor = '1'", String(ESQUEMA));
   }
 
   fetch(pedido: Request): Response | Promise<Response> {
@@ -90,16 +95,67 @@ export class Sala extends DurableObject<Ambiente> {
     }
   }
 
+  // ÁREA CRÍTICA: quem volta como quem.
   private entrar(socket: WebSocket, anexo: Anexo, mensagem: Extract<Mensagem, { tipo: 'entrar' }>): void {
     const apelido = limparApelido(mensagem.apelido);
-    if (mensagem.versao !== VERSAO) this.tirar(socket, FECHAMENTO.versaoAntiga);
-    else if (!apelido) this.tirar(socket, FECHAMENTO.invalida);
-    else {
-      const antes = salaDe(ligacoes(this.ctx));
-      const chegada = { id: anexo.id, apelido, aparelho: mensagem.aparelho, agora: Date.now() };
-      const { sala, recusa } = entrar(antes, chegada);
-      if (recusa) this.tirar(socket, FECHAMENTO.semLugar);
-      else this.publicar(antes, sala);
+    if (mensagem.versao !== VERSAO) {
+      this.tirar(socket, FECHAMENTO.versaoAntiga);
+      return;
+    }
+    if (!apelido) {
+      this.tirar(socket, FECHAMENTO.invalida);
+      return;
+    }
+    if (anexo.pessoa) return; // já entrou: repetir não muda nada, nem troca de identidade
+
+    const agora = Date.now();
+    this.limparRetornos(agora);
+    const { volta } = mensagem;
+    // Volta inválida ou vencida entra como pessoa nova, sem dizer por quê.
+    const voltou = volta && podeVoltar(this.registro(volta.id), { chave: volta.chave, agora }) ? volta.id : null;
+    const id = voltou ?? anexo.id;
+    const antes = salaDe(ligacoes(this.ctx));
+    const velha = ligacoes(this.ctx).find((l) => l.anexo.id === id && l.anexo.pessoa);
+    let depois: Retrato;
+    if (velha) {
+      // O anexo velho sai antes: o que ele ainda mandar, ou o fechamento dele, não toca no lugar.
+      velha.socket.serializeAttachment(null);
+      velha.socket.close(FECHAMENTO.sumiu);
+      depois = retomar(antes, id, apelido);
+      const pessoa = depois.find((p) => p.id === id) ?? null;
+      socket.serializeAttachment({ ...anexo, id, pessoa } satisfies Anexo);
+    } else {
+      const entrada = entrar(antes, { id, apelido, aparelho: mensagem.aparelho, agora });
+      if (entrada.recusa) {
+        this.tirar(socket, FECHAMENTO.semLugar);
+        return;
+      }
+      depois = entrada.sala;
+      socket.serializeAttachment({ ...anexo, id } satisfies Anexo);
+    }
+    if (voltou) this.sql.exec('UPDATE retorno SET ate = NULL WHERE id = ?', id);
+    else this.sql.exec('INSERT INTO retorno (id, chave, ate) VALUES (?, ?, NULL)', id, crypto.randomUUID());
+    this.publicar(antes, depois, voltou);
+  }
+
+  private registro(id: string): Registro | null {
+    const [linha] = this.sql
+      .exec<{ chave: string; ate: number | null }>('SELECT chave, ate FROM retorno WHERE id = ?', id)
+      .toArray();
+    return linha ?? null;
+  }
+
+  private prazoDeVolta(): number {
+    const segundos = Number(this.env.VOLTA_S);
+    return segundos > 0 ? segundos * 1000 : PRAZO_DE_VOLTA_MS;
+  }
+
+  // Apaga os vencidos. Quem sumiu sem a sala ver fechar (publicação nova) ganha o prazo a partir de agora.
+  private limparRetornos(agora: number): void {
+    this.sql.exec('DELETE FROM retorno WHERE ate <= ?', agora);
+    const ligados = new Set(salaDe(ligacoes(this.ctx)).map((p) => p.id));
+    for (const { id } of this.sql.exec<{ id: string }>('SELECT id FROM retorno WHERE ate IS NULL').toArray()) {
+      if (!ligados.has(id)) this.sql.exec('UPDATE retorno SET ate = ? WHERE id = ?', agora + this.prazoDeVolta(), id);
     }
   }
 
@@ -137,25 +193,34 @@ export class Sala extends DurableObject<Ambiente> {
       if (!anexo) continue;
       socket.serializeAttachment(null);
       depois = sair(depois, anexo.id);
+      if (anexo.pessoa) {
+        this.sql.exec('UPDATE retorno SET ate = ? WHERE id = ?', Date.now() + this.prazoDeVolta(), anexo.id);
+      }
     }
     this.publicar(antes, depois);
   }
 
-  // Grava os anexos que mudaram e manda a cada um o seu retrato, só se mudou.
-  private publicar(antes: Retrato, depois: Retrato): void {
+  // Grava os anexos que mudaram e manda a cada um o seu retrato, só se mudou. Quem voltou recebe sempre.
+  private publicar(antes: Retrato, depois: Retrato, voltou: string | null = null): void {
     for (const { socket, anexo } of ligacoes(this.ctx)) {
       const pessoa = depois.find((p) => p.id === anexo.id);
       if (!pessoa) continue;
       const era = antes.find((p) => p.id === anexo.id);
       if (pessoa !== era) socket.serializeAttachment({ ...anexo, pessoa } satisfies Anexo);
       if (pessoa.fase === 'fila') {
-        if (!era) enviar(socket, { tipo: 'cheia', max: MAXIMO_NA_SALA });
+        if (!era || pessoa.id === voltou) enviar(socket, { tipo: 'cheia', max: MAXIMO_NA_SALA });
         continue;
       }
       const visao = visaoPara(depois, pessoa.id);
       // Quem acabou de sair da fila recebe o retrato mesmo que esteja vazio como antes.
-      if (era?.fase === 'sala' && JSON.stringify(visao) === JSON.stringify(visaoPara(antes, pessoa.id))) continue;
+      const igual = era?.fase === 'sala' && JSON.stringify(visao) === JSON.stringify(visaoPara(antes, pessoa.id));
+      if (igual && pessoa.id !== voltou) continue;
       enviar(socket, { tipo: 'sala', visao });
+      // A chave vai só para a própria pessoa, quando ela ganha o lugar; quem voltou já a tem.
+      if (era?.fase !== 'sala' && pessoa.id !== voltou) {
+        const chave = this.registro(pessoa.id)?.chave;
+        if (chave) enviar(socket, { tipo: 'chave', chave });
+      }
     }
   }
 

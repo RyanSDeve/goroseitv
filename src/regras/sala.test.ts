@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entrar, type Pessoa, type Sala, sair, trocarApelido } from './sala';
+import { entrar, type Pessoa, retomar, type Sala, sair, trocarApelido } from './sala';
 
 const pessoa = (id: string, agora: number) => ({ id, apelido: `Nome ${id}`, aparelho: 'pc' as const, agora });
 
@@ -77,6 +77,23 @@ describe('sair', () => {
     expect(achar(depois, 'p1')).toBeUndefined();
     expect(achar(depois, 'p2')?.vendo).toEqual([{ id: 'p3', conexao: 'c3' }]);
     expect(achar(depois, 'p3')).toBe(achar(sala, 'p3'));
+  });
+});
+
+describe('retomar', () => {
+  it('conserva lugar, transmissão e o que se via; só o apelido acompanha', () => {
+    const vendo = [{ id: 'p1', conexao: 'c1' }];
+    const sala = cheia(11).map((p) => (p.id === 'p2' ? { ...p, noAr: { desde: 7, som: false }, vendo } : p));
+    const depois = retomar(sala, 'p2', 'Nina');
+    expect(achar(depois, 'p2')).toEqual({ ...achar(sala, 'p2'), apelido: 'Nina' });
+    expect(achar(depois, 'p1')).toBe(achar(sala, 'p1'));
+    expect(achar(retomar(sala, 'p11', 'Nome p11'), 'p11')?.fase).toBe('fila');
+  });
+
+  it('não muda nada com o mesmo apelido ou para quem já saiu', () => {
+    const sala = cheia(2);
+    expect(retomar(sala, 'p1', 'Nome p1')).toBe(sala);
+    expect(retomar(sala, 'outro', 'Nina')).toBe(sala);
   });
 });
 
