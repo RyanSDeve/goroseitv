@@ -38,7 +38,8 @@ const sala = (noArIds: string[], { eu = 'eu', noAr = false, plateia = [] as Visa
 
 const fonte = () => {
   const trilha = Object.assign(new EventTarget(), { contentHint: '' });
-  return { iniciar: async () => ({ getVideoTracks: () => [trilha] }) as unknown as MediaStream, parar: () => {} };
+  const midia = { getVideoTracks: () => [trilha], getAudioTracks: () => [] } as unknown as MediaStream;
+  return { iniciar: async () => midia, parar: () => {} };
 };
 
 beforeEach(() => vi.useFakeTimers());

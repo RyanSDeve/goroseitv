@@ -5,6 +5,7 @@ export class ConexaoDeTeste {
   localDescription: { type: string; sdp: string } | null = null;
   remoteDescription: { type: string; sdp?: string } | null = null;
   candidatos: string[] = [];
+  resposta = 'resposta'; // o SDP que o createAnswer devolve
   transceivers: Transceptor[] = [];
   quadros = 0; // o que o getStats diz que já foi decodificado
   relatorio: Record<string, unknown>[] | null = null; // no lugar dele, o que o teste quiser
@@ -21,7 +22,7 @@ export class ConexaoDeTeste {
     this.localDescription = descricao ?? { type: 'offer', sdp: 'oferta' };
   }
   async createAnswer() {
-    return { type: 'answer', sdp: 'resposta' };
+    return { type: 'answer', sdp: this.resposta };
   }
   async setRemoteDescription(descricao: { type: string; sdp?: string }) {
     this.remoteDescription = descricao;
@@ -49,6 +50,7 @@ export class ConexaoDeTeste {
 
 class Transceptor {
   codecs: { mimeType: string; sdpFmtpLine?: string }[] = [];
+  trocas: unknown[] = []; // o que o replaceTrack recebeu
   parametros: Record<string, unknown> = { encodings: [{}] };
   constructor(
     readonly trilha: unknown,
@@ -59,6 +61,9 @@ class Transceptor {
   }
   sender = {
     getParameters: () => ({ ...this.parametros }),
+    replaceTrack: async (nova: unknown) => {
+      this.trocas.push(nova);
+    },
     setParameters: async (novos: Record<string, unknown>) => {
       this.parametros = novos;
     },

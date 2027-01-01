@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ajustarSdp } from './sdp';
+import { ajustarSdp, somEstereo } from './sdp';
 
 const sdp = [
   'v=0',
@@ -31,5 +31,19 @@ describe('o início de bitrate no SDP', () => {
 
   test('o resto sai como entrou', () => {
     expect(ajustarSdp(sdp).replaceAll(';x-google-start-bitrate=4000', '')).toBe(sdp);
+  });
+});
+
+describe('o som em estéreo no SDP', () => {
+  test('128 kbps em estéreo só no Opus', () => {
+    const saida = somEstereo(sdp).split('\r\n');
+    expect(saida.filter((l) => l.includes('stereo'))).toEqual([
+      'a=fmtp:111 minptime=10;useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000',
+    ]);
+    expect(somEstereo(sdp).replace(';stereo=1;sprop-stereo=1;maxaveragebitrate=128000', '')).toBe(sdp);
+  });
+
+  test('passar duas vezes não repete', () => {
+    expect(somEstereo(somEstereo(sdp))).toBe(somEstereo(sdp));
   });
 });

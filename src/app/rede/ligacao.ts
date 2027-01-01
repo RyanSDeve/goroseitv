@@ -29,6 +29,7 @@ export interface Opcoes {
   aoEstado: (estado: Estado, codigo?: number) => void;
   aoVersaoAntiga: () => void;
   transmitindo?: () => boolean; // a captura segue viva
+  comSom?: () => boolean; // e com som
   aoVoltar?: () => void; // de volta à sala depois de uma queda: dizer o que se vê
 }
 
@@ -77,8 +78,9 @@ export function ligar(opcoes: Opcoes) {
         voltou = esteve;
         esteve = true;
         // Na volta vale a verdade da página: quem parou durante a queda sai do ar agora.
-        if (voltou) enviar(opcoes.transmitindo?.() ? { tipo: 'transmitir', som: false } : { tipo: 'parar' });
-        else if (!mensagem.visao.voce.noAr && opcoes.transmitindo?.()) enviar({ tipo: 'transmitir', som: false });
+        const transmitir = { tipo: 'transmitir', som: opcoes.comSom?.() ?? false } as const;
+        if (voltou) enviar(opcoes.transmitindo?.() ? transmitir : { tipo: 'parar' });
+        else if (!mensagem.visao.voce.noAr && opcoes.transmitindo?.()) enviar(transmitir);
       }
     }
     opcoes.aoMensagem(mensagem);

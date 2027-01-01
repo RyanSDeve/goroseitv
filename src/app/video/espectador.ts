@@ -2,6 +2,7 @@
 // Quem nunca viu imagem tenta de novo uma vez; quem viu e perdeu volta sozinho, com o último quadro.
 import type { Dados, Mensagem } from '../../regras/protocolo';
 import { abrirPar, type Par } from './comum';
+import { somEstereo } from './sdp';
 
 const SEM_QUADRO_MS = 15_000;
 const OLHAR_MS = 500;
@@ -86,10 +87,13 @@ export function criarEspectador(opcoes: OpcoesDoEspectador) {
     Object.assign(aberta, { conexao, par, estado: voltando ? 'voltando' : 'conectando' });
     const atual = () => aberta.par === par;
     let nova: MediaStream | null = null; // na volta, só toma o lugar da velha no primeiro quadro
+    let desta: MediaStream | null = null; // imagem e som desta conexão, juntos
     pc.ontrack = ({ track }) => {
       if (!atual()) return;
-      if (aberta.estado === 'voltando') nova = criarMidia(track);
-      else aberta.midia = criarMidia(track);
+      if (desta) desta.addTrack(track);
+      else desta = criarMidia(track);
+      if (aberta.estado === 'voltando') nova = desta;
+      else aberta.midia = desta;
       aoMudar();
     };
     pc.onconnectionstatechange = () => {
@@ -198,7 +202,8 @@ export function criarEspectador(opcoes: OpcoesDoEspectador) {
         const { sdp } = dados.descricao;
         par.fazer(async () => {
           await par.aplicar({ type: 'offer', sdp });
-          await par.pc.setLocalDescription(await par.pc.createAnswer());
+          const resposta = await par.pc.createAnswer();
+          await par.pc.setLocalDescription({ type: 'answer', sdp: somEstereo(resposta.sdp ?? '') });
           par.enviar({ descricao: { type: 'answer', sdp: par.pc.localDescription?.sdp ?? '' } });
         });
       }

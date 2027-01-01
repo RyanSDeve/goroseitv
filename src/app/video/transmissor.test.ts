@@ -12,9 +12,11 @@ const CODECS = [
   { mimeType: 'video/H264', sdpFmtpLine: 'profile-level-id=64001f' },
 ];
 
-function fonteDeTeste() {
+const trilhaDeSom = () => new EventTarget() as unknown as MediaStreamTrack;
+
+function fonteDeTeste(som?: MediaStreamTrack) {
   const trilha = Object.assign(new EventTarget(), { contentHint: '' });
-  const midia = { getVideoTracks: () => [trilha] } as unknown as MediaStream;
+  const midia = { getVideoTracks: () => [trilha], getAudioTracks: () => (som ? [som] : []) } as unknown as MediaStream;
   const fonte = { iniciar: vi.fn(() => Promise.resolve(midia)), parar: vi.fn() } satisfies Fonte;
   return { fonte, trilha };
 }
@@ -266,5 +268,90 @@ describe('o bitrate se ajusta ao upload', () => {
     await transmissor.iniciar(fonteDeTeste().fonte);
     transmissor.atualizar([ana]);
     expect(conexoes.at(-1)?.transceivers[0]?.opcoes.sendEncodings?.[0]?.maxBitrate).toBe(12 * M);
+  });
+});
+
+describe('o som na conexão', () => {
+  const audio = (pc?: ConexaoDeTeste) => pc?.transceivers[1];
+  const comSom = async (som?: MediaStreamTrack) => {
+    const tudo = montar();
+    await tudo.transmissor.iniciar(fonteDeTeste(som).fonte);
+    return tudo;
+  };
+
+  test('toda conexão nasce com o transceptor de áudio, vazio quando não há som', async () => {
+    const { transmissor, conexoes, enviadas } = await comSom();
+    transmissor.atualizar([ana, bia]);
+    expect(conexoes.map((c) => [audio(c)?.trilha, audio(c)?.opcoes.direction])).toEqual([
+      ['audio', 'sendonly'],
+      ['audio', 'sendonly'],
+    ]);
+    expect(enviadas[0]).toEqual({ tipo: 'transmitir', som: false });
+    expect(transmissor.comSom()).toBe(false);
+  });
+
+  test('a fonte com som sai com som', async () => {
+    const som = trilhaDeSom();
+    const { transmissor, conexoes, enviadas } = await comSom(som);
+    transmissor.atualizar([ana]);
+    expect(audio(conexoes[0])?.trilha).toBe(som);
+    expect(enviadas[0]).toEqual({ tipo: 'transmitir', som: true });
+    expect(transmissor.comSom()).toBe(true);
+  });
+
+  test('ligar, trocar e desligar usa replaceTrack, sem nova oferta, e avisa a sala do que mudou', async () => {
+    const { transmissor, conexoes, enviadas } = await comSom();
+    transmissor.atualizar([ana, bia]);
+    await assentar();
+    const antes = enviadas.length;
+    const [um, outro] = [trilhaDeSom(), trilhaDeSom()];
+    transmissor.som(um);
+    transmissor.som(um);
+    transmissor.som(outro);
+    transmissor.som(null);
+    await assentar();
+    for (const pc of conexoes) expect(audio(pc)?.trocas).toEqual([um, outro, null]);
+    expect(conexoes).toHaveLength(2);
+    expect(enviadas.slice(antes)).toEqual([
+      { tipo: 'transmitir', som: true },
+      { tipo: 'transmitir', som: false },
+    ]);
+  });
+
+  test('quem chega depois recebe o som de agora', async () => {
+    const { transmissor, conexoes } = await comSom();
+    const som = trilhaDeSom();
+    transmissor.som(som);
+    transmissor.atualizar([ana]);
+    expect(audio(conexoes[0])?.trilha).toBe(som);
+  });
+
+  test('a faixa de som que acaba vira sem som, e a imagem segue', async () => {
+    const som = trilhaDeSom();
+    const { transmissor, enviadas } = await comSom(som);
+    (som as unknown as EventTarget).dispatchEvent(new Event('ended'));
+    expect(enviadas.at(-1)).toEqual({ tipo: 'transmitir', som: false });
+    expect(transmissor.ativo()).toBe(true);
+  });
+
+  test('fora do ar, o som é ignorado e não fica guardado', async () => {
+    const { transmissor, conexoes, enviadas } = montar();
+    transmissor.som(trilhaDeSom());
+    expect(enviadas).toEqual([]);
+    await transmissor.iniciar(fonteDeTeste(trilhaDeSom()).fonte);
+    transmissor.parar();
+    expect(transmissor.comSom()).toBe(false);
+    await transmissor.iniciar(fonteDeTeste().fonte);
+    transmissor.atualizar([ana]);
+    expect(audio(conexoes.at(-1))?.trilha).toBe('audio');
+  });
+
+  test('a resposta entra com o Opus em estéreo', async () => {
+    const { transmissor, conexoes } = await comSom();
+    transmissor.atualizar([ana]);
+    const resposta = 'm=audio 9 x 111\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 useinbandfec=1\r\n';
+    transmissor.sinal('ana', 'c1', { descricao: { type: 'answer', sdp: resposta } });
+    await assentar();
+    expect(conexoes[0]?.remoteDescription?.sdp).toContain('useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000');
   });
 });

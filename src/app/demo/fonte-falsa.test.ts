@@ -5,11 +5,38 @@ const retangulos: { cor: string; x: number; y: number; largura: number; altura: 
 let paradas = 0;
 let fps: number | undefined;
 let tela: { width: number; height: number };
+const tons: number[] = [];
+let volume = 0;
+let fechados = 0;
+
+class Som {
+  destination = {};
+  resume = () => Promise.resolve();
+  close = () => {
+    fechados++;
+    return Promise.resolve();
+  };
+  createOscillator() {
+    const frequency = { value: 0 };
+    return { frequency, connect: () => {}, start: () => tons.push(frequency.value) };
+  }
+  createGain() {
+    const gain = { value: 1 };
+    return { gain, connect: () => { volume = gain.value; } };
+  }
+  createMediaStreamDestination() {
+    return { stream: { getAudioTracks: () => [{ stop: () => paradas++, tom: true }] } };
+  }
+}
 
 beforeEach(() => {
   vi.useFakeTimers();
   retangulos.length = 0;
   paradas = 0;
+  tons.length = 0;
+  volume = 0;
+  fechados = 0;
+  vi.stubGlobal('AudioContext', Som);
   const pincel = {
     fillStyle: '',
     font: '',
@@ -26,7 +53,8 @@ beforeEach(() => {
         getContext: () => pincel,
         captureStream: (pedido: number) => {
           fps = pedido;
-          return { getTracks: () => [{ stop: () => paradas++ }] };
+          const faixas: { stop: () => void }[] = [{ stop: () => paradas++ }];
+          return { getTracks: () => faixas, addTrack: (t: { stop: () => void }) => faixas.push(t) };
         },
       } as never;
       return tela;
@@ -61,6 +89,15 @@ describe('a fonte falsa do demo', () => {
     expect([null, '', 'toString'].some(ehJogo)).toBe(false);
   });
 
+  test('cada jogo tem um tom próprio, baixo, junto da imagem', async () => {
+    for (const jogo of Object.keys(CORES) as Jogo[]) {
+      const midia = await fonteFalsa(jogo).iniciar();
+      expect(midia.getTracks()).toHaveLength(2);
+    }
+    expect(new Set(tons).size).toBe(4);
+    expect(volume).toBeLessThanOrEqual(0.1);
+  });
+
   test('a imagem se mexe, e parar encerra o desenho e a faixa', async () => {
     const fonte = fonteFalsa('tiro');
     await fonte.iniciar();
@@ -73,6 +110,7 @@ describe('a fonte falsa do demo', () => {
     retangulos.length = 0;
     vi.advanceTimersByTime(1000);
     expect(retangulos).toEqual([]);
-    expect(paradas).toBe(1);
+    expect(paradas).toBe(2); // a imagem e o som
+    expect(fechados).toBe(1);
   });
 });

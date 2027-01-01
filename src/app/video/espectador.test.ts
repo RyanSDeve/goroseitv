@@ -14,7 +14,8 @@ function montar() {
       conexoes.push(pc);
       return pc as unknown as RTCPeerConnection;
     },
-    criarMidia: (trilha) => ({ trilha }) as unknown as MediaStream,
+    // `addTrack` fica fora da comparação: aqui só interessa a primeira faixa.
+    criarMidia: (trilha) => Object.defineProperty({ trilha }, 'addTrack', { value: () => {} }) as unknown as MediaStream,
     sortear: () => `c${++sorteios}`,
   });
   const pedidos = () => enviadas.flatMap((m) => (m.tipo === 'assistir' ? [m.vendo.map((v) => `${v.id} ${v.conexao}`)] : []));
@@ -144,6 +145,70 @@ describe('quem assiste', () => {
     expect(pedidos()).toEqual([['ana c1']]);
     espectador.pedir(['ana']);
     expect(pedidos()).toEqual([['ana c1'], ['ana c2']]);
+  });
+});
+
+describe('o som de quem assiste', () => {
+  // Um MediaStream de mentira: só as faixas, na ordem em que chegaram.
+  const faixas = (espectador: ReturnType<typeof montar>['espectador']) =>
+    (espectador.vistas()[0]?.midia as unknown as { faixas: string[] } | null)?.faixas;
+
+  function comFaixas() {
+    const conexoes: ConexaoDeTeste[] = [];
+    const enviadas: Mensagem[] = [];
+    let sorteios = 0;
+    const espectador = criarEspectador({
+      enviar: (m) => enviadas.push(m),
+      criarConexao: () => {
+        const pc = new ConexaoDeTeste();
+        conexoes.push(pc);
+        return pc as unknown as RTCPeerConnection;
+      },
+      criarMidia: (primeira) => {
+        const lista = [primeira];
+        return { faixas: lista, addTrack: (t: MediaStreamTrack) => lista.push(t) } as unknown as MediaStream;
+      },
+      sortear: () => `c${++sorteios}`,
+    });
+    return { espectador, conexoes, enviadas };
+  }
+
+  test('as duas faixas vão no mesmo MediaStream, em qualquer ordem', () => {
+    const { espectador, conexoes } = comFaixas();
+    espectador.pedir(['ana']);
+    conexoes[0]?.ontrack?.({ track: 'som' });
+    const primeiro = espectador.vistas()[0]?.midia;
+    conexoes[0]?.ontrack?.({ track: 'imagem' });
+    expect(espectador.vistas()[0]?.midia).toBe(primeiro);
+    expect(faixas(espectador)).toEqual(['som', 'imagem']);
+  });
+
+  test('na volta, as duas faixas novas tomam o lugar das velhas no primeiro quadro', async () => {
+    const { espectador, conexoes } = comFaixas();
+    espectador.pedir(['ana']);
+    conexoes[0]?.ontrack?.({ track: 'imagem0' });
+    conexoes[0]?.ontrack?.({ track: 'som0' });
+    (conexoes[0] as ConexaoDeTeste).quadros = 1;
+    await vi.advanceTimersByTimeAsync(500);
+    conexoes[0]?.mudar('failed');
+    await vi.advanceTimersByTimeAsync(1000);
+    conexoes[1]?.ontrack?.({ track: 'imagem1' });
+    conexoes[1]?.ontrack?.({ track: 'som1' });
+    expect(faixas(espectador)).toEqual(['imagem0', 'som0']);
+    (conexoes[1] as ConexaoDeTeste).quadros = 1;
+    await vi.advanceTimersByTimeAsync(500);
+    expect(faixas(espectador)).toEqual(['imagem1', 'som1']);
+  });
+
+  test('a resposta pede estéreo, aqui e do outro lado', async () => {
+    const { espectador, conexoes, enviadas } = comFaixas();
+    espectador.pedir(['ana']);
+    (conexoes[0] as ConexaoDeTeste).resposta = 'm=audio 9 x 111\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 useinbandfec=1\r\n';
+    espectador.sinal('ana', 'c1', oferta);
+    await assentar();
+    const sdp = conexoes[0]?.localDescription?.sdp;
+    expect(sdp).toContain('useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000');
+    expect(enviadas.at(-1)).toMatchObject({ dados: { descricao: { type: 'answer', sdp } } });
   });
 });
 

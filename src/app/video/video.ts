@@ -81,6 +81,8 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
       conferir();
     },
     transmitindo: () => transmissor.ativo(),
+    som: (faixa: MediaStreamTrack | null) => transmissor.som(faixa),
+    comSom: () => transmissor.comSom(),
     // Com a própria tela grande, clicar no que já via volta como estava (RN-16).
     ver: (id: string) => escolher(propriaGrande(escolha) && escolha.vistas.includes(id) ? menor(escolha) : ver(escolha, id)),
     maior: () => escolher(maior(escolha)),

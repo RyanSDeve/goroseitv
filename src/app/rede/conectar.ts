@@ -4,7 +4,7 @@ import { ligar, type Opcoes, type Soquete } from './ligacao';
 
 const RECARREGOU = 'goroseitv.recarregou';
 
-type DoSite = Pick<Opcoes, 'apelido' | 'aoMensagem' | 'aoEstado' | 'transmitindo' | 'aoVoltar'>;
+type DoSite = Pick<Opcoes, 'apelido' | 'aoMensagem' | 'aoEstado' | 'transmitindo' | 'comSom' | 'aoVoltar'>;
 
 // Uma recarga só: se a versão continuar antiga, fica parada em vez de recarregar para sempre.
 function recarregar(): boolean {

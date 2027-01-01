@@ -6,7 +6,7 @@ import type { Vendo } from '../../regras/sala';
 import { abrirPar, type Par } from './comum';
 import type { Fonte } from './fonte';
 import { type Anterior, medirEnvio } from './medida';
-import { ajustarSdp } from './sdp';
+import { ajustarSdp, somEstereo } from './sdp';
 
 const TETO_BPS = 12_000_000;
 const FPS = 60;
@@ -24,6 +24,7 @@ export interface OpcoesDoTransmissor {
 interface Envio extends Vendo {
   par: Par;
   sender: RTCRtpSender;
+  senderDoSom: RTCRtpSender;
   teto: number; // o que está aplicado
   anterior?: Anterior;
 }
@@ -51,6 +52,7 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
   let fonte: Fonte | null = null;
   let propria: MediaStream | null = null;
   let trilha: MediaStreamTrack | null = null;
+  let somAtual: MediaStreamTrack | null = null;
   let envios: Envio[] = [];
   let banda = iniciarBanda(teto);
   let relogio: ReturnType<typeof setInterval> | undefined;
@@ -124,7 +126,9 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
       direction: 'sendonly',
       sendEncodings: [{ maxBitrate: teto, maxFramerate: FPS, priority: 'high', networkPriority: 'high' }],
     });
-    envios.push({ id, conexao, par, sender: envio.sender, teto });
+    // Toda conexão nasce com o lugar do som, mesmo vazio: ligar depois não pede nova oferta.
+    const som = pc.addTransceiver(somAtual ?? 'audio', { direction: 'sendonly' });
+    envios.push({ id, conexao, par, sender: envio.sender, senderDoSom: som.sender, teto });
     try {
       envio.setCodecPreferences(preferidos(codecs()));
     } catch {
@@ -140,11 +144,28 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
     });
   }
 
+  // A faixa que acaba (o programa fechou, o ajudante sumiu) vira "sem som"; a imagem segue.
+  function guardarSom(nova: MediaStreamTrack | null): void {
+    somAtual = nova;
+    nova?.addEventListener('ended', () => {
+      if (somAtual === nova) mudarSom(null);
+    });
+  }
+
+  function mudarSom(nova: MediaStreamTrack | null): void {
+    if (!trilha || nova === somAtual) return;
+    const tinha = somAtual !== null;
+    guardarSom(nova);
+    for (const { senderDoSom } of envios) senderDoSom.replaceTrack(nova).catch(() => {});
+    if (tinha !== (nova !== null)) opcoes.enviar({ tipo: 'transmitir', som: nova !== null });
+  }
+
   function parar(): void {
     const estava = trilha !== null;
     fonte?.parar();
     fonte = null;
     trilha = null;
+    somAtual = null;
     propria = null;
     fechar(envios);
     vigiar();
@@ -180,7 +201,8 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
       video.addEventListener('ended', () => {
         if (trilha === video) parar();
       });
-      opcoes.enviar({ tipo: 'transmitir', som: false });
+      guardarSom(midia.getAudioTracks()[0] ?? null);
+      opcoes.enviar({ tipo: 'transmitir', som: somAtual !== null });
       return true;
     },
     parar,
@@ -197,11 +219,14 @@ export function criarTransmissor(opcoes: OpcoesDoTransmissor) {
       if (!par) return;
       if ('candidato' in dados) par.candidato(dados.candidato);
       else if (dados.descricao.type === 'answer') {
-        const sdp = ajustarSdp(dados.descricao.sdp);
+        const sdp = somEstereo(ajustarSdp(dados.descricao.sdp));
         par.fazer(() => par.aplicar({ type: 'answer', sdp }));
       }
     },
     ativo: (): boolean => trilha !== null,
+    // Liga, troca ou desliga o som de quem já está no ar.
+    som: mudarSom,
+    comSom: (): boolean => somAtual !== null,
     fraca: (): boolean => avisando,
     midia: (): MediaStream | null => propria,
     envios: () => envios.map(({ id, conexao, par }) => ({ id, conexao, pc: par.pc })),

@@ -44,7 +44,7 @@ const visao = (noAr = false) => ({
 
 const ultimo = () => Falso.todos.at(-1) as Falso;
 
-function montar(opcoes: { transmitindo?: () => boolean; aoVoltar?: () => void } = {}) {
+function montar(opcoes: { transmitindo?: () => boolean; comSom?: () => boolean; aoVoltar?: () => void } = {}) {
   const recebidas: MensagemDaSala[] = [];
   const estados: [Estado, number?][] = [];
   const janela = new EventTarget();
@@ -160,6 +160,13 @@ describe('ligação com a sala', () => {
     ultimo().chegar(visao(false));
     ultimo().chegar(visao(false));
     expect(ultimo().mensagens).toEqual([entrada, { tipo: 'transmitir', som: false }]);
+  });
+
+  test('reanuncia com o som que a transmissão tem', () => {
+    montar({ transmitindo: () => true, comSom: () => true });
+    ultimo().abrir();
+    ultimo().chegar(visao(false));
+    expect(ultimo().mensagens).toEqual([entrada, { tipo: 'transmitir', som: true }]);
   });
 
   test('sem captura, não reanuncia', () => {
