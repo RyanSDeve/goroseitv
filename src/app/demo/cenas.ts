@@ -55,8 +55,8 @@ export function abrirCena(raiz: HTMLElement, endereco: string): boolean {
   const nome = NOMES[pedido.get('nome') ?? ''] ?? '';
   const eu = { apelido: nome || 'Ryan', aoTrocar: () => {} };
   if (cena === 'entrada') entrada(raiz, { valor: nome, aoEntrar: () => {} });
-  else if (cena === 'vazia') vazia(raiz, eu);
-  else if (cena === 'queda') avisar(vazia(raiz, eu), SEM_CONEXAO);
+  else if (cena === 'vazia') vazia(raiz, eu, () => {});
+  else if (cena === 'queda') avisar(vazia(raiz, eu, () => {}), SEM_CONEXAO);
   else if (cena && Object.hasOwn(NO_AR, cena)) cenaNoAr(raiz, cena, eu, nome);
   else if (cena === 'cheia') cheia(raiz);
   else return false;

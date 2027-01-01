@@ -22,3 +22,6 @@
 @keyframes acende { from { filter: brightness(.15); } }
 .AN1:not(.cel) .telao { top: 15vh; height: 55vh; padding-bottom: 6vh; }
 .AN1:not(.cel) .plateia { width: min(640px, 66vh); margin-left: calc(min(640px, 66vh) / -2); bottom: calc(min(640px, 66vh) * -.19); }
+/* O estreito, que o desenho não tinha, e a faixa de sem conexão. */
+.AN1.cel .telao { left: 20px; right: 20px; top: 110px; height: 400px; padding: 0 16px 20px; } .AN1.cel h1 { font-size: 38px; } .AN1.cel p { font-size: 16px; } .AN1.cel .fila { flex-direction: column; } .AN1.cel .plateia { width: 366px; margin-left: -183px; bottom: 100px; }
+.T .faixa-aviso { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); z-index: 6; background: var(--sup); border: 2px solid #fff4f155; border-radius: 10px; padding: 12px 18px; font-weight: 500; white-space: nowrap; } .T.cel .faixa-aviso { top: 70px; }

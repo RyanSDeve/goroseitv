@@ -80,6 +80,21 @@ describe('o vídeo da sala', () => {
     expect(abertas()).toBe(2);
   });
 
+  test('com uma tela por cima dos vídeos, nada é pedido; ao destampar, volta', () => {
+    const { video, vendo, virar, abertas } = montar();
+    video.mensagem(sala(['ana']));
+    video.tampar(true);
+    expect(vendo()).toEqual([]);
+    expect(abertas()).toBe(0);
+    // A aba escondida e a tela por cima não se anulam.
+    virar('hidden');
+    vi.advanceTimersByTime(2000);
+    video.tampar(false);
+    expect(abertas()).toBe(0);
+    virar('visible');
+    expect(vendo()).toEqual(['ana']);
+  });
+
   test('voltou à sala com id novo: as conexões são refeitas e pedidas de novo', () => {
     const { video, enviadas, conexoes, abertas } = montar();
     video.mensagem(sala(['ana']));

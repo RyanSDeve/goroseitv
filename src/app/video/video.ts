@@ -24,7 +24,14 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
     aoMudar();
   }
 
-  aoEsconder(opcoes.documento, (escondida) => escolher(escondida ? esconder(escolha) : mostrar(escolha)));
+  // Escondida é a aba ou o vídeo coberto por outra tela: nos dois casos, nada é pedido (RN-04).
+  let abaEscondida = false;
+  let tampada = false;
+  const conferir = () => escolher(abaEscondida || tampada ? esconder(escolha) : mostrar(escolha));
+  aoEsconder(opcoes.documento, (escondida) => {
+    abaEscondida = escondida;
+    conferir();
+  });
 
   return {
     mensagem(mensagem: MensagemDaSala): void {
@@ -49,6 +56,10 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
     },
     transmitir: (fonte: Fonte) => transmissor.iniciar(fonte),
     parar: () => transmissor.parar(),
+    tampar(sim: boolean): void {
+      tampada = sim;
+      conferir();
+    },
     transmitindo: () => transmissor.ativo(),
     ver: (id: string) => escolher(ver(escolha, id)),
     junto: (id: string) => escolher(junto(escolha, id)),
