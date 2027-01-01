@@ -106,8 +106,8 @@ function novaFigura(id: string): Figura {
   return { figura, video, sobre };
 }
 
-function telaCheia({ figura, video }: Figura): void {
-  if (figura.requestFullscreen) figura.requestFullscreen().catch(() => {});
+function telaCheia(alvo: HTMLElement, { video }: Figura): void {
+  if (alvo.requestFullscreen) alvo.requestFullscreen().catch(() => {});
   // O iPhone só põe em tela cheia o próprio vídeo.
   else (video as { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen?.();
 }
@@ -234,7 +234,9 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     else if (a === 'maior') acoes.maior?.();
     else if (a === 'cheia') {
       const figura = figuras.get(id);
-      if (figura) telaCheia(figura);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      // Com um vídeo só, o nome e os controles vão junto; com vários, a figura já tem a legenda.
+      else if (figura) telaCheia(figuras.size > 1 ? figura.figura : tela, figura);
     }
   });
   // Os controles somem parados, mesmo sem o mouse nunca ter se mexido; o foco de teclado é o CSS que segura.
@@ -262,6 +264,15 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     },
     true,
   );
+
+  const rotular = () => {
+    const rotulo = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
+    for (const botao of tela.querySelectorAll<HTMLElement>('[data-a=cheia]')) {
+      botao.setAttribute('aria-label', rotulo);
+      botao.title = rotulo;
+    }
+  };
+  document.addEventListener('fullscreenchange', rotular);
 
   const aoRedimensionar = () => ajustar();
   addEventListener('resize', aoRedimensionar);
@@ -306,6 +317,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
       const fora = transmissoes.filter((t) => !noPalco.some((p) => p.vista.id === t.id));
       const dosOutros = fora.map((t) => miniDe(t, noPalco.length < MAXIMO_DE_VISTAS));
       ordenar(minis, propria ? [propria, ...dosOutros] : dosOutros);
+      rotular();
       ajustar();
     },
     soltar(): void {
@@ -313,6 +325,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
       clearTimeout(parado);
       for (const evento of MEXEU) removeEventListener(evento, acordar);
       removeEventListener('resize', aoRedimensionar);
+      document.removeEventListener('fullscreenchange', rotular);
     },
   };
 }

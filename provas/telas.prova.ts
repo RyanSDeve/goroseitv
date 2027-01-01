@@ -115,6 +115,41 @@ describe('assistir', () => {
     expect(leo.erros).toEqual([]);
   });
 
+  test('tela cheia: com um vídeo, a sala inteira, com nome e saída; com dois, só o vídeo', async () => {
+    await transmissor('Kaio', 'moba');
+    await transmissor('Nina', 'tiro');
+    const leo = await pessoa('Leo');
+    await naTela(leo, 'moba');
+    const cheia = leo.page.locator(':fullscreen').last();
+    const qual = () => leo.page.evaluate(() => document.fullscreenElement?.tagName ?? null);
+    // Os controles somem parados: mexer antes de clicar.
+    const apertar = async (alvo: ReturnType<typeof botao>) => {
+      await leo.page.mouse.move(600, 300);
+      await leo.page.mouse.move(610, 300);
+      await alvo.click();
+    };
+
+    await apertar(botao(leo, 'Tela cheia'));
+    await expect.poll(qual).toBe('DIV');
+    expect(await cheia.locator('h2.nome').textContent()).toBe('Kaio');
+    await expect.poll(() => botao(leo, 'Sair da tela cheia').count()).toBe(1);
+    await apertar(botao(leo, 'Sair da tela cheia'));
+    await expect.poll(qual).toBeNull();
+    await expect.poll(() => botao(leo, 'Tela cheia').count()).toBe(1);
+
+    await apertar(botao(leo, 'Ver Nina junto'));
+    await naTela(leo, 'moba', 'tiro');
+    await apertar(botao(leo, 'Tela cheia').first());
+    await expect.poll(qual).toBe('FIGURE');
+    expect(await cheia.locator('figcaption .nome').textContent()).toBe('Kaio');
+    await expect.poll(() => cheia.getByRole('button', { name: 'Sair da tela cheia' }).count()).toBe(1);
+    // Saindo pelo Esc, o botão volta ao que era.
+    await leo.page.evaluate(() => document.exitFullscreen());
+    await expect.poll(() => botao(leo, 'Sair da tela cheia').count()).toBe(0);
+    expect(await botao(leo, 'Tela cheia').count()).toBe(2);
+    expect(leo.erros).toEqual([]);
+  });
+
   test('sem conectar, avisa e Tentar de novo traz a imagem', async () => {
     await transmissor('Kaio', 'moba');
     const aba = await novaAba();
