@@ -13,6 +13,7 @@ import {
   tirar,
   ver,
 } from '../../regras/escolha';
+import { somDoAjudante } from '../som/ligacao-do-som';
 import { atualizar as ouvirAgora, INICIAL as NINGUEM, type Ouvir, ouvido, trocar } from '../../regras/ouvir';
 import type { MensagemDaSala } from '../../regras/protocolo';
 import type { Visao } from '../../regras/sala';
@@ -26,7 +27,20 @@ export type Video = ReturnType<typeof criarVideo>;
 
 export function criarVideo(opcoes: OpcoesDoVideo) {
   const { aoMudar = () => {} } = opcoes;
-  const transmissor = criarTransmissor(opcoes);
+  // O "Parar de compartilhar" do navegador não passa por `parar`: o ajudante é solto aqui também.
+  const transmissor = criarTransmissor({
+    ...opcoes,
+    aoMudar: () => {
+      if (!transmissor.ativo()) somDeFora.parar();
+      aoMudar();
+    },
+  });
+  const somDeFora = somDoAjudante({
+    aplicar: (faixa) => {
+      transmissor.som(faixa);
+      aoMudar();
+    },
+  });
   const espectador = criarEspectador(opcoes);
   let escolha: Escolha = INICIAL;
   let transmissoes: Visao['transmissoes'] = [];
@@ -84,8 +98,16 @@ export function criarVideo(opcoes: OpcoesDoVideo) {
         foraDaSala();
       }
     },
-    transmitir: (fonte: Fonte) => transmissor.iniciar(fonte),
-    parar: () => transmissor.parar(),
+    async transmitir(fonte: Fonte): Promise<boolean> {
+      const no = await transmissor.iniciar(fonte);
+      const [imagem] = transmissor.midia()?.getVideoTracks() ?? [];
+      if (no && imagem) somDeFora.comecar(imagem);
+      return no;
+    },
+    parar(): void {
+      somDeFora.parar();
+      transmissor.parar();
+    },
     qualidade: transmissor.qualidade,
     tampar(sim: boolean): void {
       tampada = sim;

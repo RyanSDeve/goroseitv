@@ -7,7 +7,7 @@ const JANELA = /^window:([1-9]\d{0,9}):\d+$/;
 const TELA = /^screen:\d+:\d+$/;
 
 export function comandoDoSom(trilha: MediaStreamTrack): Comando | null {
-  const { displaySurface } = trilha.getSettings();
+  const { displaySurface } = trilha.getSettings?.() ?? {};
   if (displaySurface === 'monitor') return TELA.test(trilha.label) ? 'som tela' : null;
   if (displaySurface !== 'window') return null; // aba do navegador e o que não se conhece
   const numero = Number(JANELA.exec(trilha.label)?.[1] ?? 0);
