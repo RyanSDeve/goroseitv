@@ -35,3 +35,10 @@
 - **Achado:** o `cliente` pegou o "Transmitir" sumindo em janela de 640 px e os bonecos cobrindo o texto; quem construiu tinha conferido os prints.
 - **Revisão:** `/security-review` e modelo de outra empresa sem achados.
 - **Em aberto:** itens de `depois.md`; servidor local das provas falhou ao subir duas vezes.
+
+## Fase 5, fase 2 do app: publicação antecipada (01/01/2027)
+
+- **Feito:** site no ar a pedido do dono, som de aba, ajudante ligado à transmissão, volume de 0 a 200%. Usado pelos amigos.
+- **Erros meus:** disse que o ajudante já tirava o eco sem ver que o site não o usava; publiquei o controle de volume sem clicar nele com o mouse, e o clique não chegava.
+- **Achado:** a falha na prova do Discord era do programa de prova, que deixava o processo filho morrer.
+- **Aprendizado:** antes de dizer que funciona, testar pelo caminho que a pessoa usa.
