@@ -33,5 +33,5 @@
 @media (max-width: 379px) { .V.cel .baloes .bt { padding: 0 8px; } .V1.cel .fileira { gap: 4px; } }
 
 /* O volume de quem assiste, ao lado do botão de som. */
-.volume { width: 110px; align-self: center; accent-color: currentColor; cursor: pointer; }
+.volume { pointer-events: auto; width: 140px; align-self: center; accent-color: currentColor; cursor: pointer; }
 .volume[hidden] { display: none; }

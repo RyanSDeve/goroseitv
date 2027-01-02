@@ -1,6 +1,7 @@
 // Quem está no ar (R3, variação A, Tela inteira): de um a quatro vídeos e, no canto, os outros em miniatura.
 // A tela fica de pé enquanto durar: o <video> de cada pessoa nunca é recriado, senão a imagem pisca.
 import type { Qualidade } from '../../regras/qualidade';
+import { amplificador } from '../amplificador';
 import type { EstadoDaVista } from '../video/espectador';
 import { guardarVolume, lerVolume } from '../volume-salvo';
 import { botaoDeApelido, type Eu } from './apelido';
@@ -62,7 +63,7 @@ const TRANSMITIR = `<button type="button" class="bt forte" data-a="transmitir" t
 const SEM_SOM = '<span class="semsom">Sem som</span>';
 const LIGAR = `<button type="button" class="bt forte" data-a="ligar">${ic('som')}<span>Ativar o som</span></button>`;
 const OUVIR =
-  '<button type="button" class="bt" data-a="som"></button><input type="range" class="volume" min="0" max="100" aria-label="Volume" title="Volume">';
+  '<button type="button" class="bt" data-a="som"></button><input type="range" class="volume" min="0" max="200" aria-label="Volume">';
 const FALHA = `<div class="msg"><b>Não consegui conectar</b><span>A rede de um de vocês bloqueia a conexão direta.</span><button type="button" class="bt forte" data-a="denovo">Tentar de novo</button></div>`;
 
 const acao = (nome: string, icone: Parameters<typeof ic>[0], rotulo: string) =>
@@ -199,13 +200,20 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
 
   // Um volume só, para o que estiver sendo ouvido.
   let volume = lerVolume();
+  const ganho = amplificador();
+  const ajustarVolume = () => {
+    for (const { video } of figuras.values()) ganho.aplicar(video, volume);
+    for (const barra of tela.querySelectorAll<HTMLInputElement>('.volume')) barra.title = `Volume ${Math.round(volume * 100)}%`;
+  };
   tela.addEventListener('input', (evento) => {
     const barra = evento.target as HTMLInputElement;
     if (!barra.matches('.volume')) return;
     volume = Number(barra.value) / 100;
-    for (const { video } of figuras.values()) video.volume = volume;
+    ajustarVolume();
     guardarVolume(volume);
   });
+  // O volume salvo acima de 100% só vale depois de um clique.
+  tela.addEventListener('pointerup', () => ajustarVolume());
 
   // Muda só o ícone e o nome: o botão fica, e o foco com ele.
   function rotularSom(): void {
@@ -228,7 +236,6 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     figuras.set(vista.id, item);
     const { figura, video, sobre } = item;
     ligarVideo(video, vista.midia);
-    video.volume = volume;
     // Pausado, o vídeo guarda o último quadro mesmo com a conexão fechada.
     if (vista.estado === 'voltando') {
       video.pause();
@@ -405,6 +412,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     } else ligar.remove();
     rotular();
     rotularSom();
+    ajustarVolume();
     ajustar();
   }
 
@@ -413,6 +421,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     desenhar,
     soltar(): void {
       clearInterval(relogio);
+      ganho.fechar();
       clearTimeout(parado);
       meu?.controles.soltar();
       for (const evento of MEXEU) removeEventListener(evento, acordar);
