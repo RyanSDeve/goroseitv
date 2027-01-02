@@ -31,3 +31,7 @@
 .V .alerta { width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; text-align: center; white-space: normal; }
 /* Na janela de PC mais estreita, Parar continua inteiro. */
 @media (max-width: 379px) { .V.cel .baloes .bt { padding: 0 8px; } .V1.cel .fileira { gap: 4px; } }
+
+/* O volume de quem assiste, ao lado do botão de som. */
+.volume { width: 110px; align-self: center; accent-color: currentColor; cursor: pointer; }
+.volume[hidden] { display: none; }

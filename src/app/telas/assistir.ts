@@ -2,6 +2,7 @@
 // A tela fica de pé enquanto durar: o <video> de cada pessoa nunca é recriado, senão a imagem pisca.
 import type { Qualidade } from '../../regras/qualidade';
 import type { EstadoDaVista } from '../video/espectador';
+import { guardarVolume, lerVolume } from '../volume-salvo';
 import { botaoDeApelido, type Eu } from './apelido';
 import { baloes, internetFraca, MARCA_NO_AR } from './noar';
 import { achar, celular, copiarLink, encolher, ic, MARCA, montar } from './pecas';
@@ -60,7 +61,8 @@ const COPIAR = `<button type="button" class="bt" data-a="copiar" aria-label="Cop
 const TRANSMITIR = `<button type="button" class="bt forte" data-a="transmitir" title="Transmitir">${ic('tela')}<span>Transmitir</span></button>`;
 const SEM_SOM = '<span class="semsom">Sem som</span>';
 const LIGAR = `<button type="button" class="bt forte" data-a="ligar">${ic('som')}<span>Ativar o som</span></button>`;
-const OUVIR = '<button type="button" class="bt" data-a="som"></button>';
+const OUVIR =
+  '<button type="button" class="bt" data-a="som"></button><input type="range" class="volume" min="0" max="100" aria-label="Volume" title="Volume">';
 const FALHA = `<div class="msg"><b>Não consegui conectar</b><span>A rede de um de vocês bloqueia a conexão direta.</span><button type="button" class="bt forte" data-a="denovo">Tentar de novo</button></div>`;
 
 const acao = (nome: string, icone: Parameters<typeof ic>[0], rotulo: string) =>
@@ -195,8 +197,22 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     });
   }
 
+  // Um volume só, para o que estiver sendo ouvido.
+  let volume = lerVolume();
+  tela.addEventListener('input', (evento) => {
+    const barra = evento.target as HTMLInputElement;
+    if (!barra.matches('.volume')) return;
+    volume = Number(barra.value) / 100;
+    for (const { video } of figuras.values()) video.volume = volume;
+    guardarVolume(volume);
+  });
+
   // Muda só o ícone e o nome: o botão fica, e o foco com ele.
   function rotularSom(): void {
+    for (const barra of tela.querySelectorAll<HTMLInputElement>('.volume')) {
+      barra.hidden = bloqueado || barra.closest<HTMLElement>('[data-id]')?.dataset.id !== ultimo.ouvido;
+      barra.value = String(Math.round(volume * 100));
+    }
     for (const botao of tela.querySelectorAll<HTMLElement>('[data-a=som]')) {
       const ouve = !bloqueado && botao.closest<HTMLElement>('[data-id]')?.dataset.id === ultimo.ouvido;
       const rotulo = ouve ? 'Tirar o som' : 'Ouvir este';
@@ -212,6 +228,7 @@ export function assistir(raiz: HTMLElement, eu: Eu, acoes: Acoes) {
     figuras.set(vista.id, item);
     const { figura, video, sobre } = item;
     ligarVideo(video, vista.midia);
+    video.volume = volume;
     // Pausado, o vídeo guarda o último quadro mesmo com a conexão fechada.
     if (vista.estado === 'voltando') {
       video.pause();
