@@ -1,11 +1,12 @@
-STATUS: TRABALHANDO
+STATUS: ESPERANDO_DONO
 
 # Estado
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção), fase 2 do app (`docs/fases/fase-2.md`), **já publicada em parte**. Fase 1 fechada e aprovada em 01/01/2027.
 - **Próximo passo:** na ordem, em "Continuar daqui".
-- **Áreas críticas revisadas até:** 50629cc (`/security-review` sem achados; revisão externa dispensada pelo dono). O que veio depois (ligação do ajudante, volume) não foi revisado.
+- **Áreas críticas revisadas até:** a850177. Desde 50629cc não mudou sala, volta de quem cai nem o programa do ajudante; só o cliente que pede o som (`som tela` ou `som janela N`). Sem achados.
+- **Provas (02/01/2027):** `check` verde e 165 de 167 provas. Falharam CPU do ajudante (2,7%, limite 2%) e a volta da banda depois de apertar (16,4 de 19,1 Mbps em 60 s). Uma vez cada; falta repetir as duas.
 
 ## Continuar daqui
 
