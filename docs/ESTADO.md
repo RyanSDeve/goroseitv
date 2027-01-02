@@ -4,12 +4,12 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 1 do app (sala de verdade) fechada em 01/01/2027, usada e aprovada pelo dono.
-- **Próximo passo:** o dono testa o som do Stremio com um amigo e diz o que viu; depois `npm run provas` inteiro e push. Em seguida o que falta do bloco 9 (tela de oferta e instalação do ajudante), depois 3 (design, dono escolhe), 11, 12 e 13. Blocos 2 e 10 parados (ver "Depende do dono").
+- **Próximo passo:** som do Stremio confirmado pelo dono com os amigos em 01/01/2027. Falta `npm run provas` inteiro (não rodar enquanto ele transmite) e o push. Em seguida o que falta do bloco 9 (tela de oferta e instalação do ajudante), depois 3 (design, dono escolhe), 11, 12 e 13. Blocos 2 e 10 parados (ver "Depende do dono").
 - **Áreas críticas revisadas até:** 50629cc (`/security-review` sem achados; revisão externa dispensada pelo dono). Antes de entregar o ajudante a alguém, o projeto `goroseitv` no Pages precisa estar registrado: o `.exe` confia nesse endereço.
 
 ## No ar
 
-- 01/01/2027: https://goroseitv.pages.dev publicado do commit 50629cc (`wrangler deploy -c wrangler.sala.jsonc`, depois `wrangler pages deploy dist/site --project-name goroseitv --branch main`). Sem senha. Depois: som de aba e ajudante ligado à transmissão, republicados. Ajudante instalado no PC do dono com o ok dele (substitui o "não instalar" de baixo). Provas do ajudante 43/43; falta rodar `npm run provas` inteiro depois da ligação e fazer o push. Dono testa o som do Stremio.
+- 01/01/2027: https://goroseitv.pages.dev publicado do commit 50629cc (`wrangler deploy -c wrangler.sala.jsonc`, depois `wrangler pages deploy dist/site --project-name goroseitv --branch main`). Sem senha. Depois: som de aba e ajudante ligado à transmissão, republicados. Ajudante instalado no PC do dono com o ok dele (substitui o "não instalar" de baixo). Provas do ajudante 43/43; falta rodar `npm run provas` inteiro depois da ligação e fazer o push. Dono confirmou que funciona.
 
 ## Blocos
 
