@@ -325,10 +325,11 @@ describe('controles somem parados', () => {
 });
 
 const pedidos = (aba: Aba) =>
-  aba.page.evaluate(() => (window as never as { __pedidos: { evento: string; audio: boolean }[] }).__pedidos);
+  aba.page.evaluate(() => (window as never as { __pedidos: { evento: string; audio: unknown }[] }).__pedidos);
 const titulo = (aba: Aba, texto: string) => aba.page.getByRole('heading', { name: texto });
 const aparece = (aba: Aba, texto: string) => expect.poll(() => titulo(aba, texto).isVisible(), { timeout: 15_000 });
-const CLIQUE = [{ evento: 'click', audio: false }];
+const SOM = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+const CLIQUE = [{ evento: 'click', audio: SOM }];
 
 describe('antes de transmitir', () => {
   test('só na primeira vez; o clique abre a escolha da janela sem esperar nada', async () => {

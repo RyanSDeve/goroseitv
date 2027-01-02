@@ -20,7 +20,7 @@ export interface Fonte {
   parar(): void;
 }
 
-// A janela ou tela escolhida no navegador, sem som nesta fase (RN-06).
+// A aba, janela ou tela escolhida no navegador. Som só de aba: o do computador levaria junto o Discord (RN-06).
 export function telaDoNavegador(qualidade: Qualidade = PADRAO): Fonte {
   let midia: MediaStream | null = null;
   return {
@@ -28,7 +28,10 @@ export function telaDoNavegador(qualidade: Qualidade = PADRAO): Fonte {
       // Nada antes desta chamada: fora do clique o navegador a recusa.
       midia = await navigator.mediaDevices.getDisplayMedia({
         video: restricoes(qualidade),
-        audio: false,
+        // Sem tratamento de voz: é som de filme e de jogo.
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        systemAudio: 'exclude',
+        windowAudio: 'exclude',
         selfBrowserSurface: 'exclude',
       } as DisplayMediaStreamOptions);
       return midia;

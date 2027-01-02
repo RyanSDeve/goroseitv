@@ -12,7 +12,7 @@ function capturaFalsa() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('a tela do navegador', () => {
-  test('pede até 1920x1080 a 60, sem som e sem a própria aba', async () => {
+  test('pede até 1920x1080 a 60, com o som da aba, sem o do computador e sem a própria aba', async () => {
     const { midia, getDisplayMedia } = capturaFalsa();
     expect(await telaDoNavegador().iniciar()).toBe(midia);
     expect(getDisplayMedia).toHaveBeenCalledExactlyOnceWith({
@@ -21,7 +21,9 @@ describe('a tela do navegador', () => {
         height: { ideal: 1080, max: 1080 },
         frameRate: { ideal: 60, max: 60 },
       },
-      audio: false,
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      systemAudio: 'exclude',
+      windowAudio: 'exclude',
       selfBrowserSurface: 'exclude',
     });
   });
