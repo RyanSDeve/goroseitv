@@ -4,8 +4,8 @@ STATUS: ESPERANDO_DONO
 
 - **Ideia:** um site para eu e meus amigos transmitirmos a tela dos nossos jogos: um link fixo, um clique e está no ar, sem conta e sem criar sala. A voz continua no Discord. Tem que ser grátis e com a melhor qualidade possível.
 - **Fase:** 5 (Construção). Fase 1 do app (sala de verdade) fechada em 01/01/2027, usada e aprovada pelo dono.
-- **Próximo passo:** o dono avisa que fechou o LoL e o cliente (pediu para parar a espera automática); então `npm run provas` (o bloco 8 está escrito, mas o ajudante nunca foi executado: 41 provas puladas pela trava); depois o bloco 9 (um `construtor` por vez), depois 3 (design, dono escolhe), 11, 12 e 13. Blocos 4 a 7 feitos, com `npm run provas` 124/124 em 01/01/2027; houve falha intermitente em `volta` (60 s, 1 em 6) e em `telas` noar-so (1 vez). Bloco 1 feito menos duas medições com o PC livre: `node sonda/lol/prova-recorte.mjs` (15 min) e `node sonda/lol/prova-frente.mjs` (1,5 min, repetir em 125%). Blocos 2 e 10 parados (ver "Depende do dono").
-- **Áreas críticas revisadas até:** 50629cc (`/security-review` sem achados; revisão externa dispensada pelo dono). Antes de entregar o ajudante a alguém, o projeto `goroseitv` no Pages precisa estar registrado: o `.exe` confia nesse endereço. O ajudante ainda não está ligado à interface.
+- **Próximo passo:** o dono testa o som do Stremio com um amigo e diz o que viu; depois `npm run provas` inteiro e push. Em seguida o que falta do bloco 9 (tela de oferta e instalação do ajudante), depois 3 (design, dono escolhe), 11, 12 e 13. Blocos 2 e 10 parados (ver "Depende do dono").
+- **Áreas críticas revisadas até:** 50629cc (`/security-review` sem achados; revisão externa dispensada pelo dono). Antes de entregar o ajudante a alguém, o projeto `goroseitv` no Pages precisa estar registrado: o `.exe` confia nesse endereço.
 
 ## No ar
 
