@@ -14,6 +14,9 @@ class Tom : Form
     [DllImport("winmm.dll")] static extern bool PlaySound(byte[] dados, IntPtr modulo, int flags);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr janela, int comando);
 
+    // Guardado: se o coletor fechar a entrada do filho, ele acha que é para sair.
+    static Process filho;
+
     protected override bool ShowWithoutActivation { get { return true; } }
 
     static byte[] Onda(int hz, int segundos)
@@ -36,7 +39,7 @@ class Tom : Form
         var janela = new Tom { Text = "prova", ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-3000, -3000), Size = new Size(320, 180) };
         new Thread(() => PlaySound(Onda(hz, segundos), IntPtr.Zero, 0x4)) { IsBackground = true }.Start();
         if (a.Length == 4)
-            Process.Start(new ProcessStartInfo(a[2], a[3] + " " + segundos) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true });
+            filho = Process.Start(new ProcessStartInfo(a[2], a[3] + " " + segundos) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true });
         janela.Shown += delegate
         {
             IntPtr numero = janela.Handle;
